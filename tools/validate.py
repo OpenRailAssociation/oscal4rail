@@ -50,7 +50,6 @@ import yaml
 from jsonschema import Draft7Validator
 
 import metapath_subset
-import yaml  # noqa: F401 - kept so this module merges cleanly with the YAML report writer (#89)
 
 from o4r_common import NIST_DIR, REPO_ROOT, iter_controls, pinned_oscal_version
 from o4r_common import load_document as load_data
