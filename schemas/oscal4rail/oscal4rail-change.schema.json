@@ -116,6 +116,8 @@
           "type": "string",
           "description": "The governance-primary change category for a two-sided change (change-format.md section 4.1). An added control is NOT a relationship; it is listed in the NIST target-gap-summary, because a NIST map requires both sources and targets.",
           "enum": [
+            "activated",
+            "experimental",
             "deprecated",
             "superseded",
             "withdrawn",
@@ -175,7 +177,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "O4R change prop names: dimension, old-modality, new-modality, old-rank, new-rank, old-polarity, new-polarity, old-lifecycle, new-lifecycle, superseded-by, affected-context, affected-cascade, required-action, secondary-category."
+          "description": "O4R change prop names (change-format.md section 4.6): dimension, changed-field, rule-id, old-rank, new-rank, old-polarity, new-polarity, old-lifecycle, new-lifecycle, superseded-by, affected-context, also-changed, and the impact chain affected-cascade, required-action."
         },
         "ns": { "type": "string" },
         "value": { "type": "string" },
