@@ -298,9 +298,31 @@ grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3).
 
 Because `class` values are a controlled vocabulary, a catalog MUST make the allowed
 dimensions and values declarable so a validator can reject typos (e.g.
-`haltstelle.bahn`). The declaration mechanism is specified together with the
-constraints schema in [#3]. Until then, the vocabulary is the set of `class` values
-observed in the catalog itself.
+`haltstelle.bahn`). The values are the set of `class` values observed in the catalog
+itself.
+
+**Declaring the dimensions (optional).** A catalog MAY name its dimensions with one
+metadata prop `applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the
+order of the class path:
+
+```yaml
+  metadata:
+    props:
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: location
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: transport
+```
+
+With the declaration, every `class` MUST have one segment per declared dimension, and the
+rules layer can be checked against the catalog: `context('<dimension>')` must name a
+declared dimension (or an ordinal scale of the rule-set), and the static applicability
+must agree with the rules ([rules-layer.md §7](./rules-layer.md)). The names are the
+owner's; the framework defines none. A catalog whose class paths have different lengths
+(such as BS-KI, where `daten.einlieferung` has two segments and
+`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet.
 
 **Invariant.** `class` MUST NOT be empty on an `applicability` prop. An empty or
 missing context makes the obligation meaningless.
@@ -605,7 +627,8 @@ Honest status, so the spec does not overstate precision:
    The catalog’s `oscal-version` must be aligned to the pinned base; tracked
    separately, not changed by this document.
 2. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
-   it will be declared; the enforcing schema is [#3].
+   it will be declared; the enforcing schema is [#3]. The context dimensions can be
+   declared (§6.3) only for catalogs whose class paths all have the same length.
 3. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
 4. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).

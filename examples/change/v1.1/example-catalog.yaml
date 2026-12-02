@@ -12,6 +12,14 @@ catalog:
       value: en
     - name: source-document
       value: illustrative — not a real regulation
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: location
+      remarks: First segment of every applicability class (catalog-format.md 6.3).
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: transport
+      remarks: Second segment of every applicability class.
     remarks: 'Illustrative second version of examples/rules/example-catalog.yaml,
       used as the new state of the change example (examples/change/example-change.yaml).
       Changes: ex-1.1 applies in one more context; ex-1.3 is withdrawn and incorporated

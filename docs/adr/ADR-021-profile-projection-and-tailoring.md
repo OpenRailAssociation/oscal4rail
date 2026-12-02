@@ -65,7 +65,8 @@ The rules stay the single source of the applicability logic (SSOT). Without a ru
 profile A is derived from the static L1 `applicability` matrix
 ([catalog-format.md §6](../reference/catalog-format.md)): a control is selected if one of
 its `applicability` classes matches the context. Where both exist, the rule-set decides;
-whether L1 and L2 agree is checked separately (#114).
+a disagreement between L1 and L2 is an error of the validator (#114,
+[rules-layer.md §7.1](../reference/rules-layer.md)), so the two cannot drift apart.
 
 ### D2: What a generated profile carries
 

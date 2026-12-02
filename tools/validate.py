@@ -312,6 +312,92 @@ def reference_language_violations(data: dict) -> list[str]:
     return errors
 
 
+def catalog_dimensions(catalog_doc: dict) -> list[str]:
+    """The declared context dimensions of a catalog, in class-path order (catalog-format.md 6.3)."""
+    props = ((catalog_doc.get("catalog") or {}).get("metadata") or {}).get("props") or []
+    return [p.get("value") for p in _o4r_props(props, "applicability-dimension")]
+
+
+def applicability_agreement(rule_set: dict, catalog_doc: dict) -> tuple[list[str], list[str]]:
+    """L1 applicability and L2 applies-when must not disagree (#114).
+
+    The rule-set governs the evaluation (ADR-021 D1); stating the same fact twice
+    differently is an error, so that the two cannot drift apart unnoticed. Compared are
+    the contexts only, over the finite space of the catalog's declared dimensions and
+    the values its classes use. A rule that also reads a parameter or another dimension
+    states a condition L1 cannot express; it is outside the comparison, and the report
+    says so in a note. The check says that the declarations disagree, not which side is
+    right. Returns (errors, notes).
+    """
+    import itertools
+
+    import evaluate
+
+    errs: list[str] = []
+    notes: list[str] = []
+    dims = catalog_dimensions(catalog_doc)
+    if not dims:
+        if any((r.get("applies-when") or {}).get("expression") for r in rule_set.get("rules") or []):
+            notes.append("L1/L2 applicability agreement not compared: the catalog declares no "
+                         "applicability-dimension (catalog-format.md section 6.3)")
+        return errs, notes
+    scales = set(((rule_set.get("vocabularies") or {}).get("ordinal-scales") or {}))
+    controls = {c.get("id"): c for c in iter_controls(catalog_doc)}
+    values: dict[str, set] = {d: set() for d in dims}
+    classes: dict[str, set] = {}
+    for cid, control in controls.items():
+        for prop in control.get("props") or []:
+            if prop.get("name") != "applicability" or not isinstance(prop.get("class"), str):
+                continue
+            parts = prop["class"].split(".")
+            if len(parts) != len(dims):
+                errs.append(f"[control {cid}] applicability class '{prop['class']}' has {len(parts)} segment(s); "
+                            f"the catalog declares {len(dims)} dimension(s) ({', '.join(dims)})")
+                continue
+            classes.setdefault(cid, set()).add(tuple(parts))
+            for d, v in zip(dims, parts):
+                values[d].add(v)
+    by_control: dict[str, list[dict]] = {}
+    for rule in rule_set.get("rules") or []:
+        expression = (rule.get("applies-when") or {}).get("expression")
+        if not isinstance(expression, str):
+            continue
+        lint = metapath_subset.lint(expression)
+        if lint.errors:
+            continue  # reported by the Subset v1 check
+        for name in dict.fromkeys(lint.context_refs):
+            if name not in dims and name not in scales:
+                errs.append(f"rule {rule.get('rule-id')}: context('{name}') is neither an applicability-dimension "
+                            "of the catalog nor an ordinal scale of the rule-set")
+        if set(lint.context_refs) <= set(dims) and not lint.param_refs:
+            by_control.setdefault(rule.get("control-id"), []).append(rule)
+        elif rule.get("control-id") in classes:
+            notes.append(f"rule {rule.get('rule-id')}: outside the L1/L2 applicability comparison "
+                         "(it reads a parameter or a dimension the catalog does not declare)")
+    in_force = {label for label, b in ((rule_set.get("vocabularies") or {}).get("status") or {}).items()
+                if (b or {}).get("lifecycle") in evaluate.IN_FORCE}
+    space = list(itertools.product(*(sorted(values[d]) for d in dims)))
+    for cid in sorted(set(classes) & set(by_control)):
+        rules = [r for r in by_control[cid] if r.get("status") in in_force]
+        if not rules:
+            continue
+        for point in space:
+            context = dict(zip(dims, point))
+            try:
+                l2 = any(evaluate._Evaluator(rule_set, context, "9999-12-31").eval(
+                    metapath_subset.parse(r["applies-when"]["expression"])) for r in rules)
+            except evaluate.EvaluationError as exc:
+                errs.append(f"[control {cid}] applies-when cannot be evaluated for the comparison: {exc}")
+                break
+            l1 = point in classes[cid]
+            if l1 != l2:
+                where = ".".join(point)
+                errs.append(f"[control {cid}] L1 and L2 disagree for context {where}: "
+                            + ("the catalog's applicability names it, the rules do not apply there"
+                               if l1 else "the rules apply there, the catalog's applicability does not name it"))
+    return errs, notes
+
+
 def ruleset_consistency(data: dict, rule_set_path: Path) -> list[str]:
     """ADR-018 §10 cross-artifact contract, enforced as errors."""
     errs: list[str] = []
@@ -755,7 +841,7 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         "subtype": None,
         "nist_pass": {"status": "error", "schema": None, "errors": [], "skipped_constraints": {}},
         "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None,
-                     "skipped_constraints": {}},
+                     "skipped_constraints": {}, "notes": []},
         "oscal_version": {"artifact": None, "pinned": pinned_oscal_version(), "match": None, "note": None},
         "ok": False,
     }
@@ -863,6 +949,18 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
+                href = ((data.get("rule-set") or {}).get("catalog-ref") or {}).get("href")
+                cat_path = (path.parent / href).resolve() if href else None
+                if cat_path is not None and cat_path.is_file():
+                    try:
+                        catalog_doc = load_data(cat_path)
+                    except (OSError, ValueError, yaml.YAMLError):
+                        catalog_doc = None  # reported by ruleset_consistency
+                    if isinstance(catalog_doc, dict) and "catalog" in catalog_doc:
+                        agreement_errors, agreement_notes = applicability_agreement(
+                            data.get("rule-set") or {}, catalog_doc)
+                        o4r_errors = o4r_errors + agreement_errors
+                        result["o4r_pass"]["notes"] = agreement_notes
             if model == "profile-basis":
                 o4r_errors = o4r_errors + profile_basis_consistency(data, path)
             if subtype == "assessment-results":
@@ -958,6 +1056,9 @@ def render_markdown(report: dict) -> str:
     if o4r["errors"]:
         lines.append("- Errors:")
         lines += [f"  - `{e}`" for e in o4r["errors"][:50]]
+    if o4r.get("notes"):
+        lines.append("- Notes (outside a check by definition, not a failure):")
+        lines += [f"  - {n}" for n in o4r["notes"]]
     lines += _skipped(o4r)
 
     lines += [
