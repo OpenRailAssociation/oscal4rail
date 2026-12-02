@@ -71,13 +71,13 @@ contract-register:
     clause: A catalog MAY define its own dimensions; it MUST declare them
     enforced-by: none yet
     status: not-enforced
-    issue: to be filed (positional declaration covers only catalogs whose class paths have equal length)
+    issue: '#118 (positional declaration covers only catalogs whose class paths have equal length)'
   - id: CAT-09
     source: docs/reference/catalog-format.md
     clause: a catalog MUST make the allowed dimensions and values declarable
     enforced-by: none yet
     status: not-enforced
-    issue: to be filed (as CAT-08)
+    issue: '#118 (as CAT-08)'
   - id: CAT-10
     source: docs/reference/catalog-format.md
     clause: '`class` MUST NOT be empty on an `applicability` prop'
@@ -120,7 +120,7 @@ contract-register:
     clause: A catalog MUST pick one pattern and apply it consistently
     enforced-by: none yet
     status: not-enforced
-    issue: to be filed (multilingual consistency check, catalog-format.md 8.7)
+    issue: '#119 (multilingual consistency check, catalog-format.md 8.7)'
   - id: CAT-16
     source: docs/reference/catalog-format.md
     clause: '`all` MUST NOT be mixed with codes'
@@ -169,6 +169,7 @@ contract-register:
     - tests/test_contracts.py::test_a_status_label_must_be_declared
     remarks: Presence, uniqueness and declared labels are enforced; "never reused" across
       versions is not checked by a tool.
+    issue: '#120'
   - id: RUL-03
     source: docs/reference/rules-layer.md
     clause: It MUST NOT read the verbatim statement text, navigate the document tree freely, or call environment/non-deterministic functions
@@ -233,6 +234,7 @@ contract-register:
     - tests/test_evaluate.py::test_a_comparison_that_cannot_work_stops_with_a_technical_error
     remarks: The order is declared in vocabularies.ordinal-scales of the rule-set, not with the
       parameter; the evaluator refuses an ordering without a declared scale.
+    issue: '#121'
   - id: A18-02
     source: docs/adr/ADR-018-rules-format-oscal-native.md
     clause: 'Subset v1 — forbidden (EARS: an expression MUST NOT use):'
@@ -248,6 +250,7 @@ contract-register:
     tests:
     - tests/test_contracts.py::test_a_rule_needs_rule_id_control_id_modality_and_status
     remarks: As RUL-02; "never reused" is not checked by a tool.
+    issue: '#120'
   - id: A18-04
     source: docs/adr/ADR-018-rules-format-oscal-native.md
     clause: '| `status` | lifecycle | MUST | **declared**'
