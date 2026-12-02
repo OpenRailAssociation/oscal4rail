@@ -107,13 +107,23 @@ automatically to every system. Known weak points of the framework itself are lis
 
 ## Why "4Rail"
 
-Railway rules form a deep cascade: international standards, EU law, national law,
-agency decisions, industry standards, company standards and finally the decisions of
-single systems and teams. Each level may only specialise the level above, never
-contradict it, and a change at the top affects everything below. Trains and services
-cross borders, so one system has to meet several national implementations of the same
-EU rule at once. OSCAL4Rail models this cascade explicitly
-([cascade as profiles](reference/cascade-as-profiles.md)).
+OSCAL4Rail comes from the railway sector: it was started by railway companies, for
+railway governance, and railway is where it is developed and tested first.
+
+Railway is also one of the most demanding cases. Railway rules form a deep cascade:
+international standards, EU law, national law, agency decisions, industry standards,
+company standards and finally the decisions of single systems and teams. Each level may
+only specialise the level above, never contradict it, and a change at the top affects
+everything below. Trains and services cross borders, so one system has to meet several
+national implementations of the same EU rule at once. OSCAL4Rail models this cascade
+explicitly ([cascade as profiles](reference/cascade-as-profiles.md)).
+
+The framework itself is not limited to railways. Catalogs, rules, change impact and
+assessment work the same way for any organisation that has to turn regulation and its
+own rules into checkable requirements; an organisation adds its own fields under its own
+namespace ([adopt OSCAL4Rail](how-to/adopt-in-your-organisation.md)). What railway
+contributes is the level of complexity the framework is built for: an organisation with
+a flatter cascade uses fewer levels, not a different framework.
 
 ## Where this leads
 
