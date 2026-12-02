@@ -19,7 +19,7 @@ Existing governance                →    OSCAL4Rail
 PDF regulation document            →    OSCAL Catalog (one .yaml file)
 Chapter / section                  →    Group + Control
 Rule text (verbatim)               →    control.parts[statement]
-Implementing regulation (AB)       →    control.parts[guidance]
+Implementing provisions            →    control.parts[guidance]
 Applicability table                →    control.props[applicability]
 Transition document                →    catalog.back-matter.resources
 Version number                     →    catalog.metadata.version
@@ -41,7 +41,7 @@ List all relevant documents, with the owner of each:
 | Document | Type | Version | Owner | URL / Storage |
 |----------|------|---------|-------|---------------|
 | Main standard | PDF | v1.0 | ... | ... |
-| Implementing regs (ABs) | PDF | 2025-12 | ... | ... |
+| Implementing provisions | PDF | 2025-12 | ... | ... |
 | Applicability matrix | XLSX | 2025-12 | ... | ... |
 | Transition document | PDF | 2024-06 | ... | ... |
 
@@ -54,9 +54,9 @@ Choose a short, unique, lowercase prefix:
 
 | Standard | Prefix | Example control ID |
 |----------|--------|-------------------|
-| BS-KI (CH) | `bs-ki` | `bs-ki-2.1` |
-| TSI TAT (EU) | `tsi-tat` | `tsi-tat-4.2.1` |
-| Ril 420 (DB) | `ril-420` | `ril-420-3.1` |
+| Example IT Guideline (internal) | `itg` | `itg-1.3` |
+| Information security policy (internal) | `isp` | `isp-4.2` |
+| Industry standard you implement | its usual short name, e.g. `std` | `std-3.1.2` |
 
 Rule: `<prefix>-<chapter.section>`; never a page number.
 
@@ -87,7 +87,7 @@ apply: the assistant copies, it never rephrases.
 | Document type | Integration |
 |---------------|-------------|
 | Main regulation | `statement` part (verbatim) |
-| Implementing regulation (AB) | `guidance` part in the relevant control |
+| Implementing provisions | `guidance` part in the relevant control |
 | Annex with examples/templates | `guidance` part |
 | Transition document | `back-matter` resource |
 | Cross-reference to other standards | `back-matter` resource |
@@ -100,14 +100,15 @@ value by value:
 ```yaml
 props:
   - name: applicability
-    value: verbindlich   # the obligation word used by the source
-    class: "<channel>.<transport-mode>"
+    value: mandatory   # the obligation word used by the source
+    class: "<context>"
     remarks: "optional: distinction between mandatory/recommended contexts"
 ```
 
 If there is no formal matrix, the obligation per context is a decision of the owner. An
-editor or an assistant may **propose** values from the wording ("must" → `verbindlich`,
-"should" → `empfohlen`); mark them as proposals for the owner's review.
+editor or an assistant may **propose** values from the wording ("must" → `mandatory`,
+"should" → `recommended`, or the equivalents in the source language); mark them as
+proposals for the owner's review.
 
 ## Step 6: Check the draft against the source
 
@@ -150,8 +151,9 @@ for control in controls(catalog["groups"]):
 sys.exit(1 if missing else 0)
 ```
 
-Run against the BS-KI example catalog and the markitdown text of `BS-KI_DE.pdf`
-(markitdown 0.1.9), the script finds 25 of 42 statements. Most of the 17 misses are
+Expect misses. In a test with a catalog taken over from a published standard (the
+[example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) of this project, text extracted
+with markitdown 0.1.9), the script found 25 of 42 statements. Most of the 17 misses are
 caused by page headers and table fragments that interrupt the sentence in the extracted
 text. Some point to real deviations in the catalog: a statement that runs on into the
 heading of the next chapter, or table cells and list markers in a different order than in

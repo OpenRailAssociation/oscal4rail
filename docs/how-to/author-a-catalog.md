@@ -45,7 +45,7 @@ git switch -c feat/<catalog>-<change>
 Follow the structure of the [getting-started tutorial](../tutorials/getting-started.md):
 
 - **IDs** come from the chapter numbers of the requirement
-  (`<prefix>-<chapter>`, e.g. `bs-ki-2.1`), never from page numbers. Once published, an ID
+  (`<prefix>-<chapter>`, e.g. `itg-1.3`), never from page numbers. Once published, an ID
   is never reused or renumbered.
 - **Mandatory metadata props:** `country`, `language`, `source-document`; on every control
   a `statement` part and a `source-chapter` prop. For a code-first catalog the source
