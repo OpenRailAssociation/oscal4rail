@@ -84,7 +84,8 @@ around:
   the rules good or deterministic. One statement often holds several obligations,
   conditions and exceptions, and words like "should" or "where possible" leave room for
   interpretation. A machine-readable catalog therefore also needs requirements that are
-  clearly understandable: not 40 percent unambiguous, but 95 to 98 percent and more.
+  clearly understandable: not readable most of the time, but unambiguous for nearly every
+  requirement, with as little room for interpretation as possible.
   Making the wording clear is the owner's work; the framework helps to make the
   remaining gap visible
   ([make requirements machine-evaluable](how-to/make-rules-machine-evaluable.md)).
