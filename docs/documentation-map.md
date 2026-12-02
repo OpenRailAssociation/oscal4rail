@@ -63,7 +63,7 @@ example catalogs belongs to the respective governance owner.
 | `how-to/validate-artifacts.md` | how-to | catalog authors | run the validator | not re-checked: changed by the open Profile/Assessment change (PR 1) |
 | `how-to/generate-documents.md` | how-to | governance owners, tool builders | render a catalog for owner review | current (run 2026-12-02) |
 | `how-to/integrate-agents.md` | how-to | agent builders | load and query catalogs in agents | current (run 2026-12-02) |
-| `how-to/migrate-existing-governance.md` | how-to | governance owners | move a regulation into a catalog | current (run 2026-12-02) |
+| `how-to/migrate-existing-governance.md` | how-to | governance owners | start from existing documents: extraction gives a draft, never a publication | current (run 2026-12-02) |
 | `how-to/verify-it-systems.md` | how-to | system owners | self-assessment of a system | outdated: uses tools that do not exist; to be rewritten on the Assessment layer |
 | `reference/catalog-format.md` | reference | catalog authors, tool builders | Layer 1 catalog profile | draft |
 | `reference/cascade-as-profiles.md` | reference | catalog authors | regulatory cascade as profile chain | draft |
@@ -84,7 +84,7 @@ example catalogs belongs to the respective governance owner.
 | `tutorials/getting-started.md` | built around PDF extraction instead of code-first authoring (rewritten); before that: example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
 | `how-to/generate-documents.md` | `--verify` described narrower than it checks | fixed |
 | `how-to/integrate-agents.md` | `walk_groups` undefined; example output shortened catalog titles and listed 5 of 24 controls | fixed |
-| `how-to/migrate-existing-governance.md` | `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
+| `how-to/migrate-existing-governance.md` | presented extraction as the way to publication (now: draft only, owner approval); `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
 | `how-to/verify-it-systems.md` | `tools/filter.py`, `diff.py`, `filter-diff.py`, `verify.py` do not exist; evidence format is not OSCAL | marked outdated; rewrite after the Assessment layer |
 | `examples/scenarios.md` | `tools/filter.py`, `diff.py`, `impact-analysis.py` do not exist | marked illustrative |
 | `oss-structure.md` | planned layout differs from the repository | marked historical |
