@@ -72,6 +72,7 @@ NIST_SCHEMA_MAP = {
 O4R_SCHEMA_MAP = {
     "catalog": "oscal4rail-catalog-constraints.schema.json",
     "profile": "oscal4rail-profile-cascade-constraints.schema.json",
+    "projection-profile": "oscal4rail-profile-projection-constraints.schema.json",
     "rule-set": "oscal4rail-rules.schema.json",
     "change-report": "oscal4rail-change.schema.json",
     "profile-basis": "oscal4rail-profile-basis.schema.json",
@@ -156,9 +157,13 @@ def detect_subtype(data: dict, model: str) -> str:
     """Refine the model to the artifact subtype that selects the O4R constraints.
 
     mapping-collection: `change-report` if any mapping carries the marker prop
-    (`o4r-artifact: change-report`), else `control-mapping`. Every other model is
-    its own subtype.
+    (`o4r-artifact: change-report`), else `control-mapping`.
+    profile: `projection-profile` if its metadata carries the O4R prop
+    `profile-kind` (ADR-021 D12), else `profile` (a cascade profile).
+    Every other model is its own subtype.
     """
+    if model == "profile":
+        return "projection-profile" if _o4r_prop(_metadata_props(data, model), "profile-kind") else "profile"
     if model != "mapping-collection":
         return model
     root = data.get(model)
@@ -169,6 +174,25 @@ def detect_subtype(data: dict, model: str) -> str:
             if isinstance(prop, dict) and all(prop.get(k) == v for k, v in CHANGE_REPORT_MARKER.items()):
                 return "change-report"
     return "control-mapping"
+
+
+def _metadata_props(data: dict, model: str) -> list:
+    root = data.get(model)
+    meta = root.get("metadata") if isinstance(root, dict) else None
+    props = meta.get("props") if isinstance(meta, dict) else None
+    return props if isinstance(props, list) else []
+
+
+def _o4r_prop(props: list, name: str) -> str | None:
+    """The value of the first prop with this name in the O4R namespace, or None."""
+    for prop in props or []:
+        if isinstance(prop, dict) and prop.get("name") == name and prop.get("ns") == O4R_NS:
+            return prop.get("value")
+    return None
+
+
+def _o4r_props(props: list, name: str) -> list[dict]:
+    return [p for p in props or [] if isinstance(p, dict) and p.get("name") == name and p.get("ns") == O4R_NS]
 
 
 def separation_violation(data: dict) -> str | None:
@@ -479,6 +503,160 @@ def profile_basis_consistency(data: dict, path: Path) -> list[str]:
     return errs
 
 
+def _load_linked(base: Path, href: str | None, root: str, what: str, errs: list[str]) -> tuple[dict | None, Path | None]:
+    """Resolve a relative href from `base` and return (root object, path), or record an error."""
+    if not href:
+        errs.append(f"{what}: no href")
+        return None, None
+    target = (base.parent / href).resolve()
+    if not target.is_file():
+        errs.append(f"{what}: '{href}' does not resolve to a file")
+        return None, None
+    try:
+        doc = load_data(target)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"{what}: cannot read '{href}': {exc}")
+        return None, None
+    if not isinstance(doc, dict) or root not in doc:
+        errs.append(f"{what}: '{href}' is not a {root}")
+        return None, None
+    return doc[root], target
+
+
+def _rules_by_control(rule_set: dict) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for rule in rule_set.get("rules") or []:
+        out.setdefault(rule.get("control-id"), []).append(rule)
+    return out
+
+
+def _generated_profile_consistency(profile: dict, path: Path) -> list[str]:
+    """A generated profile A matches its source rule-set (ADR-021 D2)."""
+    errs: list[str] = []
+    props = (profile.get("metadata") or {}).get("props") or []
+    rule_set, _ = _load_linked(path, _o4r_prop(props, "rule-set-href"), "rule-set", "rule-set-href", errs)
+    if rule_set is None:
+        return errs
+    rs_version = (rule_set.get("metadata") or {}).get("version")
+    if str(_o4r_prop(props, "rule-set-version")) != str(rs_version):
+        errs.append(f"rule-set-version '{_o4r_prop(props, 'rule-set-version')}' != rule-set version '{rs_version}'")
+    # complete context: every dimension the rule-set reads is supplied (#105, ADR-021 D2)
+    supplied = {p.get("class") for p in _o4r_props(props, "context")}
+    read: set[str] = set()
+    for rule in rule_set.get("rules") or []:
+        expression = (rule.get("applies-when") or {}).get("expression")
+        if isinstance(expression, str):
+            read |= set(metapath_subset.lint(expression).context_refs)
+    for dimension in sorted(read - supplied):
+        errs.append(f"context is incomplete: the rule-set reads context('{dimension}'), the profile supplies no value")
+    # the classification copies the rule and its declared axes
+    vocab = rule_set.get("vocabularies") or {}
+    rules = _rules_by_control(rule_set)
+    for alter in ((profile.get("modify") or {}).get("alters") or []):
+        cid = alter.get("control-id")
+        added = [pp for add in alter.get("adds") or [] for pp in add.get("props") or []]
+        rid = _o4r_prop(added, "rule-id")
+        rule = next((r for r in rules.get(cid, []) if r.get("rule-id") == rid), None)
+        if rule is None:
+            errs.append(f"control {cid}: rule-id '{rid}' is not a rule of this control in the rule-set")
+            continue
+        axes = (vocab.get("modality") or {}).get(rule.get("modality")) or {}
+        expected = {"modality": rule.get("modality"), "binding": str(axes.get("binding")).lower(),
+                    "rank": str(axes.get("rank")), "polarity": axes.get("polarity"),
+                    "tailorable": str(bool(rule.get("tailorable", False))).lower()}
+        for name, value in expected.items():
+            got = _o4r_prop(added, name)
+            if got is not None and str(got) != str(value):
+                errs.append(f"control {cid}: classification '{name}' is '{got}', the rule says '{value}'")
+    return errs
+
+
+def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
+    """An organisational profile B: the imported A, the records and their basis (ADR-021 D4 to D6)."""
+    errs: list[str] = []
+    meta = profile.get("metadata") or {}
+    props = meta.get("props") or []
+    imports = profile.get("imports") or []
+    generated, a_path = (_load_linked(path, imports[0].get("href"), "profile", "imports[0].href", errs)
+                         if imports else (None, None))
+    if generated is not None:
+        if _o4r_prop((generated.get("metadata") or {}).get("props"), "profile-kind") != "generated":
+            errs.append("imports[0]: the imported profile is not a generated profile (profile-kind: generated)")
+        if generated.get("uuid") != _o4r_prop(props, "generated-profile-uuid"):
+            errs.append(f"generated-profile-uuid '{_o4r_prop(props, 'generated-profile-uuid')}' != uuid "
+                        f"'{generated.get('uuid')}' of the imported profile")
+    excluded = sorted({cid for imp in imports for sel in imp.get("exclude-controls") or []
+                       for cid in sel.get("with-ids") or []})
+    records = [r for r in (profile.get("back-matter") or {}).get("resources") or []
+               if _o4r_prop(r.get("props"), "o4r-artifact") == "tailoring-decision"]
+    recorded = {_o4r_prop(r.get("props"), "control-id") for r in records}
+    for cid in excluded:
+        if cid not in recorded:
+            errs.append(f"control {cid}: excluded without a decision record (ADR-021 D4)")
+    for cid in sorted(c for c in recorded if c not in excluded):
+        errs.append(f"decision record for control {cid}: the control is not excluded")
+    if not records:
+        return errs
+    link = next((lk.get("href") for lk in meta.get("links") or [] if lk.get("rel") == "profile-basis"), None)
+    basis, _ = _load_linked(path, link, "profile-basis", "metadata.links[rel=profile-basis]", errs)
+    if basis is None:
+        return errs
+    bmeta = basis.get("metadata") or {}
+    roles = {r.get("id"): r for r in bmeta.get("roles") or []}
+    parties = {p.get("uuid") for p in bmeta.get("parties") or []}
+    classes = {c.get("id") for c in (basis.get("risk-classes") or {}).get("classes") or []}
+    rule_set = None
+    if generated is not None and a_path is not None:
+        rule_set, _ = _load_linked(a_path, _o4r_prop((generated.get("metadata") or {}).get("props"), "rule-set-href"),
+                                   "rule-set", "rule-set of the imported profile", errs)
+    rules = _rules_by_control(rule_set) if rule_set else {}
+    version = str(meta.get("version"))
+    for record in records:
+        rp = record.get("props") or []
+        cid = _o4r_prop(rp, "control-id")
+        where = f"decision record for control {cid}"
+        for field in ("responsible-role", "authority-role"):
+            role_id = _o4r_prop(rp, field)
+            if role_id is not None and role_id not in roles:
+                errs.append(f"{where}: {field} '{role_id}' is not a role of the profile basis")
+        for field in ("responsible-party", "signed-off-by"):
+            party = _o4r_prop(rp, field)
+            if party is not None and party not in parties:
+                errs.append(f"{where}: {field} '{party}' is not a party of the profile basis")
+        if _o4r_prop(rp, "profile-version") not in (None, version):
+            errs.append(f"{where}: profile-version '{_o4r_prop(rp, 'profile-version')}' != profile version '{version}'")
+        basis_kind = _o4r_prop(rp, "basis")
+        if basis_kind == "risk":
+            if _o4r_prop(rp, "risk-class") not in classes:
+                errs.append(f"{where}: risk-class '{_o4r_prop(rp, 'risk-class')}' is not a class of the profile basis")
+            if rule_set is not None and not any(r.get("tailorable") is True for r in rules.get(cid, [])):
+                errs.append(f"{where}: risk basis, but no rule of the control is declared tailorable (ADR-021 D8)")
+        if basis_kind == "authority" and _o4r_prop(rp, "authority-role") in roles:
+            role = roles[_o4r_prop(rp, "authority-role")]
+            rprops = role.get("props") or []
+            if _o4r_prop(rprops, "authority-basis") is None:
+                errs.append(f"{where}: the authority role '{role.get('id')}' cites no authority-basis")
+            scope = [p.get("value") for p in _o4r_props(rprops, "authority-scope")]
+            if "*" not in scope and cid not in scope:
+                errs.append(f"{where}: the control is not in the authority-scope of '{role.get('id')}'")
+            day = _o4r_prop(rp, "decision-date")
+            start, end = _o4r_prop(rprops, "valid-from"), _o4r_prop(rprops, "valid-until")
+            if day and ((start and day < start) or (end and day > end)):
+                errs.append(f"{where}: decision-date {day} is outside the validity of '{role.get('id')}'")
+    return errs
+
+
+def projection_profile_consistency(data: dict, path: Path) -> list[str]:
+    """Cross-artifact checks of a projection profile (ADR-021); form only, never content."""
+    profile = data.get("profile") or {}
+    kind = _o4r_prop((profile.get("metadata") or {}).get("props"), "profile-kind")
+    if kind == "generated":
+        return _generated_profile_consistency(profile, path)
+    if kind == "organisational":
+        return _organisational_profile_consistency(profile, path)
+    return []
+
+
 def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
     """Validate one file, return a structured result (the report record).
 
@@ -607,6 +785,12 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
             if model == "profile-basis":
                 o4r_errors = o4r_errors + profile_basis_consistency(data, path)
+            if subtype == "projection-profile":
+                o4r_errors = o4r_errors + projection_profile_consistency(data, path)
+                # a projection profile that is also a cascade level carries the cascade props (ADR-021 D12)
+                if _o4r_prop(_metadata_props(data, model), "cascade-level") is not None:
+                    cascade_errors, _ = _run_schema(O4R_DIR / O4R_SCHEMA_MAP["profile"], data)
+                    o4r_errors = o4r_errors + cascade_errors
             result["o4r_pass"]["status"] = "pass" if not o4r_errors else "fail"
             result["o4r_pass"]["errors"] = o4r_errors
 
