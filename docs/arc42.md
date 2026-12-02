@@ -543,7 +543,7 @@ are kept for readability; the authoritative text is the linked ADR file.
 | ADR-004 | One catalog file per regulation per language | Accepted | — (embedded below) |
 | [ADR-005](adr/ADR-005-law-as-code-relationship.md) | Relationship to Law-as-Code Initiatives (SPRIND/Rulemapping/OpenCode) | Accepted | 2026-06-25 |
 | [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted (amended by ADR-014) | 2026-06-25 |
-| [ADR-007](adr/ADR-007-tooling-foundation.md) | compliance-trestle + oscal-deep-diff as tooling foundation (Framework ≠ Content) | Proposed | 2026-08-03 |
+| [ADR-007](adr/ADR-007-tooling-foundation.md) | Tooling foundation and Framework ≠ Content: lightweight Python core; compliance-trestle as reference ecosystem; oscal-deep-diff superseded for L3 by ADR-019 (amended 2026-12-02) | Accepted | 2026-12-02 |
 | [ADR-008](adr/ADR-008-reproducible-schema-acquisition.md) | Reproducible Schema Acquisition and OSCAL Version Policy (pinned v1.2.3) | Accepted | 2026-09-29 |
 | [ADR-009](adr/ADR-009-adaptive-metadata-model.md) | Adaptive Metadata Model (one schema, 4 orthogonal dimensions) | Proposed (Draft) | 2026-10-01 |
 | [ADR-010](adr/ADR-010-configurable-authority-meta-model.md) | Configurable Authority Meta-Model (parallel streams, many-to-many) | Proposed (Draft) | 2026-10-01 |
@@ -551,7 +551,7 @@ are kept for readability; the authoritative text is the linked ADR file.
 | [ADR-012](adr/ADR-012-canonical-serialization.md) | Canonical Serialization — YAML leading, JSON/XML generated | Accepted | 2026-10-16 |
 | [ADR-013](adr/ADR-013-validator-consolidation.md) | Consolidated Validator (two-pass, auto-mapped O4R constraints, report beside file) | Accepted | 2026-10-20 |
 | [ADR-014](adr/ADR-014-rules-layer-placement.md) | Rules-Layer Placement — separate linked logic artifact, version-coupled via `metadata.version` | Accepted | 2026-10-27 |
-| [ADR-015](adr/ADR-015-oscal-agent-tooling-landscape.md) | OSCAL AI-Agent Tooling Landscape — Adopt vs. Reference | Proposed | 2026-10-27 |
+| [ADR-015](adr/ADR-015-oscal-agent-tooling-landscape.md) | OSCAL AI-Agent Tooling Landscape — Adopt vs. Reference | Accepted | 2026-12-02 |
 | [ADR-016](adr/ADR-016-rules-format-decision-criteria.md) | Decision Criteria and Scoring Method for the Rules-Layer Format Selection | Accepted (format decision deferred to a later ADR) | 2026-10-27 / 2026-10-29 |
 | [ADR-017](adr/ADR-017-multilingual-reference-language.md) | Multilingual Model: same rule across languages, optional `reference-language` marker | Accepted | 2026-10-27 |
 | [ADR-018](adr/ADR-018-rules-format-oscal-native.md) | Rules-Layer Format — OSCAL-native via `parameter/constraint/test` + Control Mapping; fields convention, Metapath Subset v1, status lifecycle axis | Accepted | 2026-11-05 |

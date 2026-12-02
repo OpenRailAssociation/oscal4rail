@@ -1,8 +1,18 @@
 # ADR-015: OSCAL AI-Agent Tooling Landscape — Adopt vs. Reference
 
-**Status:** Proposed
-**Date:** 2026-10-27
+**Status:** Accepted
+**Date:** 2026-10-27 (proposed) · 2026-12-02 (accepted)
 **Deciders:** Jens Grote, Simon Freihart
+
+> **Acceptance note (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
+> Acceptance without change of the decision is proposed in the v0.9 pull request and takes
+> effect with the maintainers' merge.** The decision (adopt `oscal-compass` as the living
+> reference ecosystem, reference only for the two `mcp-server-for-oscal` repositories,
+> framework scope unchanged) is what [ADR-007](./ADR-007-tooling-foundation.md) as amended
+> on 2026-12-02 builds on. The landscape is a snapshot of 2026-10-27 and is not re-verified
+> by this note, except for the trestle version: the current `compliance-trestle` release is
+> 5.2.1, based on OSCAL 1.2.1 (see the compatibility note in ADR-007). The two spikes under
+> Follow-ups remain open.
 
 ## Context
 
