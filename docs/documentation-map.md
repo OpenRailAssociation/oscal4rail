@@ -56,7 +56,7 @@ example catalogs belongs to the respective governance owner.
 | `oss-structure.md` | explanation | contributors | structure planned for the incubation | historical |
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
-| `tutorials/getting-started.md` | tutorial | newcomers | first catalog, validation | current (run 2026-12-02) |
+| `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-02) |
 | `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-02) |
 | `how-to/author-a-catalog.md` | how-to | governance owners, editors | code-first authoring, assistant limits, review and approval, publication | current (run 2026-12-02) |
 | `how-to/make-rules-machine-evaluable.md` | how-to | governance owners, editors | split prose into rules; self-check of machine-evaluability | current (run 2026-12-02); means of compliance follow with the Assessment layer |
@@ -81,7 +81,7 @@ example catalogs belongs to the respective governance owner.
 
 | Document | Deviation | Resolution |
 |----------|-----------|------------|
-| `tutorials/getting-started.md` | example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
+| `tutorials/getting-started.md` | built around PDF extraction instead of code-first authoring (rewritten); before that: example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
 | `how-to/generate-documents.md` | `--verify` described narrower than it checks | fixed |
 | `how-to/integrate-agents.md` | `walk_groups` undefined; example output shortened catalog titles and listed 5 of 24 controls | fixed |
 | `how-to/migrate-existing-governance.md` | `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
