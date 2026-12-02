@@ -1,0 +1,108 @@
+profile:
+  uuid: f9b9dbe2-06bf-47e9-b443-02f9f688f8f5
+  metadata:
+    title: OSCAL4Rail projection example — organisational profile B
+    last-modified: '2026-12-02T12:00:00Z'
+    version: '1.0'
+    oscal-version: 1.2.3
+    props:
+    - name: profile-kind
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: organisational
+    - name: generated-profile-uuid
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: e9c569a7-4ee7-429f-b1ac-be912565a160
+    links:
+    - href: profile-basis.yaml
+      rel: profile-basis
+    remarks: Case B (deviation from the rules). Imports the generated profile A of the
+      'elevated' system and excludes two controls the rules mark as applicable, each with a
+      decision record in back-matter (ADR-021 D4, D6). Decisions, roles and rationales are
+      illustrative placeholders.
+  imports:
+  - href: profile-a-elevated.yaml
+    include-all: {}
+    exclude-controls:
+    - with-ids:
+      - ex-1.2
+      - ex-1.3
+  merge:
+    as-is: true
+  back-matter:
+    resources:
+    - uuid: e15df4d4-cca5-4af4-85a2-5e41eabc6487
+      title: 'Decision: ex-1.2 not applied (risk basis)'
+      description: Illustrative rationale written by the decider. The control is declared
+        tailorable by the rule author, and the system's risk class is 'elevated'.
+      props:
+      - name: o4r-artifact
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: tailoring-decision
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: ex-1.2
+      - name: catalog-version
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '1.0'
+      - name: basis
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: risk
+      - name: risk-class
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: elevated
+      - name: responsible-role
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: risk-owner
+      - name: responsible-party
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: 4698208b-2cc3-4dcc-a94a-f3b31a77c121
+      - name: decision-date
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2026-12-01'
+      - name: profile-version
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '1.0'
+      - name: signed-off-by
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: 4698208b-2cc3-4dcc-a94a-f3b31a77c121
+      - name: signed-off-date
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2026-12-01'
+    - uuid: 3a7301be-060d-4434-b553-6dbf0b08e3b4
+      title: 'Decision: ex-1.3 not applied (authority basis)'
+      description: Illustrative rationale written by the decider. The decision is taken by
+        the authority role 'board' within its declared scope and validity.
+      props:
+      - name: o4r-artifact
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: tailoring-decision
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: ex-1.3
+      - name: catalog-version
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '1.0'
+      - name: basis
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: authority
+      - name: authority-role
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: board
+      - name: responsible-role
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: board
+      - name: responsible-party
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: 849ca42c-d405-48db-8251-725cbb86d410
+      - name: decision-date
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2026-12-01'
+      - name: profile-version
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '1.0'
+      - name: signed-off-by
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: 849ca42c-d405-48db-8251-725cbb86d410
+      - name: signed-off-date
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2026-12-01'

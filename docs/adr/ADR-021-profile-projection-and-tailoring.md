@@ -75,6 +75,7 @@ whether L1 and L2 agree is checked separately (#114).
 | `metadata.props` (O4R ns) | `rule-set-href`, `rule-set-version` | the rule-set it was derived from: where it is, and its version (a rule-set has no uuid of its own; it is identified by the catalog it serves and its `metadata.version`, ADR-014) |
 | `metadata.props` (O4R ns) | `context` (one per dimension; `class` = dimension, `value` = value) | the complete context it was derived from |
 | `metadata.props` (O4R ns) | `evaluation-date` | the date dated parameters were evaluated at (#105) |
+| `metadata.props` (O4R ns) | `risk-class` | optional: the risk class of the system (a class id of the profile basis, D7) the context was built from |
 | `metadata.links` | `rel: profile-basis` | the organisation's profile basis (D5), if a risk class was used |
 | `imports[0]` | `href` + `include-controls` | the catalog and the selected controls |
 | `modify.alters[].adds[].props` (O4R ns) | `rule-id`, `modality`, `binding`, `rank`, `polarity`, `tailorable` | the classification of each selected control, copied from the rule and its declared axes |
