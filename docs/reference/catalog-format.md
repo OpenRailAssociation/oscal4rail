@@ -178,7 +178,7 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 
 | Layer | `ns` (pattern) | Who owns it | What it carries |
 |---|---|---|---|
-| **Core** | `…/ns` | OSCAL4Rail | Always mandatory, sector-wide, jurisdiction-neutral: `cascade-level`, `rule-format`, `lifecycle-status`, `provenance-ref` |
+| **Core** | `…/ns` | OSCAL4Rail | Sector-wide, jurisdiction-neutral: `cascade-level`, `rule-format`, `lifecycle-status`, `provenance-ref` (**not yet in force**, see the status note below) |
 | **Jurisdiction** | `…/ns/jurisdiction/<country-code>` | Owner SSOT (generated) | Country/regime-specific props and enums: `theme-maingroup`, `theme-subgroup`, `legal-space`, `scope-structure` |
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
@@ -197,10 +197,24 @@ the concrete company fields and values — is owned by the adopting organization
 “kept in the adopting organization’s private repository, not here” (ADR-009). The
 framework MUST NOT author or silently extend an owner’s org-specific vocabulary.
 
-**Invariant.** Core props are mandatory on every catalog. Jurisdiction and org
-props are optional at the framework level and become mandatory only when the
+**Invariant (target state).** Core props are mandatory on every catalog. Jurisdiction
+and org props are optional at the framework level and become mandatory only when the
 corresponding profile is selected. No extension may collide with a NIST field name;
 all extensions live under an `ns`.
+
+> **Status: the core-props clause is not yet in force**
+> ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is still *Proposed (Draft)*.
+> Neither the constraints schema nor the validator enforces it, and the reference catalog
+> BS-KI does not carry the core props. Enforcing it would require values such as the
+> `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
+> framework (ADR-007). The clause takes effect when ADR-009 is accepted, together with a
+> constraints-schema rule, a validator test and the owner's values in the reference
+> catalog. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
+> lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
+> layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
+> The rule "no extension may collide with a NIST field name; all extensions live under an
+> `ns`" applies already; no tool enforces it yet.
 
 ---
 
@@ -589,6 +603,7 @@ Honest status, so the spec does not overstate precision:
    it will be declared; the enforcing schema is [#3].
 3. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
+4. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
 
 ---
 
