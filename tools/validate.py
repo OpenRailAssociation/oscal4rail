@@ -6,10 +6,22 @@
 Two-pass validation of an OSCAL4Rail artifact:
 
   Pass 1 (always)   NIST OSCAL base schema, selected by detected model.
-  Pass 2 (--strict) additive OSCAL4Rail constraints, auto-mapped by model
-                    (catalog -> catalog constraints, profile -> cascade
-                    constraints). Models without an O4R schema are SKIPPED
-                    and the skip is recorded in the report (no silent drift).
+  Pass 2 (--strict) additive OSCAL4Rail constraints, auto-mapped by artifact
+                    subtype (catalog -> catalog constraints, profile -> cascade
+                    constraints, rule-set -> rules, change report -> change
+                    constraints). A mapping-collection is a change report only
+                    if it carries the `o4r-artifact: change-report` marker;
+                    an ordinary control mapping has no O4R schema. Subtypes
+                    without an O4R schema are SKIPPED and the skip is recorded
+                    in the report (no silent drift). --foreign declares OSCAL
+                    that is not an OSCAL4Rail artifact (e.g. an upstream
+                    catalog): NIST pass only, O4R skip reported.
+
+Both passes evaluate patterns with Unicode property classes (the OSCAL token
+datatype: ids, prop names) and the formats uri, uri-reference, date-time, date
+and email. This needs the declared dependencies (pyproject.toml). A constraint
+that cannot be evaluated because a module is missing is counted and shown in
+the summary and the report; it is never skipped silently.
 
 Additionally compares the artifact's `oscal-version` against the pinned tag
 (schemas/nist/manifest.json, ADR-008). Per ADR-013 this is REPORTED, not
@@ -53,29 +65,70 @@ NIST_SCHEMA_MAP = {
     "mapping-collection": "oscal-mapping.json",
 }
 
-# OSCAL model -> additive OSCAL4Rail constraint schema (two-pass, ADR-013).
-# Models absent from this map have no O4R schema yet -> skip + report.
+# Artifact subtype -> additive OSCAL4Rail constraint schema (two-pass, ADR-013).
+# The subtype is the detected model, refined where one NIST model carries more
+# than one kind of OSCAL4Rail artifact (see `detect_subtype`). Subtypes absent
+# from this map have no O4R schema yet -> skip + report.
 O4R_SCHEMA_MAP = {
     "catalog": "oscal4rail-catalog-constraints.schema.json",
     "profile": "oscal4rail-profile-cascade-constraints.schema.json",
     "rule-set": "oscal4rail-rules.schema.json",
-    "mapping-collection": "oscal4rail-change.schema.json",
+    "change-report": "oscal4rail-change.schema.json",
 }
+
+# A NIST mapping-collection is an OSCAL4Rail change report (ADR-019) if one of its
+# mappings carries this marker prop; otherwise it is an ordinary control mapping.
+CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
 O4R_NATIVE_ROOTS = {"rule-set"}
 
 
-def _safe_pattern(validator, patrn, instance, schema):
-    """Skip Unicode regex patterns (\\p{L}) not supported by Python re."""
-    if r"\p{" in patrn:
-        return
-    if validator.is_type(instance, "string") and not re.search(patrn, instance):
-        yield jsonschema.ValidationError(f"{instance!r} does not match {patrn!r}")
+# Patterns with Unicode property classes (\p{L}, \p{N}) are not supported by the
+# standard `re` module. In the pinned NIST schemas that is the OSCAL token
+# datatype, i.e. every id, prop name and token. They are evaluated with the
+# third-party `regex` module. If it is missing, the constraint cannot be checked:
+# it is counted and reported, never skipped silently (ADR-013).
+try:
+    import regex as _regex
+except ImportError:  # pragma: no cover - exercised via monkeypatch in the tests
+    _regex = None
 
 
-_Validator = jsonschema.validators.extend(Draft7Validator, {"pattern": _safe_pattern})
+def _make_validator(skipped: dict[str, int]):
+    """Build the validator class for one schema run.
+
+    `skipped` collects every constraint that could not be evaluated, keyed by a
+    readable reason, with the number of values it would have applied to.
+    """
+    def _skip(reason: str) -> None:
+        skipped[reason] = skipped.get(reason, 0) + 1
+
+    def _pattern(validator, patrn, instance, schema):
+        if not validator.is_type(instance, "string"):
+            return
+        if r"\p{" in patrn:
+            if _regex is None:
+                _skip("Unicode-class pattern not evaluated (Python module 'regex' is not installed)")
+                return
+            matched = _regex.search(patrn, instance)
+        else:
+            matched = re.search(patrn, instance)
+        if not matched:
+            yield jsonschema.ValidationError(f"{instance!r} does not match {patrn!r}")
+
+    def _format(validator, fmt, instance, schema):
+        checker = validator.format_checker
+        if fmt not in checker.checkers:
+            _skip(f"format '{fmt}' not checked (no checker installed)")
+            return
+        try:
+            checker.check(instance, fmt)
+        except jsonschema.exceptions.FormatError as exc:
+            yield jsonschema.ValidationError(exc.message, cause=exc.cause)
+
+    return jsonschema.validators.extend(Draft7Validator, {"pattern": _pattern, "format": _format})
 
 
 def detect_model(data: dict) -> str | None:
@@ -86,6 +139,25 @@ def detect_model(data: dict) -> str | None:
         if key in data:
             return key
     return None
+
+
+def detect_subtype(data: dict, model: str) -> str:
+    """Refine the model to the artifact subtype that selects the O4R constraints.
+
+    mapping-collection: `change-report` if any mapping carries the marker prop
+    (`o4r-artifact: change-report`), else `control-mapping`. Every other model is
+    its own subtype.
+    """
+    if model != "mapping-collection":
+        return model
+    root = data.get(model)
+    mappings = root.get("mappings") if isinstance(root, dict) else None
+    for mapping in mappings if isinstance(mappings, list) else []:
+        props = mapping.get("props") if isinstance(mapping, dict) else None
+        for prop in props if isinstance(props, list) else []:
+            if isinstance(prop, dict) and all(prop.get(k) == v for k, v in CHANGE_REPORT_MARKER.items()):
+                return "change-report"
+    return "control-mapping"
 
 
 def separation_violation(data: dict) -> str | None:
@@ -118,6 +190,70 @@ def _load_catalog_controls(catalog_path: Path) -> tuple[set[str], str | None, st
     cat_uuid = cat.get("uuid")
     ids = {c["id"] for c in iter_controls(data) if "id" in c}
     return ids, (str(version) if version is not None else None), (str(cat_uuid) if cat_uuid is not None else None)
+
+
+def catalog_consistency(data: dict) -> list[str]:
+    """Catalog invariants that JSON Schema cannot express (catalog-format.md section 2).
+
+    - Control ids are unique across the whole catalog, at any depth. The id is
+      the stable identity every diff, rule and mapping refers to.
+    - The chapter encoded in a control id equals the `source-chapter` prop of the
+      same control: `<regulation>-<source-chapter>[-<context>]`. This is the
+      cross-check that ids were derived from chapters, not from pages or by hand.
+    """
+    errors: list[str] = []
+    seen: set[str] = set()
+    reported: set[str] = set()
+    for control in iter_controls(data):
+        cid = control.get("id")
+        if not isinstance(cid, str):
+            continue  # missing/invalid id is a schema error
+        if cid in seen and cid not in reported:
+            errors.append(f"[control {cid}] duplicate control id; ids MUST be unique within a catalog")
+            reported.add(cid)
+        seen.add(cid)
+        props = control.get("props")
+        for prop in props if isinstance(props, list) else []:
+            if not isinstance(prop, dict) or prop.get("name") != "source-chapter":
+                continue
+            chapter = str(prop.get("value", ""))
+            encoded = re.fullmatch(
+                rf"[a-z0-9]+(?:-[a-z0-9]+)*-{re.escape(chapter)}(?:-[a-z0-9-]+)?", cid)
+            if not chapter or not encoded:
+                errors.append(
+                    f"[control {cid}] id does not encode source-chapter '{chapter}'; expected "
+                    f"'<regulation>-{chapter}[-<context>]' (catalog-format.md section 2)")
+    return errors
+
+
+# A well-formed ISO 639 language code: two letters (639-1) or three (639-2/-3).
+_ISO_639_SHAPE = re.compile(r"[a-z]{2,3}")
+
+
+def reference_language_violations(data: dict) -> list[str]:
+    """Value range of the optional `reference-language` metadata prop (ADR-017, points 3 and 4).
+
+    Each value is a well-formed ISO 639 code or the sentinel `all`; `all` is not
+    mixed with codes. The check is on the form of the code: whether a well-formed
+    code is assigned, and whether the regulation exists in that language, is the
+    owner's declaration and is not decided here.
+    """
+    catalog = data.get("catalog")
+    meta = catalog.get("metadata") if isinstance(catalog, dict) else None
+    props = meta.get("props") if isinstance(meta, dict) else None
+    values = [p.get("value") for p in props if isinstance(p, dict) and p.get("name") == "reference-language"] \
+        if isinstance(props, list) else []
+    errors = []
+    for value in values:
+        if value != "all" and not (isinstance(value, str) and _ISO_639_SHAPE.fullmatch(value)):
+            errors.append(
+                f"[catalog.metadata.props] reference-language '{value}' is neither a well-formed "
+                "ISO 639 code (two or three lowercase letters) nor 'all' (ADR-017)")
+    if "all" in values and len(values) > 1:
+        errors.append(
+            "[catalog.metadata.props] reference-language 'all' MUST NOT be combined with other "
+            f"reference-language values (found: {', '.join(repr(v) for v in values)}) (ADR-017)")
+    return errors
 
 
 def ruleset_consistency(data: dict, rule_set_path: Path) -> list[str]:
@@ -204,23 +340,43 @@ def ruleset_consistency(data: dict, rule_set_path: Path) -> list[str]:
     return errs
 
 
-def _run_schema(schema_path: Path, data: dict) -> list[str]:
-    schema = json.load(open(schema_path))
-    errors = sorted(_Validator(schema).iter_errors(data), key=lambda e: list(e.absolute_path))
+def _run_schema(schema_path: Path, data: dict) -> tuple[list[str], dict[str, int]]:
+    """Validate `data` against one schema.
+
+    Returns (error messages, constraints that could not be evaluated). The second
+    value maps a reason to the number of values the constraint applied to.
+    """
+    with open(schema_path, encoding="utf-8") as f:
+        schema = json.load(f)
+    skipped: dict[str, int] = {}
+    validator = _make_validator(skipped)(schema, format_checker=Draft7Validator.FORMAT_CHECKER)
+    errors = sorted(validator.iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
     out = []
     for e in errors:
-        loc = ".".join(str(p) for p in e.absolute_path) or "(root)"
-        out.append(f"[{loc}] {e.message}")
-    return out
+        # An anyOf/oneOf failure only says "not valid under any of the given
+        # schemas" about a whole subtree. Report the most relevant underlying
+        # error instead, so the message names the offending value.
+        cause = jsonschema.exceptions.best_match([e]) if e.context else e
+        loc = ".".join(str(p) for p in cause.absolute_path) or "(root)"
+        out.append(f"[{loc}] {cause.message}")
+    return out, skipped
 
 
-def validate_file(path: Path, strict: bool) -> dict:
-    """Validate one file, return a structured result (the report record)."""
+def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
+    """Validate one file, return a structured result (the report record).
+
+    `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
+    (e.g. an upstream catalog the cascade references). It is then validated
+    against the NIST schema only; the O4R pass is skipped and the skip reported.
+    It has no effect on OSCAL4Rail-native roots (rule-set).
+    """
     result: dict = {
         "file": str(path),
         "model": None,
-        "nist_pass": {"status": "error", "schema": None, "errors": []},
-        "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None},
+        "subtype": None,
+        "nist_pass": {"status": "error", "schema": None, "errors": [], "skipped_constraints": {}},
+        "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None,
+                     "skipped_constraints": {}},
         "oscal_version": {"artifact": None, "pinned": pinned_oscal_version(), "match": None, "note": None},
         "ok": False,
     }
@@ -236,6 +392,8 @@ def validate_file(path: Path, strict: bool) -> dict:
 
     model = detect_model(data)
     result["model"] = model
+    subtype = detect_subtype(data, model) if model is not None else None
+    result["subtype"] = subtype
 
     if model is None:
         result["nist_pass"]["status"] = "error"
@@ -254,7 +412,7 @@ def validate_file(path: Path, strict: bool) -> dict:
             result["nist_pass"]["status"] = "error"
             result["nist_pass"]["errors"] = [f"NIST schema not found: {nist_schema}"]
             return result
-        nist_errors = _run_schema(nist_schema, data)
+        nist_errors, result["nist_pass"]["skipped_constraints"] = _run_schema(nist_schema, data)
         result["nist_pass"]["status"] = "pass" if not nist_errors else "fail"
         result["nist_pass"]["errors"] = nist_errors
 
@@ -278,17 +436,26 @@ def validate_file(path: Path, strict: bool) -> dict:
     if not strict:
         result["o4r_pass"]["status"] = "not-run"
         result["o4r_pass"]["reason"] = "O4R pass runs only with --strict"
-    elif model not in O4R_SCHEMA_MAP:
+    elif foreign and model not in O4R_NATIVE_ROOTS:
         result["o4r_pass"]["status"] = "skipped"
-        result["o4r_pass"]["reason"] = f"no O4R constraint schema for model '{model}'"
+        result["o4r_pass"]["reason"] = (
+            "declared as foreign (non-OSCAL4Rail) OSCAL with --foreign; "
+            "only the NIST base schema was applied")
+    elif subtype not in O4R_SCHEMA_MAP:
+        result["o4r_pass"]["status"] = "skipped"
+        result["o4r_pass"]["reason"] = f"no O4R constraint schema for subtype '{subtype}'"
     else:
-        o4r_schema = O4R_DIR / O4R_SCHEMA_MAP[model]
-        result["o4r_pass"]["schema"] = O4R_SCHEMA_MAP[model]
+        o4r_schema = O4R_DIR / O4R_SCHEMA_MAP[subtype]
+        result["o4r_pass"]["schema"] = O4R_SCHEMA_MAP[subtype]
         if not o4r_schema.exists():
             result["o4r_pass"]["status"] = "skipped"
             result["o4r_pass"]["reason"] = f"O4R schema file missing: {o4r_schema}"
         else:
-            o4r_errors = _run_schema(o4r_schema, data)
+            o4r_errors, result["o4r_pass"]["skipped_constraints"] = _run_schema(o4r_schema, data)
+            # catalog: invariants JSON Schema cannot express (catalog-format.md §2)
+            if subtype == "catalog":
+                o4r_errors = o4r_errors + catalog_consistency(data)
+                o4r_errors = o4r_errors + reference_language_violations(data)
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
@@ -316,11 +483,11 @@ def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def build_report(result: dict, strict: bool) -> dict:
+def build_report(result: dict, strict: bool, foreign: bool = False) -> dict:
     return {
         "generated": _now(),
         "validator": "tools/validate.py",
-        "mode": {"strict": strict, "require_o4r": False},
+        "mode": {"strict": strict, "foreign": foreign, "require_o4r": False},
         "result": result,
     }
 
@@ -335,12 +502,21 @@ def render_markdown(report: dict) -> str:
         return {"pass": "✅ pass", "fail": "❌ fail", "skipped": "⏭️ skipped",
                 "not-run": "— not run", "error": "⚠️ error"}.get(s, s)
 
+    def _skipped(pass_result: dict) -> list[str]:
+        skipped = pass_result.get("skipped_constraints") or {}
+        if not skipped:
+            return []
+        out = ["- Constraints NOT evaluated (a pass here does not cover them):"]
+        return out + [f"  - {reason}: {count} value(s)" for reason, count in sorted(skipped.items())]
+
     lines = [
         f"# Validation report — `{Path(r['file']).name}`",
         "",
         f"- **Generated:** {report['generated']}",
-        f"- **Mode:** strict={report['mode']['strict']} · require-o4r={report['mode']['require_o4r']} (deferred, #42)",
+        f"- **Mode:** strict={report['mode']['strict']} · foreign={report['mode'].get('foreign', False)} "
+        f"· require-o4r={report['mode']['require_o4r']} (deferred, #42)",
         f"- **Model:** `{r['model']}`",
+        f"- **Subtype:** `{r.get('subtype')}`",
         f"- **Overall:** {'✅ PASS' if r['ok'] else '❌ FAIL'}",
         "",
         "## NIST base schema (pass 1)",
@@ -350,6 +526,7 @@ def render_markdown(report: dict) -> str:
     if nist["errors"]:
         lines.append("- Errors:")
         lines += [f"  - `{e}`" for e in nist["errors"][:50]]
+    lines += _skipped(nist)
 
     lines += [
         "",
@@ -362,6 +539,7 @@ def render_markdown(report: dict) -> str:
     if o4r["errors"]:
         lines.append("- Errors:")
         lines += [f"  - `{e}`" for e in o4r["errors"][:50]]
+    lines += _skipped(o4r)
 
     lines += [
         "",
@@ -376,8 +554,8 @@ def render_markdown(report: dict) -> str:
     return "\n".join(lines)
 
 
-def write_reports(result: dict, strict: bool) -> tuple[Path, Path]:
-    report = build_report(result, strict)
+def write_reports(result: dict, strict: bool, foreign: bool = False) -> tuple[Path, Path]:
+    report = build_report(result, strict, foreign)
     src = Path(result["file"])
     json_path = src.parent / f"{src.stem}.validation.json"
     md_path = src.parent / f"{src.stem}.validation.md"
@@ -402,6 +580,10 @@ def _print_summary(result: dict, quiet: bool) -> None:
         extra.append("oscal-version mismatch (reported)")
     if o4r == "skipped":
         extra.append(f"O4R skipped: {result['o4r_pass']['reason']}")
+    not_evaluated = sum(
+        sum((result[p].get("skipped_constraints") or {}).values()) for p in ("nist_pass", "o4r_pass"))
+    if not_evaluated:
+        extra.append(f"{not_evaluated} constraint check(s) NOT evaluated (see report)")
     suffix = f"  [{'; '.join(extra)}]" if extra else ""
     print(f"{tag} {f}  (nist={nist}, o4r={o4r}){suffix}")
 
@@ -411,6 +593,9 @@ def main(argv: list[str]) -> int:
         description="Consolidated OSCAL4Rail validator (two-pass; NIST + O4R constraints). See ADR-013.",
     )
     ap.add_argument("files", nargs="+", help="OSCAL artifact(s) (YAML or JSON)")
+    ap.add_argument("--foreign", action="store_true",
+                    help="the file(s) are OSCAL but not OSCAL4Rail artifacts (e.g. an upstream "
+                         "catalog): NIST pass only; the O4R pass is skipped and the skip reported")
     ap.add_argument("--strict", action="store_true",
                     help="also run the additive OSCAL4Rail constraint pass (auto-mapped by model)")
     ap.add_argument("--report", choices=["none", "file"], default="file",
@@ -425,9 +610,9 @@ def main(argv: list[str]) -> int:
             print(f"⚠️  {fp}: file not found", file=sys.stderr)
             all_ok = False
             continue
-        result = validate_file(path, strict=args.strict)
+        result = validate_file(path, strict=args.strict, foreign=args.foreign)
         if args.report == "file":
-            md, js = write_reports(result, strict=args.strict)
+            md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:
                 print(f"   report: {md}  |  {js}")
         _print_summary(result, args.quiet)
