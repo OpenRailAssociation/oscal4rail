@@ -26,26 +26,27 @@ your requirements, and how you check that, is your decision.
 ## Step 1: Find the normative elements in the statement
 
 Read the statement and list every element a machine would need. Illustration with
-`bs-ki-2.1` from the example catalog (the split shown here illustrates the method; it is
-not an interpretation by the standards body, and for your catalogs the owner decides):
+`itg-1.3` of the fictional Example IT Guideline from the
+[tutorial](../tutorials/getting-started.md) (for your catalogs the owner decides how a
+statement is split):
 
-> Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
-> Uhrzeit verzichtet werden.
+> Administrative access to production systems must use multi-factor authentication.
+> For systems with fewer than 50 users, multi-factor authentication may be omitted for access
+> from the internal network.
 >
-> Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. Sie kann analog
-> oder digital dargestellt werden (Informationen zur Darstellung siehe Abschnitt 6.5).
+> The second factor can be a hardware token or an authenticator app (see section 4.2).
 
 | Element | Kind | Where it goes |
 |---------|------|---------------|
-| show the current time, with an obligation per context (applicability matrix) | obligation | one rule per obligation level, `modality` |
-| "weniger als 800 Ein- und Aussteigern pro Tag" | threshold | a `parameter`, compared in `applies-when` |
-| "kann … verzichtet werden" below the threshold | exemption | the condition of the obligation (`applies-when`), not a rule of its own |
-| "analog oder digital" | means of compliance | stays in the statement; see step 5 |
-| "siehe Abschnitt 6.5" | cross-reference | stays in the statement |
+| use multi-factor authentication, with an obligation per context (applicability matrix) | obligation | one rule per obligation level, `modality` |
+| "fewer than 50 users" | threshold | a `parameter`, compared in `applies-when` |
+| "may be omitted for access from the internal network" below the threshold | exemption | the condition of the obligation (`applies-when`), not a rule of its own |
+| "a hardware token or an authenticator app" | means of compliance | stays in the statement; see step 5 |
+| "see section 4.2" | cross-reference | stays in the statement |
 
-Signals that a statement holds more than one rule: several modal verbs (*muss, soll, darf,
-kann; must, shall, should, may*), enumerations, numbers, "unless" or "except" clauses, and
-different obligations for different contexts.
+Signals that a statement holds more than one rule: several modal verbs (*must, shall,
+should, may*, and their equivalents in the catalog language), enumerations, numbers,
+"unless" or "except" clauses, and different obligations for different contexts.
 
 ## Step 2: Declare your vocabulary
 
@@ -56,16 +57,16 @@ Take the obligation words from your catalog, so the owner recognises them:
 ```yaml
   vocabularies:
     modality:
-      verbindlich:
+      mandatory:
         binding: true
         rank: 1
         polarity: required
-      empfohlen:
+      recommended:
         binding: false
         rank: 2
         polarity: required
     status:
-      in-kraft:
+      in-force:
         active: true
         lifecycle: active
     enforcement:
@@ -87,25 +88,25 @@ The complete rule-set for the illustration, stored beside the catalog as
 ```yaml
 rule-set:
   metadata:
-    title: "Demo: rules for bs-ki-demo-de"
+    title: "Rules for the Example IT Guideline"
     version: "1.0"
     oscal-version: "1.2.3"
     last-modified: "2026-12-02T00:00:00Z"
   catalog-ref:
     catalog-uuid: CATALOG-UUID   # the uuid of the catalog this rule-set serves
-    href: bs-ki-demo-de.yaml
+    href: example-it-guideline.yaml
   vocabularies:
     modality:
-      verbindlich:
+      mandatory:
         binding: true
         rank: 1
         polarity: required
-      empfohlen:
+      recommended:
         binding: false
         rank: 2
         polarity: required
     status:
-      in-kraft:
+      in-force:
         active: true
         lifecycle: active
     enforcement:
@@ -114,53 +115,54 @@ rule-set:
       human-review:
         kind: agentic
   parameters:
-    - id: schwelle-ein-aussteiger
+    - id: mfa-user-threshold
       unit: count
       values:
         - from: "2026-01-01"
-          value: 800
+          value: 50
   rules:
-    - rule-id: bs-ki-2.1-haltestelle-bahn
-      control-id: bs-ki-2.1
-      modality: verbindlich
-      status: in-kraft
+    - rule-id: itg-1.3-production
+      control-id: itg-1.3
+      modality: mandatory
+      status: in-force
       enforcement:
         - automated-check
       applies-when:
         expression: >-
-          context('location') = 'haltestelle' and context('transport') = 'bahn'
-          and context('ein-aussteiger-pro-tag') >= param('schwelle-ein-aussteiger')
-        description: "Rail stops with at least 800 boarding and alighting passengers per day."
+          context('system-class') = 'production'
+          and (context('users') >= param('mfa-user-threshold') or context('access-network') != 'internal')
+        description: "Production systems, unless they have fewer than 50 users and are accessed from the internal network."
       source-ref:
-        href: "BS-KI_DE.pdf"
-        section: "2.1"
-      remarks: "Sentence 1 (exemption below 800) and applicability haltestelle.bahn."
-    - rule-id: bs-ki-2.1-haltestelle-bus-tram-metro
-      control-id: bs-ki-2.1
-      modality: empfohlen
-      status: in-kraft
+        href: "example-it-guideline"
+        section: "1.3"
+      remarks: "Sentence 1 and the exemption in sentence 2; applicability system.production."
+    - rule-id: itg-1.3-test
+      control-id: itg-1.3
+      modality: recommended
+      status: in-force
       enforcement:
         - human-review
       applies-when:
-        expression: context('location') = 'haltestelle' and context('transport') = 'bus-tram-metro'
-        description: "Bus, tram and metro stops."
+        expression: context('system-class') = 'test'
+        description: "Test systems."
       source-ref:
-        href: "BS-KI_DE.pdf"
-        section: "2.1"
+        href: "example-it-guideline"
+        section: "1.3"
 ```
 
 Notes:
 
-- **Rule IDs** extend the control ID with the context (`bs-ki-2.1-haltestelle-bahn`), so
+- **Rule IDs** extend the control ID with the context (`itg-1.3-production`), so
   they stay stable and readable.
 - **Thresholds are parameters**, never numbers inside an expression. A parameter can carry
   dated values (`from`), so a future change of the threshold is a new value, not a new rule.
 - **Which part of the statement a rule formalises:** `source-ref` points to the document
   and section. The framework has no anchor below the section; name the sentence in
   `remarks`, as above, and agree on that convention in your organisation.
-- **Context dimensions** (`location`, `transport`) come from the catalog's applicability
-  classes. A dimension like `ein-aussteiger-pro-tag` is a fact about the system or the stop
-  that the consumer supplies at evaluation time. The validator does not check dimension
+- **Context dimensions** (`system-class`) correspond to the catalog's applicability
+  classes (`system.production`, `system.test`). Dimensions like `users` and
+  `access-network` are facts about the system that the consumer supplies at evaluation
+  time. The validator does not check dimension
   names ([rules layer §7](../reference/rules-layer.md#7-validation)); document the
   dimensions your rule-sets use.
 - The **expression language** is a small, deterministic subset
@@ -171,11 +173,11 @@ Notes:
 The catalog control links its rule-set (excerpt; `parts` and `props` stay as they are):
 
 ```yaml
-        - id: bs-ki-2.1
-          title: "Aktuelle Uhrzeit"
+        - id: itg-1.3
+          title: "Multi-factor authentication"
           # parts: ... unchanged
           links:
-            - href: "bs-ki-demo-de.rules.yaml"
+            - href: "example-it-guideline.rules.yaml"
               rel: "decision-logic"
           # props: ... unchanged
 ```
@@ -184,12 +186,13 @@ Validate both files:
 
 ```bash
 python3 vendor/oscal4rail/tools/validate.py --strict --report none \
-  catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml catalogs/bs-ki-demo/de/bs-ki-demo-de.rules.yaml
+  catalogs/example-it-guideline/en/example-it-guideline.yaml \
+  catalogs/example-it-guideline/en/example-it-guideline.rules.yaml
 ```
 
 ```
-✅ catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml  (nist=pass, o4r=pass)
-✅ catalogs/bs-ki-demo/de/bs-ki-demo-de.rules.yaml  (nist=skipped, o4r=pass)
+✅ catalogs/example-it-guideline/en/example-it-guideline.yaml  (nist=pass, o4r=pass)
+✅ catalogs/example-it-guideline/en/example-it-guideline.rules.yaml  (nist=skipped, o4r=pass)
 ```
 
 Among other things, the validator rejects an expression outside the subset, a parameter
@@ -198,7 +201,8 @@ that is not declared, a label that is not declared and a `catalog-uuid` or
 
 ## Step 5: Means of compliance
 
-"Sie kann analog oder digital dargestellt werden" names accepted ways to comply. It stays
+"The second factor can be a hardware token or an authenticator app" names accepted ways
+to comply. It stays
 in the statement. How a recommended means of compliance is linked to a control and used in
 an assessment is specified with the Assessment layer; this guide will show it once that
 specification is published. Until then, do not encode such hints as rules.
@@ -272,13 +276,13 @@ if __name__ == "__main__":
 Output for the illustration, without and with the rule-set:
 
 ```
-$ python3 ci/evaluability.py catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml
-bs-ki-2.1: E1  rules=0  normative-words=2  numbers=2 <- more normative words than rules: check for hidden rules
-$ python3 ci/evaluability.py catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml catalogs/bs-ki-demo/de/bs-ki-demo-de.rules.yaml
-bs-ki-2.1: E2  rules=2  normative-words=2  numbers=2
+$ python3 ci/evaluability.py catalogs/example-it-guideline/en/example-it-guideline.yaml
+itg-1.3: E1  rules=0  normative-words=2  numbers=2 <- more normative words than rules: check for hidden rules
+$ python3 ci/evaluability.py catalogs/example-it-guideline/en/example-it-guideline.yaml catalogs/example-it-guideline/en/example-it-guideline.rules.yaml
+itg-1.3: E2  rules=2  normative-words=2  numbers=2
 ```
 
-`bs-ki-2.1` reaches E2, not E3: the second rule is declared for human review.
+`itg-1.3` reaches E2, not E3: the second rule is declared for human review.
 
 How to read the result:
 

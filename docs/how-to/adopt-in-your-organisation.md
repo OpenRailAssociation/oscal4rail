@@ -6,7 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 # How-To: Adopt OSCAL4Rail in Your Organisation
 
 This guide shows how an organisation (a railway undertaking, an infrastructure manager, a
-vendor) introduces OSCAL4Rail for its own governance requirements: where the catalogs
+vendor, or any other organisation with governance requirements) introduces OSCAL4Rail for
+its own requirements: where the catalogs
 live, how the framework is used without copying it, and which checks run on every change.
 
 OSCAL4Rail is the framework: it defines what a catalog item is, what a rule is, how a
@@ -72,7 +73,7 @@ OSCAL and keeps your fields apart from the framework's:
     props:
       - name: business-unit
         ns: "https://governance.example.org/ns/oscal"
-        value: "passenger-information"
+        value: "it-operations"
 ```
 
 The values and the vocabulary of these fields are your content and stay in your
@@ -131,14 +132,16 @@ for f in $(git ls-files -- 'catalogs/*.yaml' | grep -v '\.rules\.yaml$'); do
 done
 ```
 
-Output for a request that made a rule binding that was only recommended:
+Output for a request that made a rule binding that was only recommended (the Example IT
+Guideline from [How-to: make requirements machine-evaluable](./make-rules-machine-evaluable.md),
+rule `itg-1.3-test` changed from `recommended` to `mandatory`):
 
 ```
-✅ catalogs/bs-ki-demo/de/bs-ki-demo-de.rules.yaml  (nist=skipped, o4r=pass)
-✅ catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml  (nist=pass, o4r=pass)
-== change report: catalogs/bs-ki-demo/de/bs-ki-demo-de.yaml
+✅ catalogs/example-it-guideline/en/example-it-guideline.rules.yaml  (nist=skipped, o4r=pass)
+✅ catalogs/example-it-guideline/en/example-it-guideline.yaml  (nist=pass, o4r=pass)
+== change report: catalogs/example-it-guideline/en/example-it-guideline.yaml
 1 change(s):
-  bs-ki-2.1: tightened (changed: modality.rank)
+  itg-1.3: tightened (changed: modality.rank)
 ```
 
 - Step 1 fails the request on any validation error.
