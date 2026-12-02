@@ -40,6 +40,14 @@ standard but is not an official copy published by the standards body. Source:
 [README](https://github.com/OpenRailAssociation/oscal4rail/blob/main/README.md),
 section "Example Implementations".
 
+## Can I create a catalog from a PDF with a script or an AI assistant?
+
+As a starting point, yes; as a publication, no. Extracted or assistant-generated text is
+a draft. It becomes a published catalog only after the governance owner has checked it
+against the source and approved it. Sources:
+[How-to: start from existing documents]({{% relref "/guides/how-to/migrate-existing-governance" %}}),
+[How-to: author and publish a catalog]({{% relref "/guides/how-to/author-a-catalog" %}}).
+
 ## How do I check my own catalog?
 
 Run the validator; it checks the NIST OSCAL schema and the OSCAL4Rail

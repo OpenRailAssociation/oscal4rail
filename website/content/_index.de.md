@@ -47,6 +47,7 @@ darunterliegenden Ebenen verfolgen. Details:
 ## Einstieg
 
 - **Neu bei OSCAL4Rail:** [Motivation]({{% relref path="/about/motivation" lang="en" %}}), danach das [Getting-started-Tutorial]({{% relref path="/guides/getting-started" lang="en" %}}).
+- **OSCAL4Rail im eigenen Unternehmen einführen:** [Adopt OSCAL4Rail]({{% relref path="/guides/how-to/adopt-in-your-organisation" lang="en" %}}) und [Author and publish a catalog]({{% relref path="/guides/how-to/author-a-catalog" lang="en" %}}).
 - **Katalog veröffentlichen oder prüfen:** [How-to-Anleitungen]({{% relref path="/guides/how-to" lang="en" %}}) und der [Beispielkatalog BS-KI]({{% relref path="/reference/catalogs/bs-ki-de" lang="en" %}}).
 - **Mitarbeiten:** [CONTRIBUTING.md](https://github.com/OpenRailAssociation/oscal4rail/blob/main/CONTRIBUTING.md), [GOVERNANCE.md](https://github.com/OpenRailAssociation/oscal4rail/blob/main/GOVERNANCE.md) und die [offenen Issues](https://github.com/OpenRailAssociation/oscal4rail/issues). Jeder Commit trägt einen DCO-Sign-off.
 - **Agenten und Werkzeuge:** Einstieg über {{< o4r-llms-link >}}. Jede Seite gibt es auch als Markdown (`index.md` unter der Seiten-URL, unverändert aus dem Repository); Schemas, Kataloge und Beispiele werden als Dateien veröffentlicht.

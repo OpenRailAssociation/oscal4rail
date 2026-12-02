@@ -62,11 +62,14 @@ pages:
 
   # guides
   tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }
+  how-to/adopt-in-your-organisation.md: { path: guides/how-to/adopt-in-your-organisation, weight: 5 }
+  how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
+  how-to/make-rules-machine-evaluable.md: { path: guides/how-to/make-rules-machine-evaluable, weight: 7 }
+  how-to/migrate-existing-governance.md: { path: guides/how-to/migrate-existing-governance, weight: 8 }
   how-to/validate-artifacts.md: { path: guides/how-to/validate-artifacts, weight: 10 }
   how-to/generate-documents.md: { path: guides/how-to/generate-documents, weight: 20 }
   how-to/integrate-agents.md: { path: guides/how-to/integrate-agents, weight: 30 }
   how-to/verify-it-systems.md: { path: guides/how-to/verify-it-systems, weight: 40 }
-  how-to/migrate-existing-governance.md: { path: guides/how-to/migrate-existing-governance, weight: 50 }
 
   # reference
   reference/catalog-format.md: { path: reference/catalog-format, weight: 10 }

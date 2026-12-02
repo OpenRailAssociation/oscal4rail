@@ -57,6 +57,9 @@ example catalogs belongs to the respective governance owner.
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
 | `tutorials/getting-started.md` | tutorial | newcomers | first catalog, validation | current (run 2026-12-02) |
+| `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-02) |
+| `how-to/author-a-catalog.md` | how-to | governance owners, editors | code-first authoring, assistant limits, review and approval, publication | current (run 2026-12-02) |
+| `how-to/make-rules-machine-evaluable.md` | how-to | governance owners, editors | split prose into rules; self-check of machine-evaluability | current (run 2026-12-02); means of compliance follow with the Assessment layer |
 | `how-to/validate-artifacts.md` | how-to | catalog authors | run the validator | not re-checked: changed by the open Profile/Assessment change (PR 1) |
 | `how-to/generate-documents.md` | how-to | governance owners, tool builders | render a catalog for owner review | current (run 2026-12-02) |
 | `how-to/integrate-agents.md` | how-to | agent builders | load and query catalogs in agents | current (run 2026-12-02) |
