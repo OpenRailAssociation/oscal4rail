@@ -76,6 +76,7 @@ O4R_SCHEMA_MAP = {
     "rule-set": "oscal4rail-rules.schema.json",
     "change-report": "oscal4rail-change.schema.json",
     "profile-basis": "oscal4rail-profile-basis.schema.json",
+    "assessment-results": "oscal4rail-assessment.schema.json",
 }
 
 # O4R-native roots whose `metadata` is the NIST metadata assembly: their NIST pass
@@ -646,6 +647,84 @@ def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
     return errs
 
 
+# compliance-level -> (NIST finding state, required NIST reason or None) (ADR-020 as amended, #26)
+COMPLIANCE_TO_NIST = {
+    "satisfied": ("satisfied", None),
+    "partially-satisfied": ("not-satisfied", None),
+    "not-satisfied": ("not-satisfied", None),
+    "not-applicable": ("satisfied", "not-applicable"),
+}
+
+
+def _catalog_behind(path: Path, href: str | None, errs: list[str], skipped: dict[str, int],
+                    depth: int = 0) -> dict | None:
+    """Follow import-ap / profile imports to the catalog that holds the controls."""
+    if not href or depth > 10:
+        errs.append("import-ap: no catalog reachable")
+        return None
+    target = (path.parent / href).resolve()
+    if not target.is_file():
+        errs.append(f"import-ap: '{href}' does not resolve to a file")
+        return None
+    try:
+        doc = load_data(target)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"import-ap: cannot read '{href}': {exc}")
+        return None
+    if isinstance(doc, dict) and "catalog" in doc:
+        return doc
+    if isinstance(doc, dict) and "profile" in doc:
+        imports = doc["profile"].get("imports") or []
+        return _catalog_behind(target, imports[0].get("href") if imports else None, errs, skipped, depth + 1)
+    reason = f"control ids not checked against the catalog: import-ap '{href}' is neither a catalog nor a profile"
+    skipped[reason] = skipped.get(reason, 0) + 1
+    return None
+
+
+def assessment_consistency(data: dict, path: Path) -> tuple[list[str], dict[str, int]]:
+    """Cross-checks of an assessment result (ADR-020 as amended for #26); form only.
+
+    The verdict is never judged: only that its two encodings agree and that it names
+    controls and recommended means that exist.
+    """
+    errs: list[str] = []
+    skipped: dict[str, int] = {}
+    root = data.get("assessment-results") or {}
+    catalog = _catalog_behind(path, (root.get("import-ap") or {}).get("href"), errs, skipped)
+    controls = {c.get("id"): c for c in iter_controls(catalog)} if catalog else None
+    for r_index, result in enumerate(root.get("results") or []):
+        reviewed = set()
+        include_all = False
+        for selection in ((result.get("reviewed-controls") or {}).get("control-selections") or []):
+            include_all = include_all or "include-all" in selection
+            reviewed |= {c.get("control-id") for c in selection.get("include-controls") or []}
+        for f_index, finding in enumerate(result.get("findings") or []):
+            fprops = finding.get("props") or []
+            cid, level = _o4r_prop(fprops, "control-id"), _o4r_prop(fprops, "compliance-level")
+            where = f"results.{r_index}.findings.{f_index} (control {cid})"
+            status = (finding.get("target") or {}).get("status") or {}
+            if level in COMPLIANCE_TO_NIST:
+                state, reason = COMPLIANCE_TO_NIST[level]
+                if status.get("state") != state:
+                    errs.append(f"{where}: compliance-level '{level}' requires the NIST state '{state}', "
+                                f"found '{status.get('state')}' (ADR-020 Decision point 2)")
+                if reason and status.get("reason") != reason:
+                    errs.append(f"{where}: compliance-level '{level}' requires the NIST status reason '{reason}'")
+            if cid is not None and not include_all and cid not in reviewed:
+                errs.append(f"{where}: the control is not in the result's reviewed-controls")
+            if controls is not None and cid is not None:
+                if cid not in controls:
+                    errs.append(f"{where}: control-id '{cid}' is not a control of the assessed catalog")
+                elif _o4r_prop(fprops, "means-of-compliance") == "amc":
+                    cited = _o4r_prop(fprops, "recommended-means")
+                    offered = {lk.get("href") for lk in controls[cid].get("links") or []
+                               if lk.get("rel") == "recommended-means"}
+                    if cited not in offered:
+                        errs.append(f"{where}: recommended-means '{cited}' is not a recommended-means link "
+                                    "of the control")
+    return errs, skipped
+
+
 def projection_profile_consistency(data: dict, path: Path) -> list[str]:
     """Cross-artifact checks of a projection profile (ADR-021); form only, never content."""
     profile = data.get("profile") or {}
@@ -785,6 +864,12 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
             if model == "profile-basis":
                 o4r_errors = o4r_errors + profile_basis_consistency(data, path)
+            if subtype == "assessment-results":
+                assessment_errors, assessment_skipped = assessment_consistency(data, path)
+                o4r_errors = o4r_errors + assessment_errors
+                for reason, count in assessment_skipped.items():
+                    skipped_now = result["o4r_pass"]["skipped_constraints"]
+                    skipped_now[reason] = skipped_now.get(reason, 0) + count
             if subtype == "projection-profile":
                 o4r_errors = o4r_errors + projection_profile_consistency(data, path)
                 # a projection profile that is also a cascade level carries the cascade props (ADR-021 D12)

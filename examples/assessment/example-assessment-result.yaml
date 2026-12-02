@@ -10,9 +10,10 @@
 # Design (docs/experiments/l4-assessment-exploration.md):
 #   - import-ap + reviewed-controls give native traceability back to the catalog ("what applies to me").
 #   - NIST finding.target.status.state is BINARY (satisfied|not-satisfied) — kept for tooling.
-#   - the normalized 4-level verdict rides on prop compliance-level (human + agent + automated readable).
-#   - assessor-type (human|agent|hybrid) is descriptive; the human sign-off is the GATE (MHC):
-#     even an agent/hybrid assessment counts as "met" only with the human attestation below.
+#   - the normalized 4-level verdict rides on the finding prop compliance-level, one finding per
+#     assessed control, which names the control in the prop control-id (ADR-020 as amended, #26).
+#   - assessor-type (human|agent|hybrid) is descriptive; the human release is the GATE (MHC):
+#     human-release-level names where it sits; here a per-step attestation with a sign-off.
 
 assessment-results:
   uuid: f06aa99f-7931-4431-b4f2-35ea1494e568
@@ -46,19 +47,18 @@ assessment-results:
     description: Illustrative assessment of control ex-1.1 against its assessment-criteria.
     start: '2026-11-10T09:00:00Z'
     props:
-    - name: compliance-level
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
-      value: partially-satisfied
-      remarks: >-
-        Normalized OSCAL4Rail verdict against the catalog scale. Human-, agent- and
-        automation-readable. Maps to the binary NIST finding state below
-        (partially-satisfied -> not-satisfied) so NIST tooling stays correct.
     - name: assessor-type
       ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: hybrid
       remarks: >-
         Descriptive: evidence gathered by an automated check and an agent, verdict confirmed
         by a human. Not the gate — the sign-off (attestations + responsible-party) is the gate.
+    - name: human-release-level
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: attestation
+      remarks: >-
+        The human release sits at the level of this result: the attestation below with a
+        named responsible party and a sign-off part (ADR-020 Decision point 3, level C1).
     reviewed-controls:
       control-selections:
       - include-controls:
@@ -76,7 +76,19 @@ assessment-results:
       title: Deprecated protocol on one endpoint
       description: >-
         One endpoint permits a deprecated protocol version, so the control is not fully
-        satisfied. See the normalized compliance-level prop on the result for the 4-level verdict.
+        satisfied.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: ex-1.1
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: partially-satisfied
+        remarks: >-
+          Normalized OSCAL4Rail verdict. Maps to the binary NIST finding state below
+          (partially-satisfied -> not-satisfied) so NIST tooling stays correct.
+      related-observations:
+      - observation-uuid: d0bc51c4-229b-400f-b80c-842bf7024c84
       target:
         type: statement-id
         target-id: ex-1.1
@@ -84,6 +96,9 @@ assessment-results:
           state: not-satisfied
           reason: other
           remarks: One endpoint still offers a deprecated protocol version.
+      remarks: >-
+        Recommended action (illustrative): disable the deprecated protocol version on the
+        remaining endpoint and re-run the automated scan.
     attestations:
     - responsible-parties:
       - role-id: o4r-approver

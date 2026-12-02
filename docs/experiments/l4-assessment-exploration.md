@@ -1,6 +1,6 @@
 # Exploration: Assessment Layer (L4) as an integrable NIST profile
 
-> Status: exploration (not yet a decision — see ADR backlog). Diátaxis: explanation.
+> Status: exploration, historical. Decided in [ADR-020](../adr/ADR-020-assessment-layer-nist-profile.md) and specified in [assessment-format.md](../reference/assessment-format.md); where this note differs (namespace `https://oscal4rail.org/ns`, the spelling `fully-satisfied`, the verdict on the result), the specification governs. Diátaxis: explanation.
 > Relates to issues #26 (railway Assessment Profile over NIST), #27 (BS-KI assessment example), #22 (EASA AMC/AltMoC analysis).
 > Approach: proof before specification. Derive the layer from existing artifacts that already carry the assessment function, instead of designing on a blank page.
 
@@ -86,5 +86,3 @@ Minimal walking skeleton for #27: one finding that (a) validates against `nist/o
 
 **Dependency note:** L4 sits on the v0.1.1 catalog base (catalog format spec #2 → constraints schema #3 → consolidated validator #5). The assessment constraints schema mirrors the catalog constraints schema pattern, so #3 is the structural blueprint for the L4 schema.
 
----
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).

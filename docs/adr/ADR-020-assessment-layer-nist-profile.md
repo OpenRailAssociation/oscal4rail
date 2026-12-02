@@ -15,6 +15,32 @@ SPDX-License-Identifier: Apache-2.0
 
 **Deciders:** Jens Grote
 
+> **Amendment (2026-12-02, [#26](https://github.com/OpenRailAssociation/oscal4rail/issues/26));
+> proposed in the v0.9 pull request, takes effect with the maintainer's merge.** It fixes
+> what this ADR left open, as specified in `docs/reference/assessment-format.md`:
+> - **One spelling of the scale, NIST words where NIST has them** (#104): `compliance-level`
+>   ∈ `satisfied | partially-satisfied | not-satisfied | not-applicable` (the walking
+>   skeleton used `fully-satisfied`; Decision point 2 said "fully / partially / not").
+> - **The verdict is per finding, one finding per assessed control.** `compliance-level`
+>   rides on `finding.props`, with an O4R prop `control-id` naming the control; the
+>   walking skeleton carried it on the result, which assesses many controls.
+> - **Mapping to the binary NIST state** (Decision point 2): `satisfied` → `satisfied`;
+>   `partially-satisfied` and `not-satisfied` → `not-satisfied`; `not-applicable` →
+>   `satisfied` with `status.reason: not-applicable` (a requirement that does not apply
+>   cannot be violated; the token keeps the difference visible to NIST tooling). The
+>   validator cross-checks it.
+> - **The human release level** (Decision point 3) is the result prop
+>   `human-release-level` ∈ `attestation | guardrail | seed`. `attestation` requires a
+>   result attestation with a responsible party and a `sign-off` part; `guardrail` and
+>   `seed` require a result link `rel="human-release"` to the approved definition.
+> - **AMC citation** (Decision point 4): the finding prop `means-of-compliance` ∈
+>   `amc | alternative`; `amc` names the AMC with `recommended-means` (the `href` of the
+>   control's `link rel="recommended-means"`); `alternative` requires at least one
+>   related observation (the demonstration).
+> - **Retired controls and rules** (ADR-022): which rules are assessed follows the rule
+>   lifecycle (in force: `active`, `deprecated`); without a rule-set, a control with
+>   `status` `experimental`, `superseded` or `withdrawn` is not assessed.
+
 > **Relationship to prior ADRs.** [ADR-007](./ADR-007-tooling-foundation.md) named the
 > Assessment Layer as "Layer 4" over the NIST OSCAL Assessment model. This ADR specifies
 > that layer. It reuses the mechanisms the sibling layer ADRs already established:

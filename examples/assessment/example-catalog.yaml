@@ -8,8 +8,8 @@
 #
 # L4 pattern (see docs/experiments/l4-assessment-exploration.md):
 #   - assessment criteria live on the control as part name=assessment-criteria (owner-owned, static)
-#   - the normalized compliance scale is carried as an OSCAL4Rail ns-prop (compliance-level),
-#     using the established extension point ns=https://github.com/OpenRailAssociation/oscal4rail/ns
+#   - the compliance scale is fixed by the framework (satisfied | partially-satisfied |
+#     not-satisfied | not-applicable) and reported per finding in the assessment result
 #   - an optional link rel=recommended-means points at an AMC (EASA AMC/AltMoC semantics)
 
 catalog:
@@ -47,14 +47,6 @@ catalog:
       props:
       - name: source-chapter
         value: '1.1'
-      - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
-        value: fully-satisfied
-        class: criteria
-        remarks: >-
-          Declares the normalized OSCAL4Rail compliance scale available for this control
-          (fully-satisfied | partially-satisfied | not-satisfied | not-applicable). The
-          assessment result instance reports the achieved level against this scale.
       links:
       - rel: recommended-means
         href: '#amc-tls-baseline'
