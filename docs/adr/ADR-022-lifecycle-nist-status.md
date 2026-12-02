@@ -5,11 +5,21 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-022: Lifecycle: retire controls with the NIST `status` values, never delete them
 
-**Status:** Proposed
+**Status:** Accepted
 
-**Date:** 2026-11-11
+**Date:** 2026-11-11 (proposed) · 2026-12-02 (accepted)
 
 **Deciders:** Jens Grote
+
+> **Acceptance note (2026-12-02).** The decisions in this ADR are the ones the maintainer
+> recorded in [#104](https://github.com/OpenRailAssociation/oscal4rail/issues/104)
+> ("Decision (maintainer, 2026-11-11)" and the items marked "decided").
+>
+> **Implementation choice (2026-12-02, to be confirmed in review).** The open point under
+> Negative / trade-offs ("what counts as published") is handled in the reference tools by
+> making the previous published version an explicit input of the publication check
+> (`validate.py --previous <file>`). Which Git tag or ref an organisation treats as
+> "published" is its own release convention and is not fixed by the framework.
 
 ## Context
 

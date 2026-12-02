@@ -78,7 +78,7 @@ except Exception:  # noqa: BLE001 — any other import problem must not break th
 
 # Props the core renders with a dedicated layout, plus anything the custom
 # renderer claims (so claimed props are not also shown in the generic table).
-_KNOWN_CONTROL_PROPS = {"source-chapter", "applicability", "source-document"} | _custom_claimed
+_KNOWN_CONTROL_PROPS = {"source-chapter", "applicability", "source-document", "status"} | _custom_claimed
 _KNOWN_META_PROPS = {"country", "language", "source-document", "source-url"}
 
 # Keys each dedicated prop layout shows. A prop that carries more than its layout
@@ -358,6 +358,13 @@ def _render_control(ctrl: dict, depth: int, catalog_path: str) -> list[str]:
     lines.append(f"> 📍 `{catalog_path}` · ID: `{cid}`")
     lines.append("")
 
+    # Lifecycle (ADR-022): a retired control must not be mistaken for a current one.
+    status = next((p.get("value") for p in props if p.get("name") == "status"
+                   and p.get("ns", "http://csrc.nist.gov/ns/oscal") == "http://csrc.nist.gov/ns/oscal"), None)
+    if status:
+        lines.append(f"> Status: **{status}** (NIST OSCAL control status, ADR-022)")
+        lines.append("")
+
     # Statement (verbatim prose), guidance, other parts
     lines += _render_parts(parts, depth)
 
@@ -390,7 +397,7 @@ def _render_control(ctrl: dict, depth: int, catalog_path: str) -> list[str]:
     # Any remaining props (custom / company-specific, or introduced by a newer
     # schema version) rendered generically so nothing is silently dropped.
     lines += _render_extra_props(props, _KNOWN_CONTROL_PROPS, "Weitere Eigenschaften", depth + 1,
-                                 single={"source-chapter"})
+                                 single={"source-chapter", "status"})
 
     for child in ctrl.get("controls") or []:
         lines += _render_control(child, depth + 1, catalog_path)

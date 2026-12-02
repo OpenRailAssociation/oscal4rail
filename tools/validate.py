@@ -80,6 +80,9 @@ O4R_SCHEMA_MAP = {
 # mappings carries this marker prop; otherwise it is an ordinary control mapping.
 CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 
+# The default OSCAL namespace of a prop without `ns`.
+NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
+
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
 O4R_NATIVE_ROOTS = {"rule-set"}
@@ -213,6 +216,11 @@ def catalog_consistency(data: dict) -> list[str]:
             reported.add(cid)
         seen.add(cid)
         props = control.get("props")
+        status_props = [p for p in props if isinstance(p, dict) and p.get("name") == "status"
+                        and p.get("ns", NIST_OSCAL_NS) == NIST_OSCAL_NS] if isinstance(props, list) else []
+        if len(status_props) > 1:
+            errors.append(f"[control {cid}] more than one status prop; a control states one lifecycle "
+                          "(catalog-format.md section 7.1, ADR-022)")
         for prop in props if isinstance(props, list) else []:
             if not isinstance(prop, dict) or prop.get("name") != "source-chapter":
                 continue
@@ -228,6 +236,20 @@ def catalog_consistency(data: dict) -> list[str]:
 
 # A well-formed ISO 639 language code: two letters (639-1) or three (639-2/-3).
 _ISO_639_SHAPE = re.compile(r"[a-z]{2,3}")
+
+
+def publication_violations(data: dict, previous: dict) -> list[str]:
+    """No control id of the previous published version disappears (ADR-022, Decision point 6).
+
+    A control is retired with the NIST `status` prop, never deleted. Which version
+    counts as "previous published" is the caller's input, not decided here.
+    """
+    current = {c.get("id") for c in iter_controls(data)}
+    missing = sorted(c.get("id") for c in iter_controls(previous)
+                     if isinstance(c.get("id"), str) and c.get("id") not in current)
+    return [f"[control {cid}] present in the previous published version but missing; a control is "
+            "retired with the status prop, never deleted (catalog-format.md section 7.1, ADR-022)"
+            for cid in missing]
 
 
 def reference_language_violations(data: dict) -> list[str]:
@@ -362,16 +384,20 @@ def _run_schema(schema_path: Path, data: dict) -> tuple[list[str], dict[str, int
     return out, skipped
 
 
-def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
+def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
     """Validate one file, return a structured result (the report record).
 
     `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
     (e.g. an upstream catalog the cascade references). It is then validated
     against the NIST schema only; the O4R pass is skipped and the skip reported.
     It has no effect on OSCAL4Rail-native roots (rule-set).
+
+    `previous` is the previous published version of a catalog. With `strict`, the
+    O4R pass then also fails if a control id of that version is missing (ADR-022).
     """
     result: dict = {
         "file": str(path),
+        "previous": str(previous) if previous is not None else None,
         "model": None,
         "subtype": None,
         "nist_pass": {"status": "error", "schema": None, "errors": [], "skipped_constraints": {}},
@@ -464,6 +490,16 @@ def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
+                if previous is not None:
+                    try:
+                        previous_data = load_data(previous)
+                    except (OSError, ValueError, yaml.YAMLError) as exc:
+                        o4r_errors.append(f"cannot read the previous published version '{previous}': {exc}")
+                    else:
+                        if not isinstance(previous_data, dict) or "catalog" not in previous_data:
+                            o4r_errors.append(f"the previous published version '{previous}' is not a catalog")
+                        else:
+                            o4r_errors = o4r_errors + publication_violations(data, previous_data)
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
@@ -525,6 +561,7 @@ def render_markdown(report: dict) -> str:
         f"· require-o4r={report['mode']['require_o4r']} (deferred, #42)",
         f"- **Model:** `{r['model']}`",
         f"- **Subtype:** `{r.get('subtype')}`",
+        *([f"- **Previous published version:** `{r['previous']}`"] if r.get("previous") else []),
         f"- **Overall:** {'✅ PASS' if r['ok'] else '❌ FAIL'}",
         "",
         "## NIST base schema (pass 1)",
@@ -615,7 +652,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--report", choices=["none", "file"], default="file",
                     help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
+    ap.add_argument("--previous", metavar="FILE",
+                    help="previous published version of the catalog (one catalog file only); with "
+                         "--strict, a control id of that version that is missing is an error (ADR-022)")
     args = ap.parse_args(argv)
+    if args.previous and len(args.files) != 1:
+        ap.error("--previous compares one catalog with its previous version; give exactly one file")
+    if args.previous and not args.strict:
+        ap.error("--previous is part of the OSCAL4Rail pass; use it together with --strict")
+    previous = Path(args.previous) if args.previous else None
+    if previous is not None and not previous.exists():
+        ap.error(f"--previous: file not found: {previous}")
 
     all_ok = True
     for fp in args.files:
@@ -624,7 +671,7 @@ def main(argv: list[str]) -> int:
             print(f"⚠️  {fp}: file not found", file=sys.stderr)
             all_ok = False
             continue
-        result = validate_file(path, strict=args.strict, foreign=args.foreign)
+        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous)
         if args.report == "file":
             md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:

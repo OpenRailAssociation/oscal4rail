@@ -75,23 +75,31 @@ Obligation has two independent dimensions — do not conflate them:
 ### 3.2 Status lifecycle axis
 
 `status` carries, besides `active: bool`, a fixed `lifecycle` axis the agent reads instead
-of the owner's word:
+of the owner's word. The words are the NIST OSCAL control status values wherever the
+meaning is the same ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md)); `active` has no
+NIST word:
 
 | `lifecycle` | Meaning |
 |---|---|
-| `draft` | not yet in force |
+| `experimental` | not yet in force (until ADR-022: `draft`) |
 | `active` | in force |
 | `deprecated` | still binding for existing (legacy) systems, **not** to be used for new ones |
 | `superseded` | replaced by another rule; carries `superseded-by: <rule-id>` |
 | `withdrawn` | retired without replacement |
 
 `active: bool` and `lifecycle` are consistent by convention (`active` is `true` for
-`draft`/`active`/`deprecated` where the rule may still bind something, and `false` for
+`experimental`/`active`/`deprecated` where the rule may still bind something, and `false` for
 `withdrawn`; `superseded` depends on whether the superseding rule carries the obligation).
 A `deprecated` rule is the typical legacy case: pair it with an `applies-when` that
 restricts it to legacy scope, so the rule stays in force only where it must. This axis is
-what the Change Impact Layer (L3) reads to classify a change as `deprecated` / `superseded`
-/ `withdrawn` (see [change-format](./change-format.md) §4.3).
+what the Change Impact Layer (L3) reads to classify a change of a rule's lifecycle (see
+[change-format](./change-format.md) §4.3).
+
+**Rule status and control status are two lifecycles.** The rule status says whether a rule
+is in force; validity is taken from the rules layer. The control status
+([catalog-format.md §7.1](./catalog-format.md)) says what happened to the catalog entry.
+Neither is derived from the other, and the validator does not check whether they fit
+together (content, ADR-019 D8).
 
 ### 3.3 Why this is both owner-defined and agent-interpretable
 

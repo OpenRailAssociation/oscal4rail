@@ -308,6 +308,69 @@ missing context makes the obligation meaningless.
     title: Name der Haltestelle
 ```
 
+### 7.1 Lifecycle of a control (ADR-022)
+
+A control is **never deleted**. When a requirement is phased out, replaced or merged into
+another one, the control stays in the catalog and states its lifecycle with the NIST OSCAL
+control prop `status` ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md)). This keeps
+every published id resolvable for the rules, mappings, profiles and change reports that
+refer to it.
+
+**Rule (closed set).** `props[name="status"]` on a control, in the default OSCAL namespace
+(no `ns`), takes exactly one of four NIST values. The descriptions are quoted from the
+NIST OSCAL v1.2.3 catalog metaschema:
+
+| `status` value | NIST description (verbatim) |
+|---|---|
+| `experimental` | "This control is a pilot or proposed control; not yet required." |
+| `deprecated` | "This control will be withdrawn. The withdrawn timeline or milestone may be described in the remarks." |
+| `superseded` | "This control has been superseded by the artifact indicated by one or more "superseded-by" links or as described in the remarks." |
+| `withdrawn` | "The control is no longer used. It may have been retired, incorporated into another control, or moved to a different control." |
+
+A control without a `status` prop is current. The NIST values `reserved`, `conditional`
+and `modified` are not used in an OSCAL4Rail catalog (reasons in ADR-022, Decision point 2);
+a validator rejects them and any other value. At most one `status` prop per control.
+
+**Successor.** The successor of a retired control is named with link relations on the
+control (`links[rel=...]/@href`, typically a fragment `#<control-id>`): `incorporated-into`
+and `moved-to`, which NIST enumerates for control links, and, for `superseded`,
+`superseded-by`, which the NIST description of that status names (the NIST list of link
+relations allows other values).
+
+**Statement stays.** A retired control keeps its non-empty verbatim `statement` (§3). NIST
+allows dropping it for `withdrawn` and `superseded`; OSCAL4Rail does not, so the owner and
+every downstream reader still find the original wording.
+
+**No deletion (publication check).** A control id that exists in the previous published
+version of the catalog MUST exist in the new version. This is checked against the previous
+version, given explicitly to the validator (`validate.py --strict --previous <file>`). A
+missing id is an error at publication, not a change category.
+
+**Two lifecycles.** The control status says what happened to the catalog entry. Whether a
+rule is in force is stated by the rule status in the rules layer
+([rules-layer.md §3.2](./rules-layer.md)). The two are separate facts about separate
+objects; neither is derived from the other, and no tool checks whether they fit together
+(that is content, ADR-019 D8).
+
+```yaml
+  - id: ex-1.3
+    title: Example of a retired requirement
+    props:
+    - name: source-chapter
+      value: '1.3'
+    - name: status
+      value: withdrawn
+    links:
+    - href: '#ex-1.2'
+      rel: incorporated-into
+    parts:
+    - id: ex-1.3_smt
+      name: statement
+      prose: The verbatim text of the requirement as last published.
+```
+
+The example uses an invented placeholder regulation (`ex`), not a real one.
+
 ---
 
 ## 8. Multilingual model

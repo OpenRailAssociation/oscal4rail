@@ -19,9 +19,12 @@ Input (ADR-019 D2, Git core + file fallback):
 Optional L2 (enables tightened/relaxed/inverted/deprecated/superseded/withdrawn):
   --rules-from <file|ref:path> --rules-to <file|ref:path>
 
-Classification (ADR-019 D3): added/removed from control existence; strength and lifecycle
+Classification (ADR-019 D3, ADR-022): added from control existence; a control id that
+disappears is an error at publication, not a change (no report is written). The control
+status (L1, NIST prop `status`) is read without a rule-set; strength and the rule lifecycle
 from the L2 semantics axis where a rule-set is present; content-changed otherwise. No
-guessing without L2 (honest degradation). Precedence lifecycle > strength > existence.
+guessing without L2 (honest degradation). Precedence: lifecycle (rule, then control) >
+strength > content. The `changed-field` prop names the layer: `control.*` or `rule.*`.
 """
 from __future__ import annotations
 
@@ -66,6 +69,14 @@ class DuplicateControlId(ValueError):
     """A catalog state declares the same control id more than once."""
 
 
+class MissingControl(ValueError):
+    """A control id of the old state is missing from the new state (ADR-022, Decision point 6)."""
+
+
+# The default OSCAL namespace of a prop without `ns`.
+NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
+
+
 def _controls(catalog_doc: dict) -> dict[str, dict]:
     """Index every control of the catalog by id, at any depth (shared traversal).
 
@@ -89,6 +100,22 @@ def _statement(control: dict) -> str | None:
     return None
 
 
+def _control_status(control: dict) -> str | None:
+    """The NIST control prop `status` (default OSCAL namespace), or None if the control is current."""
+    for p in control.get("props", []) or []:
+        if p.get("name") == "status" and p.get("ns", NIST_OSCAL_NS) == NIST_OSCAL_NS:
+            return p.get("value")
+    return None
+
+
+def _control_successor(control: dict) -> str | None:
+    """The successor named by a `superseded-by` link on the control (catalog-format.md 7.1)."""
+    for link in control.get("links", []) or []:
+        if link.get("rel") == "superseded-by":
+            return str(link.get("href", "")).lstrip("#") or None
+    return None
+
+
 def _rules(ruleset_doc: dict | None):
     """Return (rules_by_control_id, modality_vocab, status_vocab) or (None, None, None)."""
     if not ruleset_doc:
@@ -109,18 +136,17 @@ def _axis(label, vocab):
 def classify(cid, old_ctrl, new_ctrl, old_rule, new_rule, mod_o, mod_n, st_o, st_n):
     """Return (category, dimension, props) for one control-level change.
 
-    Precedence: lifecycle > strength > existence/content.
-    Honest degradation: without L2, only added/removed/content-changed.
+    Precedence: lifecycle (rule, then control) > strength > content.
+    Honest degradation: without L2, only added, the control lifecycle and content-changed.
+    A control missing from the new state is not classified here; it is an error at
+    publication (ADR-022), raised by `build_mapping`.
     """
     props: list[dict] = []
 
-    # existence
+    # existence (one-sided; the new state only)
     if old_ctrl is None and new_ctrl is not None:
         props.append({"name": "changed-field", "value": "control-existence"})
         return "added", "existence", props
-    if old_ctrl is not None and new_ctrl is None:
-        props.append({"name": "changed-field", "value": "control-existence"})
-        return "removed", "existence", props
 
     have_l2 = old_rule is not None and new_rule is not None
 
@@ -129,7 +155,7 @@ def classify(cid, old_ctrl, new_ctrl, old_rule, new_rule, mod_o, mod_n, st_o, st
         lo = _axis(old_rule.get("status"), st_o).get("lifecycle")
         ln = _axis(new_rule.get("status"), st_n).get("lifecycle")
         if lo != ln and ln is not None:
-            props += [{"name": "changed-field", "value": "status.lifecycle"},
+            props += [{"name": "changed-field", "value": "rule.status.lifecycle"},
                       {"name": "old-lifecycle", "value": str(lo)},
                       {"name": "new-lifecycle", "value": str(ln)}]
             if ln == "deprecated":
@@ -144,19 +170,31 @@ def classify(cid, old_ctrl, new_ctrl, old_rule, new_rule, mod_o, mod_n, st_o, st
             if ln == "withdrawn":
                 return "withdrawn", "lifecycle", props
 
+    # control lifecycle (L1) — the NIST control prop `status`, read without a rule-set
+    co, cn = _control_status(old_ctrl), _control_status(new_ctrl)
+    if co != cn and cn in ("deprecated", "superseded", "withdrawn"):
+        props += [{"name": "changed-field", "value": "control.status"},
+                  {"name": "old-lifecycle", "value": str(co or "current")},
+                  {"name": "new-lifecycle", "value": cn}]
+        if cn == "superseded":
+            successor = _control_successor(new_ctrl)
+            if successor:
+                props.append({"name": "superseded-by", "value": successor})
+        return cn, "lifecycle", props
+
     # strength — needs L2 modality axis
     if have_l2:
         ao = _axis(old_rule.get("modality"), mod_o)
         an = _axis(new_rule.get("modality"), mod_n)
         if ao and an:
             if ao.get("polarity") != an.get("polarity"):
-                props += [{"name": "changed-field", "value": "modality.polarity"},
+                props += [{"name": "changed-field", "value": "rule.modality.polarity"},
                           {"name": "old-polarity", "value": str(ao.get("polarity"))},
                           {"name": "new-polarity", "value": str(an.get("polarity"))}]
                 return "inverted", "strength", props
             ro, rn = ao.get("rank"), an.get("rank")
             if ro is not None and rn is not None and ro != rn:
-                props += [{"name": "changed-field", "value": "modality.rank"},
+                props += [{"name": "changed-field", "value": "rule.modality.rank"},
                           {"name": "old-rank", "value": str(ro)},
                           {"name": "new-rank", "value": str(rn)}]
                 # lower rank = stronger
@@ -166,7 +204,7 @@ def classify(cid, old_ctrl, new_ctrl, old_rule, new_rule, mod_o, mod_n, st_o, st
     so = _statement(old_ctrl) if old_ctrl else None
     sn = _statement(new_ctrl) if new_ctrl else None
     if so != sn:
-        props.append({"name": "changed-field", "value": "statement"})
+        props.append({"name": "changed-field", "value": "control.statement"})
         return "content-changed", "content", props
     # no detectable change
     return None, None, props
@@ -188,13 +226,17 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
         new_ctrls = _controls(new_cat)
     except DuplicateControlId as exc:
         raise DuplicateControlId(f"{exc} in the new catalog state ({tgt_label})") from None
+    missing = sorted(set(old_ctrls) - set(new_ctrls))
+    if missing:
+        raise MissingControl(
+            f"control id(s) {', '.join(missing)} of the old state ({src_label}) missing from the new "
+            f"state ({tgt_label}); a control is retired with the status prop, never deleted (ADR-022)")
     old_rules, mod_o, st_o = _rules(old_rs)
     new_rules, mod_n, st_n = _rules(new_rs)
     old_rules = old_rules or {}
     new_rules = new_rules or {}
 
     maps = []
-    removed_ids: list[str] = []   # in source only  -> source-gap-summary
     added_ids: list[str] = []     # in target only  -> target-gap-summary
     for cid in sorted(set(old_ctrls) | set(new_ctrls)):
         cat_c, dim, props = classify(
@@ -204,14 +246,10 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
         )
         if cat_c is None:
             continue
-        # existence changes are NIST gaps, not maps: a map requires sources AND targets
-        # (both minItems:1). "added"/"removed" have only one side, so they go into the
-        # NIST source-/target-gap-summary (OSCAL-native, keeps the artifact upgradeable).
+        # an added control is a NIST gap, not a map: a map requires sources AND targets
+        # (both minItems:1), so it goes into the target-gap-summary (OSCAL-native).
         if cat_c == "added":
             added_ids.append(cid)
-            continue
-        if cat_c == "removed":
-            removed_ids.append(cid)
             continue
         m = {
             "uuid": str(_uuid.uuid4()),
@@ -250,15 +288,13 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
             },
             "mappings": [_build_single_mapping(
                 src_label, tgt_label, src_ver, tgt_ver, maps,
-                _gap(removed_ids) if removed_ids else None,
                 _gap(added_ids) if added_ids else None,
             )],
         }
     }
 
 
-def _build_single_mapping(src_label, tgt_label, src_ver, tgt_ver, maps,
-                          source_gap, target_gap):
+def _build_single_mapping(src_label, tgt_label, src_ver, tgt_ver, maps, target_gap):
     mapping = {
         "uuid": str(_uuid.uuid4()),
         "source-resource": {
@@ -272,9 +308,7 @@ def _build_single_mapping(src_label, tgt_label, src_ver, tgt_ver, maps,
         "props": [{"name": "o4r-artifact", "value": "change-report"}],
         "maps": maps,
     }
-    # NIST source-/target-gap-summary carry removed/added controls (one-sided existence).
-    if source_gap is not None:
-        mapping["source-gap-summary"] = source_gap
+    # the NIST target-gap-summary carries added controls (one-sided existence).
     if target_gap is not None:
         mapping["target-gap-summary"] = target_gap
     return mapping
@@ -288,11 +322,8 @@ def _summary(mapping: dict) -> str:
     m0 = mapping["mapping-collection"]["mappings"][0]
     maps = m0.get("maps", [])
     added = [c["with-ids"][0] for c in m0.get("target-gap-summary", {}).get("unmapped-controls", [])]
-    removed = [c["with-ids"][0] for c in m0.get("source-gap-summary", {}).get("unmapped-controls", [])]
-    total = len(maps) + len(added) + len(removed)
+    total = len(maps) + len(added)
     lines = [f"{total} change(s):"]
-    for cid in removed:
-        lines.append(f"  {cid}: removed (changed: control-existence)")
     for cid in added:
         lines.append(f"  {cid}: added (changed: control-existence)")
     for m in maps:
@@ -352,7 +383,7 @@ def _run(args, git_mode: bool) -> int:
             old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
             _catalog_version(old_cat), _catalog_version(new_cat),
         )
-    except DuplicateControlId as exc:
+    except (DuplicateControlId, MissingControl) as exc:
         sys.exit(f"error: {exc}")
 
     if args.summary:

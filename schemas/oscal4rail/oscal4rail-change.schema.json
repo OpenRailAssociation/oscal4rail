@@ -57,8 +57,8 @@
           "items": { "$ref": "#/$defs/o4r-change-map" }
         },
         "source-gap-summary": {
-          "$ref": "#/$defs/existence-gap",
-          "description": "Controls present in the SOURCE (old) only: removed controls (ADR-019, NIST gap-summary). A removed control has no target, so it cannot be a map."
+          "description": "Not used (ADR-022): a control is retired with the NIST status prop, never deleted, so no control exists in the SOURCE (old) only. A control id missing from the new state is an error at publication; no report is written.",
+          "not": {}
         },
         "target-gap-summary": {
           "$ref": "#/$defs/existence-gap",
@@ -68,7 +68,7 @@
     },
     "existence-gap": {
       "type": "object",
-      "description": "A NIST gap-summary listing controls that exist on only one side (added or removed). Keeps existence changes OSCAL-native and upgradeable, instead of an invalid one-sided map.",
+      "description": "A NIST gap-summary listing controls that exist in the new state only (added). Keeps the existence change OSCAL-native and upgradeable, instead of an invalid one-sided map.",
       "required": ["uuid", "unmapped-controls"],
       "properties": {
         "uuid": { "type": "string" },
@@ -114,7 +114,7 @@
         },
         "relationship": {
           "type": "string",
-          "description": "The governance-primary change category for a two-sided change (change-format.md section 4.1). Existence changes (added/removed) are NOT relationships; they are expressed via the NIST source-/target-gap-summary, because a NIST map requires both sources and targets.",
+          "description": "The governance-primary change category for a two-sided change (change-format.md section 4.1). An added control is NOT a relationship; it is listed in the NIST target-gap-summary, because a NIST map requires both sources and targets.",
           "enum": [
             "deprecated",
             "superseded",

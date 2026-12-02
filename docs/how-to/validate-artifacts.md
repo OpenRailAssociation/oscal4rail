@@ -56,6 +56,9 @@ python3 tools/validate.py --strict --quiet catalogs/**/*.yaml
 
 # do not write report files (stdout summary only)
 python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
+
+# publication check (ADR-022): no control id of the previous published version is missing
+python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
 ```
 
 **Exit code:** `0` if every file passes; non-zero if any NIST pass fails, or any

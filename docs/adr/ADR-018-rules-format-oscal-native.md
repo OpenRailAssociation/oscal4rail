@@ -6,8 +6,8 @@
 
 **Deciders:** Jens Grote
 
-> **Proposed amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); takes
-> effect when ADR-022 is accepted).** The words of the fixed `lifecycle` axis of the rule
+> **Amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); in effect since
+> ADR-022 was accepted on 2026-12-02).** The words of the fixed `lifecycle` axis of the rule
 > status (Decision point 8) are aligned with the NIST control status values: **`draft`
 > becomes `experimental`**; `deprecated`, `superseded` and `withdrawn` are already the NIST
 > words; `active` stays, because NIST has no word for it. The axis then reads

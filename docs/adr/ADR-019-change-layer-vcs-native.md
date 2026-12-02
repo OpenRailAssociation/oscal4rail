@@ -11,8 +11,8 @@ SPDX-License-Identifier: Apache-2.0
 
 **Deciders:** Jens Grote
 
-> **Proposed amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); takes
-> effect when ADR-022 is accepted).**
+> **Amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); in effect since
+> ADR-022 was accepted on 2026-12-02).**
 > - **`removed` is no longer a change category** (D3, D7). A control is never deleted; it
 >   is retired with the NIST control prop `status`. A control id that is missing from the
 >   new state is an error at publication, not a change: the reference CLI stops and writes

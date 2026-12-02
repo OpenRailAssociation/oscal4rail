@@ -7,6 +7,8 @@ in #61, #72 and #74 and get their tests with those fixes.
 """
 import copy
 
+import pytest
+
 import change
 import o4r_common
 import validate
@@ -41,14 +43,21 @@ def test_statement_change_without_rules_is_content_changed(example_catalog):
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in maps] == [("content-changed", control["id"])]
 
 
-def test_added_and_removed_controls_go_to_the_gap_summaries(example_catalog):
+def test_an_added_control_goes_to_the_target_gap_summary(example_catalog):
     new = copy.deepcopy(example_catalog)
     controls = new["catalog"]["groups"][0]["controls"]
-    removed_id = controls.pop(0)["id"]
     controls.append({"id": "ex-9.9", "title": "New", "parts": [{"id": "ex-9.9_smt", "name": "statement", "prose": "New."}]})
     mapping = _single_mapping(_build(example_catalog, new))
-    assert mapping["source-gap-summary"]["unmapped-controls"] == [{"with-ids": [removed_id]}]
+    assert "source-gap-summary" not in mapping
     assert mapping["target-gap-summary"]["unmapped-controls"] == [{"with-ids": ["ex-9.9"]}]
+
+
+def test_a_deleted_control_is_an_error_not_a_change(example_catalog):
+    # ADR-022: a control is retired with the status prop, never deleted
+    new = copy.deepcopy(example_catalog)
+    removed_id = new["catalog"]["groups"][0]["controls"].pop(0)["id"]
+    with pytest.raises(change.MissingControl, match=removed_id):
+        _build(example_catalog, new)
 
 
 def test_stronger_modality_is_tightened_and_weaker_is_relaxed(example_catalog, example_rules):

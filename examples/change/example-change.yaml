@@ -43,7 +43,7 @@ mapping-collection:
       - name: dimension
         value: strength
       - name: changed-field
-        value: modality.rank
+        value: rule.modality.rank
       - name: old-rank
         value: '2'
       - name: new-rank
@@ -61,16 +61,11 @@ mapping-collection:
       - name: dimension
         value: lifecycle
       - name: changed-field
-        value: status.lifecycle
+        value: rule.status.lifecycle
       - name: old-lifecycle
         value: active
       - name: new-lifecycle
         value: deprecated
-    source-gap-summary:
-      uuid: 16394723-03ec-4021-af86-c34101d7415a
-      unmapped-controls:
-      - with-ids:
-        - ex-1.1
     target-gap-summary:
       uuid: a1c46725-cd41-4716-97c2-d4f3cb839cf2
       unmapped-controls:
