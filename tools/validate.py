@@ -74,7 +74,12 @@ O4R_SCHEMA_MAP = {
     "profile": "oscal4rail-profile-cascade-constraints.schema.json",
     "rule-set": "oscal4rail-rules.schema.json",
     "change-report": "oscal4rail-change.schema.json",
+    "profile-basis": "oscal4rail-profile-basis.schema.json",
 }
+
+# O4R-native roots whose `metadata` is the NIST metadata assembly: their NIST pass
+# checks that metadata against the pinned NIST definition (ADR-021 D5).
+NIST_METADATA_ROOTS = {"profile-basis": ("oscal-profile.json", "oscal-profile-oscal-metadata:metadata")}
 
 # A NIST mapping-collection is an OSCAL4Rail change report (ADR-019) if one of its
 # mappings carries this marker prop; otherwise it is an ordinary control mapping.
@@ -85,7 +90,7 @@ NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
 
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
-O4R_NATIVE_ROOTS = {"rule-set"}
+O4R_NATIVE_ROOTS = {"rule-set", "profile-basis"}
 
 
 # Patterns with Unicode property classes (\p{L}, \p{N}) are not supported by the
@@ -390,6 +395,74 @@ def _run_schema(schema_path: Path, data: dict) -> tuple[list[str], dict[str, int
     return out, skipped
 
 
+def _run_nist_definition(schema_path: Path, definition: str, instance, location: str
+                         ) -> tuple[list[str], dict[str, int]]:
+    """Validate `instance` against one definition of a pinned NIST schema."""
+    if instance is None:
+        return [f"[{location}] missing"], {}
+    with open(schema_path, encoding="utf-8") as f:
+        nist = json.load(f)
+    wrapper = {"$schema": nist.get("$schema"), "definitions": nist["definitions"],
+               "$ref": f"#/definitions/{definition}"}
+    skipped: dict[str, int] = {}
+    validator = _make_validator(skipped)(wrapper, format_checker=Draft7Validator.FORMAT_CHECKER)
+    out = []
+    for e in sorted(validator.iter_errors(instance), key=lambda e: [str(p) for p in e.absolute_path]):
+        cause = jsonschema.exceptions.best_match([e]) if e.context else e
+        loc = ".".join([location] + [str(p) for p in cause.absolute_path])
+        out.append(f"[{loc}] {cause.message}")
+    return out, skipped
+
+
+def profile_basis_consistency(data: dict, path: Path) -> list[str]:
+    """Cross-checks of a profile basis (ADR-021 D5, D7) that JSON Schema cannot express."""
+    errs: list[str] = []
+    basis = data.get("profile-basis") or {}
+    meta = basis.get("metadata") or {}
+    roles = {r.get("id") for r in meta.get("roles") or [] if isinstance(r, dict)}
+    parties = {p.get("uuid") for p in meta.get("parties") or [] if isinstance(p, dict)}
+    for rp in meta.get("responsible-parties") or []:
+        if rp.get("role-id") not in roles:
+            errs.append(f"responsible-party: role-id '{rp.get('role-id')}' is not a role of the profile basis")
+        for uuid in rp.get("party-uuids") or []:
+            if uuid not in parties:
+                errs.append(f"responsible-party {rp.get('role-id')}: party '{uuid}' is not a party of the profile basis")
+    classes = (basis.get("risk-classes") or {})
+    if not classes:
+        return errs
+    if classes.get("defined-by-role") not in roles:
+        errs.append(f"risk-classes.defined-by-role '{classes.get('defined-by-role')}' is not a role of the profile basis")
+    seen: set = set()
+    for cls in classes.get("classes") or []:
+        if cls.get("id") in seen:
+            errs.append(f"risk class '{cls.get('id')}': duplicate id")
+        seen.add(cls.get("id"))
+    ref = basis.get("rule-set-ref") or {}
+    rs_path = (path.parent / ref.get("href", "")).resolve()
+    if not ref.get("href") or not rs_path.is_file():
+        errs.append(f"rule-set-ref.href does not resolve to a file: {ref.get('href')}")
+        return errs
+    try:
+        rule_set = (load_data(rs_path) or {}).get("rule-set") or {}
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"cannot read the rule-set '{ref.get('href')}': {exc}")
+        return errs
+    rs_version = (rule_set.get("metadata") or {}).get("version")
+    if str(rs_version) != str(ref.get("version")):
+        errs.append(f"rule-set-ref.version '{ref.get('version')}' != rule-set version '{rs_version}'")
+    scales = (rule_set.get("vocabularies") or {}).get("ordinal-scales") or {}
+    for cls in classes.get("classes") or []:
+        binding = cls.get("binds-to") or {}
+        scale, value = binding.get("scale"), binding.get("value")
+        if scale not in scales:
+            errs.append(f"risk class '{cls.get('id')}': scale '{scale}' is not declared in the rule-set's "
+                        "vocabularies.ordinal-scales (ADR-021 D7)")
+        elif value not in scales[scale]:
+            errs.append(f"risk class '{cls.get('id')}': value '{value}' is not in the scale '{scale}' "
+                        f"({', '.join(scales[scale])}) (ADR-021 D7)")
+    return errs
+
+
 def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
     """Validate one file, return a structured result (the report record).
 
@@ -441,7 +514,14 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         return result
 
     # --- Pass 1: NIST (skipped for O4R-native roots that have no NIST schema) ---
-    if model in O4R_NATIVE_ROOTS:
+    if model in NIST_METADATA_ROOTS:
+        schema_file, definition = NIST_METADATA_ROOTS[model]
+        result["nist_pass"]["schema"] = f"{schema_file}#/definitions/{definition}"
+        nist_errors, result["nist_pass"]["skipped_constraints"] = _run_nist_definition(
+            NIST_DIR / schema_file, definition, (data.get(model) or {}).get("metadata"), f"{model}.metadata")
+        result["nist_pass"]["status"] = "pass" if not nist_errors else "fail"
+        result["nist_pass"]["errors"] = nist_errors
+    elif model in O4R_NATIVE_ROOTS:
         result["nist_pass"]["status"] = "skipped"
         result["nist_pass"]["schema"] = None
         result["nist_pass"]["reason"] = f"'{model}' is OSCAL4Rail-native; no NIST base schema (ADR-018)"
@@ -509,6 +589,8 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
+            if model == "profile-basis":
+                o4r_errors = o4r_errors + profile_basis_consistency(data, path)
             result["o4r_pass"]["status"] = "pass" if not o4r_errors else "fail"
             result["o4r_pass"]["errors"] = o4r_errors
 
