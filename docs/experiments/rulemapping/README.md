@@ -1,108 +1,112 @@
-# Rulemapping Builder – Export-Analyse
+# Rulemapping Builder – Export Analysis
 
-> **Datum:** 2026-06-25
+> **Date:** 2026-06-25
 > **Tool:** [builder.rulemapping.org](https://builder.rulemapping.org)
-> **Testfall:** BS-KI 2.1 – Aktuelle Uhrzeit
+> **Test case:** BS-KI 2.1 – Aktuelle Uhrzeit
 
 ---
 
-## Dateien in diesem Verzeichnis
+## Files in this directory
 
-| Datei | Beschreibung |
-|-------|-------------|
-| `export_01_basic_virtual.xml` | Grundstruktur, alle Knoten `logic="virtual"` |
-| `export_02_logic_or_and.xml` | Logik-Operatoren gesetzt: `or` und `and` |
-| `export_03_invertlogic.xml` | Knoten auf „rot/inaktiv" gesetzt → `invertlogic="yes"` |
-| `BS-KI_2.1_Aktuelle_Uhrzeit_import.xml` | Vollständige Rulemap zum Re-Import |
+| File | Description |
+|------|-------------|
+| `export_01_basic_virtual.xml` | Basic structure, all nodes `logic="virtual"` |
+| `export_02_logic_or_and.xml` | Logic operators set: `or` and `and` |
+| `export_03_invertlogic.xml` | Node set to "red/inactive" → `invertlogic="yes"` |
+| `BS-KI_2.1_Aktuelle_Uhrzeit_import.xml` | Complete rulemap for re-import |
 
 ---
 
-## Erkenntnisse aus den Exporten
+## Findings from the exports
 
-### 1. XML-Grundstruktur
+### 1. Basic XML structure
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <rulemap title="..." application="query-action-ai">
   <node id="..." title="..." alttext="..." logic="...">
-    <!-- Kindknoten = Verzweigungen -->
+    <!-- child nodes = branches -->
   </node>
 </rulemap>
 ```
 
-- **Wurzelelement:** `<rulemap>` mit `title` und `application`
-- **Knoten:** `<node>` verschachtelt (Baum-Struktur)
-- **Kein separates Kanten-Element** – die Beziehung ist implizit durch Verschachtelung
+- **Root element:** `<rulemap>` with `title` and `application`
+- **Nodes:** nested `<node>` elements (tree structure)
+- **No separate edge element** – the relation is implicit in the nesting
 
-### 2. Attribute pro Knoten
+### 2. Attributes per node
 
-| Attribut | Pflicht | Werte | Bedeutung |
-|----------|---------|-------|-----------|
-| `id` | ja | numerisch (auto-increment) | Eindeutiger Identifier |
-| `title` | ja | Freitext | Knotenbeschriftung (Bedingung oder Ergebnis) |
-| `alttext` | ja | Freitext (kann leer sein) | Zusatzinformation / Tooltip |
-| `logic` | ja | `virtual`, `or`, `and`, `xor`, `nand`, `nor`, `n-xor` | Verknüpfung der Kindknoten |
-| `invertlogic` | nein | `yes` (oder Attribut fehlt) | Negation der Logik |
+| Attribute | Required | Values | Meaning |
+|-----------|----------|--------|---------|
+| `id` | yes | numeric (auto-increment) | Unique identifier |
+| `title` | yes | free text | Node label (condition or result) |
+| `alttext` | yes | free text (may be empty) | Additional information / tooltip |
+| `logic` | yes | `virtual`, `or`, `and`, `xor`, `nand`, `nor`, `n-xor` | How the child nodes are combined |
+| `invertlogic` | no | `yes` (or attribute absent) | Negation of the logic |
 
-### 3. Logik-Operatoren (gelernt aus Export 1 → 2)
+### 3. Logic operators (learned from export 1 → 2)
 
-Der `logic`-Wert bestimmt, wie die **Kindknoten** eines Knotens verknüpft werden:
+The `logic` value determines how the **child nodes** of a node are combined:
 
-| Operator | Semantik | Beispiel |
-|----------|----------|---------|
-| `virtual` | Unbestimmt / strukturell | Noch keine Logik zugewiesen |
-| `or` | Mindestens ein Kind wahr | „Gilt WENN Bedingung A ODER B" |
-| `and` | Alle Kinder wahr | „Gilt WENN Bedingung A UND B" |
-| `xor` | Genau ein Kind wahr | „Entweder A oder B, nicht beides" |
-| `nand` | Nicht alle gleichzeitig wahr | „Gilt NICHT wenn A und B beide zutreffen" |
-| `nor` | Kein Kind wahr | „Gilt wenn weder A noch B" |
-| `n-xor` | Genau N Kinder wahr | Erweiterte XOR-Variante |
+| Operator | Semantics | Example |
+|----------|-----------|---------|
+| `virtual` | Undetermined / structural | No logic assigned yet |
+| `or` | At least one child is true | "Applies IF condition A OR B" |
+| `and` | All children are true | "Applies IF condition A AND B" |
+| `xor` | Exactly one child is true | "Either A or B, not both" |
+| `nand` | Not all are true at the same time | "Does NOT apply if A and B are both true" |
+| `nor` | No child is true | "Applies if neither A nor B" |
+| `n-xor` | Exactly N children are true | Extended XOR variant |
 
-### 4. Farblogik / invertlogic (gelernt aus Export 2 → 3)
+### 4. Colour logic / invertlogic (learned from export 2 → 3)
 
-| Farbe im Builder | XML-Repräsentation | Semantik |
-|------------------|-------------------|----------|
-| **Rot** (inaktiv) | `invertlogic="yes"` | Explizit negiert – „gilt NICHT" |
-| **Grün** (aktiv) | kein extra Attribut | Abgeleitet im UI: übergeordnete Knoten eines roten Knotens werden automatisch grün |
-| **Neutral/farblos** | kein extra Attribut | Noch nicht bewertet |
+| Colour in the builder | XML representation | Semantics |
+|-----------------------|--------------------|-----------|
+| **Red** (inactive) | `invertlogic="yes"` | Explicitly negated – "does NOT apply" |
+| **Green** (active) | no extra attribute | Derived in the UI: the parent nodes of a red node turn green automatically |
+| **Neutral/colourless** | no extra attribute | Not evaluated yet |
 
-**Wichtig:** Grün ist **kein eigenes Attribut** im Export – es ist eine UI-Ableitung. Das XML kennt nur den Unterschied „negiert" vs. „nicht negiert".
+**Important:** green is **not an attribute of its own** in the export – it is derived by the UI. The XML only distinguishes "negated" from "not negated".
 
-### 5. Was das Format NICHT enthält
+### 5. What the format does NOT contain
 
-- **Keine Kanten-Labels** (ja/nein-Beschriftungen auf Pfeilen)
-- **Keine Datentypen** (Schwellenwerte sind nur Text im `title`)
-- **Keine Ergebnis-Typen** (verbindlich/empfohlen nur als Text)
-- **Keine Quellreferenzen** (kein Link zu Paragraph/Dokument)
-- **Keine semantischen IDs** (nur auto-increment Zahlen)
-- **Keine Versionierung** im Format selbst
+- **No edge labels** (yes/no labels on arrows)
+- **No data types** (thresholds are only text in `title`)
+- **No result types** (verbindlich/empfohlen only as text)
+- **No source references** (no link to a paragraph or document)
+- **No semantic IDs** (only auto-increment numbers)
+- **No versioning** in the format itself
 
-### 6. Bewertung für OSCAL4Rail-Integration
+### 6. Assessment for OSCAL4Rail integration
 
-| Aspekt | Eignung | Kommentar |
-|--------|---------|-----------|
-| Maschinenlesbar | ✅ | XML + boolesche Logik = traversierbar |
-| Entscheidungslogik abbildbar | ✅ | OR/AND/XOR reichen für Eisenbahn-Regulatorik |
-| Schwellenwerte | ⚠️ | Nur als Freitext im `title`, nicht als Wert |
-| Referenz zu Quellparagraph | ⚠️ | Nur über `alttext` möglich (Freitext) |
-| Stabile IDs für Verknüpfung | ❌ | Numerisch, nicht semantisch |
-| Integration in OSCAL4Rail | ✅ | Als `back-matter`-Ressource oder `link` referenzierbar |
+| Aspect | Suitability | Comment |
+|--------|-------------|---------|
+| Machine-readable | ✅ | XML + Boolean logic = traversable |
+| Decision logic expressible | ✅ | OR/AND/XOR are sufficient for railway regulation |
+| Thresholds | ⚠️ | Only as free text in `title`, not as a value |
+| Reference to the source paragraph | ⚠️ | Only possible via `alttext` (free text) |
+| Stable IDs for linking | ❌ | Numeric, not semantic |
+| Integration into OSCAL4Rail | ✅ | Can be referenced as a `back-matter` resource or `link` |
 
 ---
 
-## Fazit
+## Conclusion
 
-Das Rulemap-XML-Format ist ein **leichtgewichtiger Entscheidungsbaum mit boolescher Logik**. Es ergänzt OSCAL4Rail's Applicability-Modell um die Frage „WANN gilt eine Regel?", während OSCAL4Rail die Frage „WAS gilt?" beantwortet.
+The rulemap XML format is a **lightweight decision tree with Boolean logic**. It complements OSCAL4Rail's applicability model with the question "WHEN does a rule apply?", while OSCAL4Rail answers the question "WHAT applies?".
 
-**Mögliches Integrationsmuster:**
+**Possible integration pattern:**
 
 ```yaml
-# In OSCAL4Rail Catalog
+# In an OSCAL4Rail catalog
 controls:
   - id: bs-ki-2.1
     title: "Aktuelle Uhrzeit"
     links:
       - href: "rulemaps/bs-ki-2.1.xml"
         rel: "decision-logic"
-        text: "Entscheidungsbaum für Anwendbarkeit"
+        text: "Decision tree for applicability"
 ```
+
+> Later decision: the rules layer uses an OSCAL-native format instead of the Rulemapping
+> XML ([ADR-018](../../adr/ADR-018-rules-format-oscal-native.md)). This page is kept as
+> the record of the 2026-06-25 experiment.
