@@ -1,0 +1,220 @@
+# OSCAL4Rail assessment example against BS-KI (issue #27).
+#
+# A FICTIONAL rail stop, assessed against five controls of the BS-KI example catalog
+# (catalogs/bs-ki/de/bs-ki-de.yaml, verbatim German statements). The system, the
+# observations, the verdicts, the roles and the parties are illustrative placeholders; the
+# requirement text is never repeated here, it lives in the catalog (Framework != Content,
+# ADR-007). The verdicts are the assessor's, not the framework's.
+#
+# Two results show two levels of the human release (ADR-020 Decision point 3):
+#   - result 1: assessed by a human, released by a per-step attestation (level attestation);
+#   - result 2: assessed by an agent, released by an approved agent definition (level guardrail).
+assessment-results:
+  uuid: f06587d4-ebdc-4b2f-b2aa-6a9fe981b78f
+  metadata:
+    title: OSCAL4Rail assessment example — fictional rail stop against BS-KI (illustrative)
+    version: '1.0'
+    oscal-version: 1.2.3
+    last-modified: '2026-12-02T12:00:00Z'
+    roles:
+    - id: assessor
+      title: Assessor (illustrative)
+    - id: o4r-approver
+      title: Assessment approver, human sign-off (illustrative)
+    parties:
+    - uuid: 450ccbe9-5ce9-4b85-8667-ed8abb1f141c
+      type: person
+      name: Example assessor (illustrative)
+    - uuid: beccd7dd-dd40-474b-bbb3-dcfd225f566b
+      type: person
+      name: Example approver (illustrative)
+    responsible-parties:
+    - role-id: assessor
+      party-uuids:
+      - 450ccbe9-5ce9-4b85-8667-ed8abb1f141c
+    - role-id: o4r-approver
+      party-uuids:
+      - beccd7dd-dd40-474b-bbb3-dcfd225f566b
+    remarks: Illustrative assessment of a fictional system. No real stop, operator or
+      audit is described.
+  import-ap:
+    href: ../../../catalogs/bs-ki/de/bs-ki-de.yaml
+    remarks: The result imports the catalog directly for traceability; in a full pipeline
+      this points at an assessment plan or at the system's resolved profile.
+  results:
+  - uuid: 6f4a9192-53e3-4670-8dae-11411e6dd460
+    title: Static information at the stop (human assessment)
+    description: Inspection on site of the fictional rail stop for bs-ki-2.1, bs-ki-2.2 and
+      bs-ki-2.3 (context haltestelle.bahn, obligation verbindlich in the catalog).
+    start: '2026-12-01T09:00:00Z'
+    end: '2026-12-01T11:00:00Z'
+    props:
+    - name: assessor-type
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: human
+    - name: human-release-level
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: attestation
+    reviewed-controls:
+      control-selections:
+      - include-controls:
+        - control-id: bs-ki-2.1
+        - control-id: bs-ki-2.2
+        - control-id: bs-ki-2.3
+    observations:
+    - uuid: a42a8253-67b7-460a-924a-2d11c78146df
+      description: A digital clock is mounted on each platform and shows the current time.
+      methods:
+      - EXAMINE
+      collected: '2026-12-01T09:20:00Z'
+    - uuid: 245d3cda-3b75-494a-a45f-f79df8ee860e
+      description: The name of the stop is shown on signs at both platform ends and at the
+        entrance.
+      methods:
+      - EXAMINE
+      collected: '2026-12-01T09:40:00Z'
+    - uuid: 8c4fa8eb-803f-478c-a185-1c22c26b6580
+      description: Each stopping edge carries a label with its designation.
+      methods:
+      - EXAMINE
+      collected: '2026-12-01T10:10:00Z'
+    findings:
+    - uuid: 5443e6a2-ea82-4514-b655-83238b8f514e
+      title: Current time shown
+      description: The current time is shown on every platform.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: bs-ki-2.1
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: satisfied
+      target:
+        type: statement-id
+        target-id: bs-ki-2.1
+        status:
+          state: satisfied
+      related-observations:
+      - observation-uuid: a42a8253-67b7-460a-924a-2d11c78146df
+    - uuid: b272f4f8-bb5e-4f82-b45c-592d95a24466
+      title: Name of the stop shown
+      description: The name of the stop is shown at the platforms and at the entrance.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: bs-ki-2.2
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: satisfied
+      target:
+        type: statement-id
+        target-id: bs-ki-2.2
+        status:
+          state: satisfied
+      related-observations:
+      - observation-uuid: 245d3cda-3b75-494a-a45f-f79df8ee860e
+    - uuid: f620297a-d9d0-4e37-8b4c-5232f6e260c9
+      title: Stopping edges labelled
+      description: Every stopping edge is labelled.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: bs-ki-2.3
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: satisfied
+      target:
+        type: statement-id
+        target-id: bs-ki-2.3
+        status:
+          state: satisfied
+      related-observations:
+      - observation-uuid: 8c4fa8eb-803f-478c-a185-1c22c26b6580
+    attestations:
+    - responsible-parties:
+      - role-id: o4r-approver
+        party-uuids:
+        - beccd7dd-dd40-474b-bbb3-dcfd225f566b
+      parts:
+      - name: sign-off
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        prose: Reviewed and confirmed by the named approver on 2026-12-01 (illustrative).
+  - uuid: fcac3291-ca7e-4ed2-9baa-a53713fadb47
+    title: Dynamic and ticketing information (agent assessment)
+    description: Automated check of the fictional stop's information systems for bs-ki-2.5
+      and bs-ki-2.7, run by an agent within an approved agent definition.
+    start: '2026-12-02T08:00:00Z'
+    end: '2026-12-02T08:05:00Z'
+    props:
+    - name: assessor-type
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: agent
+    - name: human-release-level
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: guardrail
+      remarks: The agent acts within an approved agent definition; that approval is the
+        human release (ADR-020 Decision point 3, level C2).
+    links:
+    - href: https://example.org/illustrative/approved-agent-definition-v1
+      rel: human-release
+      text: Approved agent definition (illustrative placeholder)
+    reviewed-controls:
+      control-selections:
+      - include-controls:
+        - control-id: bs-ki-2.5
+        - control-id: bs-ki-2.7
+    observations:
+    - uuid: c0dca861-2ec4-42cc-a5f4-5552cd45205f
+      description: Disruption messages reach the platform displays; the loudspeaker
+        announcement of the same messages is missing on one platform.
+      methods:
+      - TEST
+      collected: '2026-12-02T08:02:00Z'
+    - uuid: 53acd083-d5ef-4741-9a4b-95dc59d8dd07
+      description: No information on how to obtain a ticket is shown at the stop.
+      methods:
+      - EXAMINE
+      collected: '2026-12-02T08:04:00Z'
+    findings:
+    - uuid: 92835756-4baa-45eb-8492-6887214a4621
+      title: Event information partly delivered
+      description: Event information is shown on the displays but not announced on one
+        platform.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: bs-ki-2.5
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: partially-satisfied
+      target:
+        type: statement-id
+        target-id: bs-ki-2.5
+        status:
+          state: not-satisfied
+          reason: other
+          remarks: One platform lacks the announcement.
+      related-observations:
+      - observation-uuid: c0dca861-2ec4-42cc-a5f4-5552cd45205f
+      remarks: 'Recommended action (illustrative): connect the loudspeaker of the
+        remaining platform to the event information system and re-run the check.'
+    - uuid: 38419ee0-f670-423e-828a-82136b5d37e7
+      title: Ticketing information missing
+      description: No information on obtaining a ticket is available at the stop.
+      props:
+      - name: control-id
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: bs-ki-2.7
+      - name: compliance-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: not-satisfied
+      target:
+        type: statement-id
+        target-id: bs-ki-2.7
+        status:
+          state: not-satisfied
+          reason: fail
+      related-observations:
+      - observation-uuid: 53acd083-d5ef-4741-9a4b-95dc59d8dd07
+      remarks: 'Recommended action (illustrative): provide ticketing information at the
+        stop and assess bs-ki-2.7 again.'
