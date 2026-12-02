@@ -86,7 +86,7 @@ example catalogs belongs to the respective governance owner.
 
 | Document | Deviation | Resolution |
 |----------|-----------|------------|
-| `tutorials/getting-started.md` | built around PDF extraction instead of code-first authoring (rewritten); before that: example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
+| `tutorials/getting-started.md` | built around PDF extraction instead of code-first authoring (rewritten); then built on BS-KI text instead of requirements the reader writes (now a fictional, sector-neutral IT guideline); before that: example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
 | `how-to/generate-documents.md` | `--verify` described narrower than it checks | fixed |
 | `how-to/integrate-agents.md` | `walk_groups` undefined; example output shortened catalog titles and listed 5 of 24 controls | fixed |
 | `how-to/migrate-existing-governance.md` | presented extraction as the way to publication (now: draft only, owner approval); `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |

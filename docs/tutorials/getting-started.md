@@ -2,8 +2,8 @@
 
 In this tutorial you write your first OSCAL4Rail catalog directly as code, validate it,
 generate the document an owner would review, and see how a change is reported. You act as
-the governance owner of a small catalog; as requirement text we use two chapters of the
-BS-KI example catalog.
+the governance owner of a small, fictional IT guideline: you write the requirements
+yourself, so you are their author.
 
 **Time:** ~20 minutes
 **Prerequisites:** Python 3.10+, pip, git
@@ -28,55 +28,55 @@ The catalog is the requirement itself, not a copy of a document. Create
 catalog:
   uuid: "YOUR-UUID-HERE"  # python3 -c "import uuid; print(uuid.uuid4())"
   metadata:
-    title: "My First OSCAL4Rail Catalog"
+    title: "Example IT Guideline"
     last-modified: "2026-12-02T00:00:00Z"
     version: "1.0"
     oscal-version: "1.2.3"
     props:
       - name: country
-        value: "CH"
+        value: "DE"
       - name: language
-        value: "de"
+        value: "en"
       - name: source-document
-        value: "BS-KI_DE.pdf"
+        value: "example-it-guideline"
   groups:
-    - id: bs-ki-2
-      title: "Allgemeine Informationsinhalte der Kundeninformation"
+    - id: itg-1
+      title: "Access and logging"
       controls:
-        - id: bs-ki-2.1
-          title: "Aktuelle Uhrzeit"
+        - id: itg-1.1
+          title: "Logging of administrative access"
           parts:
             - name: statement
               prose: |-
-                Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
-                Uhrzeit verzichtet werden.
-
-                Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. Sie kann analog
-                oder digital dargestellt werden (Informationen zur Darstellung siehe Abschnitt 6.5).
+                Every administrative access to a production system must be logged.
+                The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
-              value: "2.1"
+              value: "1.1"
             - name: applicability
-              value: "verbindlich"
-              class: "haltestelle.bahn"
+              value: "mandatory"
+              class: "system.production"
             - name: applicability
-              value: "empfohlen"
-              class: "haltestelle.bus-tram-metro"
+              value: "recommended"
+              class: "system.test"
 ```
 
 Replace `YOUR-UUID-HERE` with a generated UUID; the NIST schema rejects the placeholder.
 
 What the parts mean:
 
-- **`id`** comes from the chapter number (`bs-ki-2.1`), never from a page number, so it
-  stays stable across versions.
-- **`statement`** holds the requirement text. Here it is an existing requirement, so it is
-  copied **verbatim**, including its line breaks
+- **`id`** comes from the chapter number of your guideline (`itg-1.1`: chapter 1,
+  section 1), never from a page number, so it stays stable across versions.
+- **`statement`** holds the requirement text. You wrote it, so it is yours. When a
+  catalog takes over a requirement that already exists elsewhere, the text is copied
+  **verbatim**, including its line breaks
   ([catalog format §3](../reference/catalog-format.md#3-verbatim-rule-text-hard-invariant)).
-  For a requirement you create yourself, you write the text here; you are its author.
-- **`applicability`** states the obligation per context.
+- **`applicability`** states the obligation per context. The words (`mandatory`,
+  `recommended`) and the contexts (`system.production`, `system.test`) are your own
+  vocabulary; the framework does not prescribe them.
 - **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
-  every control are mandatory OSCAL4Rail props.
+  every control are mandatory OSCAL4Rail props. For a catalog written as code,
+  `source-document` names the guideline the catalog publishes.
 
 ## Step 3: Validate
 
@@ -108,34 +108,28 @@ Open `my-catalog/review.md`: this is what the owner reads and approves.
 
 ## Step 5: Change the catalog and see the change
 
-Keep the current version, then add chapter 2.2 to the catalog:
+Keep the current version, then add a second requirement:
 
 ```bash
 cp my-catalog/my-first-catalog.yaml my-catalog/my-first-catalog.v1.yaml
 ```
 
-Append this control to `controls` (after `bs-ki-2.1`, same indentation):
+Append this control to `controls` (after `itg-1.1`, same indentation):
 
 ```yaml
-        - id: bs-ki-2.2
-          title: "Name der Haltestelle"
+        - id: itg-1.2
+          title: "Review of administrative accounts"
           parts:
             - name: statement
               prose: |-
-                Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das Grundelement
-                der räumlichen Orientierung (siehe auch Abschnitt 2.4). Sie dient sowohl der Bestätigung, dass
-                sich die Haltestelle tatsächlich an diesem Ort befindet, als auch der Bestätigung, an der richtigen
-                Haltestelle zu sein.
-
-                Es ist sicherzustellen, dass die Beschriftung beim Zugang zur Haltestelle und, soweit sinnvoll, aus
-                dem Fahrzeug heraus ersichtlich ist. Der Name der Haltestelle kann dazu einmal oder mehrfach
-                angebracht werden.
+                Administrative accounts must be reviewed at least once a year.
+                Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
-              value: "2.2"
+              value: "1.2"
             - name: applicability
-              value: "verbindlich"
-              class: "haltestelle.bahn"
+              value: "mandatory"
+              class: "system.production"
 ```
 
 Validate again, then compare the two versions:
@@ -147,7 +141,7 @@ python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catal
 
 ```
 1 change(s):
-  bs-ki-2.2: added (changed: control-existence)
+  itg-1.2: added (changed: control-existence)
 ```
 
 In a real repository the two versions are Git commits, and the comparison runs on every
@@ -162,4 +156,6 @@ merge or pull request ([How-to: adopt OSCAL4Rail](../how-to/adopt-in-your-organi
 - [How-to: adopt OSCAL4Rail in your organisation](../how-to/adopt-in-your-organisation.md)
 - [How-to: start from existing documents](../how-to/migrate-existing-governance.md), if
   your requirements exist as PDF or Word today
-- [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md)
+- [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md), and a complete
+  catalog taken over verbatim from a real standard:
+  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)
