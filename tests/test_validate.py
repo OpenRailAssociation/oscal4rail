@@ -84,3 +84,15 @@ def test_reports_are_written_beside_the_artifact(example_catalog, write_yaml):
     written = validate.write_reports(validate.validate_file(path, strict=True), strict=True)
     assert all(p.parent == path.parent and p.exists() for p in written)
     assert (path.parent / "c.validation.md") in written
+
+
+def test_machine_readable_report_is_yaml_not_json(example_catalog, write_yaml):
+    # ADR-012: the framework's own outputs use the canonical serialization (#89).
+    import yaml
+
+    path = write_yaml("c.yaml", example_catalog)
+    written = validate.write_reports(validate.validate_file(path, strict=True), strict=True)
+    report = path.parent / "c.validation.yaml"
+    assert report in written
+    assert not (path.parent / "c.validation.json").exists()
+    assert isinstance(yaml.safe_load(report.read_text(encoding="utf-8")), dict)
