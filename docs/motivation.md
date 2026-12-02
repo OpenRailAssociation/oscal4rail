@@ -16,19 +16,37 @@ people and applied by people. A new edition replaced the old one on the shelf.
 ## Governance 2.0: yesterday
 
 Rules moved into Word, Excel and PowerPoint files, wikis, SharePoint sites, whiteboards
-and e-mails. They became digital, but not machine-readable, and they spread across many
-places. Every reader filters free text through their own context, so the same
-requirement is implemented differently in different teams and companies. When a new
-version appears, nobody can see what changed at the level of a single rule.
+and e-mails, and so did the evidence that they are met. Requirements and evidence became
+digital, but not machine-readable, and they spread across many places. The document is
+the requirement: versions live in file names, reviews happen by e-mail, and a change
+stays invisible until somebody happens to notice it. Every reader filters free text
+through their own context, so the same requirement is implemented differently in
+different teams and companies. Managing the documents takes the effort that should go
+into applying the rules.
+
+At the same time, rules grow faster than their implementation. European law, national
+law, standards, company guidelines and project requirements build on each other, change
+more often and have to be shown to be met at any time.
 
 ## Governance 3.0: what we need tomorrow
 
-In the time of agentic AI, agents read, apply and check rules, too. They need the
-requirement itself, not a document about it. Governance 3.0 is therefore
-**code first, document second**: the machine-readable catalog in a Git repository is
-the leading source, and the documents people read are generated from it. Every change is
-a reviewed change to that source, and the difference between two versions is visible
-rule by rule.
+In the time of agentic AI, agents read, apply and check rules, too. Given only PDF and
+Word, an agent interprets instead of checking; automation then only makes the guessing
+faster. An agent can check reliably only against requirements that are machine-readable
+and stated as checkable units: each with its own ID, answerable as met or not met, and
+with every piece of evidence pointing to exactly one of them.
+
+Governance 3.0 is therefore **code first, document second**:
+
+- the machine-readable catalog in a version control system (Git) is the leading source;
+- every version is a commit, with hash, time and author;
+- reviews happen in pull requests, and the difference between two versions is visible
+  rule by rule;
+- PDF, Word, Excel, PowerPoint, HTML and print are views generated from it. The document
+  does not disappear; it is generated.
+
+Because the rules are code, they can be brought to where the work happens. Compliance is
+checked while a decision is being made, when a change is still cheap, and not afterwards.
 
 OSCAL4Rail is the framework for this step. It builds on
 [NIST OSCAL](https://pages.nist.gov/OSCAL/) and adds what railway governance needs; the
@@ -44,6 +62,8 @@ around:
 - **Only the owner can confirm the intent.** No tool, agent or service provider can
   decide whether the code means what the owner wrote. The framework makes that check
   possible; it never replaces it.
+- **The agent checks, a human decides.** An agent prepares findings and evidence; the
+  decision and the responsibility stay with people.
 - **Requirement text is taken over verbatim.** An assistant may help to structure a
   catalog, but it does not rephrase the rule. The owner must recognise their own text.
 - **The owner reviews a document, not code.** A review document is generated back from
