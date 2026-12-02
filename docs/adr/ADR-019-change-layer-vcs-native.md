@@ -29,6 +29,25 @@ SPDX-License-Identifier: Apache-2.0
 > One-sided changes reduce to newly added controls. How a report stays a valid NIST mapping
 > when it contains only additions, or no change at all, is decided separately (#72).
 
+> **Proposed amendment (2026-12-02, [#73](https://github.com/OpenRailAssociation/oscal4rail/issues/73);
+> pending maintainer review).** `change-format.md` §4 now states one set of compared fields
+> and categories (§4.1, §4.2) that the detection procedure (§4.6) applies unchanged.
+> - **D3, polarity flip:** the category is **`inverted`**, not "replaced", in this ADR, the
+>   spec and the schema.
+> - **D1, lifecycle categories:** `activated` (a present rule or control enters into
+>   force, e.g. `experimental` → `active`) and `experimental` join `deprecated`,
+>   `superseded`, `withdrawn`. The category is named by the new state. `activated` is a
+>   map, not `added`: the control exists on both sides.
+> - **D3, applicability:** a change of the L1 `applicability` props is reported with or
+>   without L2, as `content-changed` (`changed-field: control.applicability`) with the
+>   affected contexts; a change of `applies-when` as `content-changed`
+>   (`rule.applies-when`). Neither is graded as tightened or relaxed: the obligation words
+>   of L1 have no declared order, and widening an expression would need an evaluation over
+>   the context space. The rows "applicability covers more / fewer contexts" of D3 are
+>   withdrawn.
+> - **Precedence:** rule lifecycle > control lifecycle > strength > content; further
+>   changed fields of the same control are listed in `also-changed` props.
+
 > **Relationship to prior ADRs.** [ADR-007](./ADR-007-tooling-foundation.md) named Change
 > Detection as "Layer 3: structured diff between Catalog versions" and listed
 > `oscal-deep-diff` (NIST, TypeScript) as a candidate backend. This ADR **refines** that:

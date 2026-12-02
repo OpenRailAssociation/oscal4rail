@@ -15,7 +15,7 @@ Given two versions of a governance artifact, Layer 3 answers, at control level a
 a prose changelog:
 
 1. **What** changed (which controls / rules were added, retired, or altered)?
-2. **How severe** is each change (tightened, relaxed, inverted, deprecated, superseded, withdrawn, content-changed)?
+2. **How severe** is each change (activated, experimental, deprecated, superseded, withdrawn, tightened, relaxed, inverted, content-changed)?
 3. **Who** is affected (which applicability contexts, which downstream cascade levels)?
 4. **What action** does the change require of the affected owner?
 
@@ -61,21 +61,52 @@ single source of truth; the L3 report is a derived, non-stored interpretation.
 
 ## 4. The change model
 
-### 4.1 Change categories (per control)
+The change model states, in one place, **which fields are compared** (4.1), **which
+categories a change can have** (4.2) and **how a category is derived** (4.3 to 4.5). The
+detection procedure (4.6) applies exactly these definitions; nothing else is compared.
+
+### 4.1 Compared fields
+
+A control is identified across versions by its stable `control-id`; a rule by its
+`rule-id`. A rule belongs to the control named by its `control-id`. For a control present
+in both states, these fields are compared, and only these:
+
+| Layer | `changed-field` | What is compared |
+|---|---|---|
+| L1 | `control.status` | the NIST control prop `status` (no prop = current), with the `superseded-by` link ([catalog-format.md §7.1](./catalog-format.md)) |
+| L1 | `control.statement` | every part named `statement`, with its sub-parts at any depth and its `language` props (prose and structure) |
+| L1 | `control.title` | the verbatim control title |
+| L1 | `control.applicability` | the set of `applicability` props (`class` and `value`) |
+| L2 | `rule.status.lifecycle` | the `lifecycle` axis of the rule's status binding |
+| L2 | `rule.modality.polarity` | the `polarity` axis of the rule's modality binding |
+| L2 | `rule.modality.rank` | the `rank` axis of the rule's modality binding |
+| L2 | `rule.applies-when` | the `applies-when.expression` string |
+| L2 | `rule.existence` | the set of `rule-id`s that belong to the control |
+
+Not compared: other parts (guidance, examples), params, other props and links, metadata.
+The L2 fields are compared only when both rule-sets are supplied. The owner's labels and
+remarks are never compared; only the declared semantics axes are (ADR-018 point 8).
+
+The existence of the control itself is a separate step (4.6 step 1): a control in the new
+state only is `added`; a control in the old state only is an error (ADR-022).
+
+### 4.2 Change categories (per control)
 
 A control-level change falls into exactly one category (MECE). The categories group into
-three disjoint dimensions: **existence**, **lifecycle**, and **strength**.
+four disjoint dimensions:
 
 | Dimension | Category | How it is expressed | Meaning |
 |---|---|---|---|
-| existence | `added` | `target-gap-summary` | a control exists in the new version, not in the old |
+| existence | `added` | `target-gap-summary` | the control exists in the new version, not in the old |
+| lifecycle | `activated` | `map/@relationship` | the rule or the control entered into force (lifecycle `active` for a rule; no `status` prop for a control) |
+| lifecycle | `experimental` | `map/@relationship` | the rule or the control moved to `experimental`: not yet in force |
 | lifecycle | `deprecated` | `map/@relationship` | the rule or the control moved to `deprecated`: still in force for existing (legacy) systems, not to be used for new ones |
 | lifecycle | `superseded` | `map/@relationship` | the rule or the control was replaced (carries `superseded-by`) |
 | lifecycle | `withdrawn` | `map/@relationship` | the rule or the control was retired |
-| strength | `tightened` | `map/@relationship` | the obligation became stronger (see 4.2) |
-| strength | `relaxed` | `map/@relationship` | the obligation became weaker (see 4.2) |
-| strength | `inverted` | `map/@relationship` | the obligation polarity flipped, `required` ↔ `forbidden` (see 4.2) |
-| (fallback) | `content-changed` | `map/@relationship` | the statement or metadata changed, strength not derivable |
+| strength | `tightened` | `map/@relationship` | the obligation became stronger: the rank decreased (4.4) |
+| strength | `relaxed` | `map/@relationship` | the obligation became weaker: the rank increased (4.4) |
+| strength | `inverted` | `map/@relationship` | the obligation polarity flipped, `required` ↔ `forbidden` (4.4) |
+| content | `content-changed` | `map/@relationship` | a compared field changed whose strength is not derivable: `control.statement`, `control.title`, `control.applicability`, `rule.applies-when`, `rule.existence` |
 
 **No deletion (ADR-022).** A control is never deleted; it is retired with the NIST control
 prop `status` ([catalog-format.md §7.1](./catalog-format.md)). A control id that exists in
@@ -86,63 +117,88 @@ error at publication: the reference CLI stops and writes no report. The mapping'
 **An added control is a NIST gap, not a relationship.** A NIST `map` requires both
 `sources` and `targets` (each `minItems: 1`), so a one-sided change cannot be a map.
 `added` (target only) is listed in the mapping's `target-gap-summary`. This keeps the
-report a valid OSCAL mapping and upgradeable on the NIST schema. The two-sided changes (lifecycle, strength, content) are
-`map` entries whose category rides on `map/@relationship` (O4R namespace).
+report a valid OSCAL mapping and upgradeable on the NIST schema. The two-sided changes
+(lifecycle, strength, content) are `map` entries whose category rides on
+`map/@relationship` (O4R namespace).
 
-**Precedence when more than one applies.** A single edit can touch more than one
-dimension (e.g. a rule is both `deprecated` and `relaxed`). The classification reports the
-**governance-primary** category in this order: **lifecycle > strength > existence-content**.
-A lifecycle change is the more governance-relevant statement, so `deprecated` /
-`superseded` / `withdrawn` win over `tightened` / `relaxed` / `inverted`. The subordinate
-observations may be listed as secondary notes on the same change.
+**Precedence when more than one field changed.** The classification reports the
+**governance-primary** category, taking the first that applies in this order:
+
+1. rule lifecycle (`rule.status.lifecycle`): validity is stated in the rules layer (ADR-022);
+2. control lifecycle (`control.status`);
+3. strength (`rule.modality.polarity`, then `rule.modality.rank`);
+4. content (`control.statement`, `control.title`, `control.applicability`,
+   `rule.applies-when`, `rule.existence`, in this order).
+
+Every further changed field of the same control is listed in an `also-changed` prop, so
+nothing that changed is hidden behind the primary category.
 
 > **Two lifecycles (ADR-022).** A lifecycle change is read from two places: the **rule
 > status** (L2, ADR-018 status axis) and the **control status** (L1, NIST prop `status`).
 > The control status is read without a rule-set. The two are separate facts; the
-> `changed-field` prop says which one changed (`rule.status.lifecycle` or
-> `control.status`). No tool checks whether they fit together (ADR-019 D8).
+> `changed-field` prop says which one changed. No tool checks whether they fit together
+> (ADR-019 D8).
 
-### 4.2 Deriving `tightened` / `relaxed` / `inverted` from L2 semantics (ADR-019 D3)
+### 4.3 Lifecycle: from the rule status and from the control status
 
-`tightened` / `relaxed` / `inverted` is a **semantic** statement, derived deterministically
-from the L2 signal (ADR-018 modality: `binding` / `rank` / `polarity`), never from the
-prose:
+The category of a lifecycle change is named by the **new** state:
 
-| Observation on the matched rule | Classification |
+| New state (rule `status.lifecycle` / control `status`) | Category |
 |---|---|
-| `modality.rank` **decreases** (lower rank = stronger, e.g. recommended → binding) | `tightened` |
-| `modality.rank` **increases** (e.g. binding → recommended) | `relaxed` |
-| `modality.polarity` **flips** (`required` ↔ `forbidden`) | `inverted` |
-| `applicability` covers **more** contexts | `tightened` |
-| `applicability` covers **fewer** contexts | `relaxed` |
+| `active` / no `status` prop (current) | `activated` |
+| `experimental` | `experimental` |
+| `deprecated` | `deprecated` |
+| `superseded` (rule: with `superseded-by: <rule-id>`; control: with a `superseded-by` link) | `superseded` |
+| `withdrawn` | `withdrawn` |
 
-### 4.3 Deriving `deprecated` / `superseded` / `withdrawn` from the L2 lifecycle axis
-
-The L2 status carries a fixed `lifecycle` axis (ADR-018 status, words aligned with NIST by
-ADR-022: `experimental` / `active` / `deprecated` / `superseded` / `withdrawn`). A
-transition on that axis is classified directly:
-
-| Transition of `status.lifecycle` | Classification |
-|---|---|
-| `active` → `deprecated` | `deprecated` (legacy-only: still binding for existing systems, not for new) |
-| `* ` → `superseded` (with `superseded-by: <rule-id>`) | `superseded` |
-| `* ` → `withdrawn` | `withdrawn` |
-| `experimental` → `active` | treated as `added` into force (a new in-force obligation) |
-
-The control status (L1, ADR-022) is classified the same way, without a rule-set: a control
-that moves to `status` `deprecated`, `superseded` (with a `superseded-by` link) or
-`withdrawn` is reported with that category and `changed-field: control.status`; a control
-without a `status` prop is reported as `current` in `old-lifecycle` / `new-lifecycle`.
+`activated` is how a rule or control that is already present **enters into force**, for
+example `experimental` → `active`. It is a two-sided change (a map), not `added`, because
+the control exists on both sides. The old and new state are recorded in `old-lifecycle` /
+`new-lifecycle`; a control without a `status` prop is recorded as `current`.
 
 A `deprecated` rule typically also carries an `applies-when` restricting it to legacy
 scope; L3 reports that restriction as part of the impact (who is still bound).
 
-**Honest degradation.** If a catalog has **no L2** (L1 only), neither strength (4.2) nor
-the rule lifecycle is derivable. The change is then reported as `added`, as a control
-lifecycle change, or as `content-changed`, never guessed (First Principles honesty; Goodhart
-protection: no fake precision).
+### 4.4 Strength: from the L2 modality (ADR-019 D3)
 
-### 4.4 Detection procedure (how the reference CLI determines a change)
+`tightened` / `relaxed` / `inverted` is a **semantic** statement, derived deterministically
+from the L2 signal (ADR-018 modality: `binding` / `rank` / `polarity`), never from the
+prose. It is derived for a rule present in both states:
+
+| Observation on the rule | Category |
+|---|---|
+| `modality.polarity` **flips** (`required` ↔ `forbidden`) | `inverted` |
+| `modality.rank` **decreases** (lower rank = stronger, e.g. recommended → binding) | `tightened` |
+| `modality.rank` **increases** (e.g. binding → recommended) | `relaxed` |
+
+A polarity flip is called `inverted` throughout (ADR-019 D3 is amended accordingly).
+
+### 4.5 Applicability: reported, not graded
+
+A change of the contexts in which a control applies is reported, but its strength is
+**not** derived:
+
+- **L1 `applicability`** (the static context × obligation matrix of the catalog) is
+  compared with or without a rule-set. A change is `content-changed` with
+  `changed-field: control.applicability`; every context whose obligation was added,
+  removed or changed is named in an `affected-context` prop (`value` = the context `class`).
+  The obligation words (`value`, e.g. `verbindlich` / `empfohlen`) are owner vocabulary
+  without a declared order, so whether the matrix became stronger or weaker is not
+  derivable from L1 alone.
+- **L2 `applies-when`** is compared as an expression. A change is `content-changed` with
+  `changed-field: rule.applies-when`. Whether the new expression covers more or fewer
+  contexts would need an evaluation over the whole context space, which the change layer
+  does not do.
+
+This is a deliberate decision for catalogs like BS-KI, where the applicability matrix is
+the core content: the change is always visible, and it is never graded on a guess.
+
+**Honest degradation.** Without L2 (L1 only), the rule lifecycle and strength are not
+derivable. A change is then reported as `added`, as a control lifecycle change, or as
+`content-changed`, never guessed (First Principles honesty; Goodhart protection: no fake
+precision).
+
+### 4.6 Detection procedure (how the reference CLI determines a change)
 
 The method is deterministic and is what `tools/change` implements. For two states
 (`source` = old, `target` = new), each identified by a Git ref or a file:
@@ -150,40 +206,28 @@ The method is deterministic and is what `tools/change` implements. For two state
 1. **Match by stable identity, and detect existence by set difference.** Build the set of
    `control-id`s present in source and in target. The `control-id` is the identity across
    versions (never the position or the prose). Compare the two sets first:
-   - a `control-id` **present in target but not in source** is a **new control** → `added`;
+   - a `control-id` **present in target but not in source** is a **new control** → `added`,
+     written to the mapping's `target-gap-summary` (NIST-native; a map cannot be
+     one-sided);
    - a `control-id` **present in source but not in target** is an **error** (ADR-022): the
      CLI stops and writes no report.
-   This set comparison happens **before** any field comparison (a new control has no old
-   state to diff against). An `added` control is written to the mapping's
-   `target-gap-summary` (NIST-native; a map cannot be one-sided). Then iterate the
-   **union** of both sets, sorted, so output is reproducible, for the two-sided changes.
-2. **Per control-id, determine the changed field, then classify** in this precedence
-   (lifecycle > strength > existence/content), taking the first that applies:
-   - **existence**: in target only → `added` (changed field: `control-existence`).
-   - **rule lifecycle** (needs L2): `status.lifecycle` differs → `deprecated` / `superseded` /
-     `withdrawn` (changed field: `rule.status.lifecycle`).
-   - **control lifecycle** (L1, no L2 needed): the control prop `status` differs →
-     `deprecated` / `superseded` / `withdrawn` (changed field: `control.status`).
-   - **strength** (needs L2): `modality.polarity` flips → `inverted`
-     (field `rule.modality.polarity`); else `modality.rank` differs → `tightened` (rank
-     decreased) / `relaxed` (rank increased) (field `rule.modality.rank`).
-   - **content**: the verbatim L1 `statement` differs → `content-changed`
-     (field `control.statement`).
-   - otherwise: no change, emit nothing for this control-id.
+2. **Per control present in both states, in sorted order**, compare the fields of 4.1 and
+   classify the first changed field in the precedence of 4.2, using 4.3 to 4.5. If no
+   compared field changed, nothing is emitted for this control.
 3. **Record what changed, not the content.** Each emitted `map` carries a `changed-field`
-   prop naming the layer and the field that changed (`control-existence` /
-   `rule.status.lifecycle` / `control.status` / `rule.modality.polarity` /
-   `rule.modality.rank` / `control.statement`) and the old/new values of the
-   decisive axis (e.g. `old-rank` / `new-rank`). The report says **which control and which
-   field** changed and **how** it is classified; it does **not** reproduce the rule's
+   prop naming the decisive field (4.1), the old/new values of the decisive axis
+   (`old-lifecycle` / `new-lifecycle`, `old-polarity` / `new-polarity`, `old-rank` /
+   `new-rank`), a `rule-id` prop when the decisive field is a rule field, `superseded-by`
+   where it applies, `affected-context` props for `control.applicability`, and one
+   `also-changed` prop per further changed field. The report says **which control and
+   which field** changed and **how** it is classified; it does **not** reproduce the
    content text (that lives verbatim in the catalog, the single source of truth).
-4. **Degrade honestly without L2.** If no rule-set is supplied, the steps for the rule
-   lifecycle and for strength are skipped; existence, the control lifecycle and
-   `statement` content changes are reported.
+4. **Degrade honestly without L2.** If no rule-set is supplied, the L2 fields of 4.1 are not
+   compared; existence and the L1 fields are.
 
-The procedure reads only the declared L2 semantics axis (`rank` / `polarity` /
-`lifecycle`), never the owner's wording, so the same inputs always yield the same
-classification (deterministic, auditable).
+The procedure reads only the declared semantics axes (`rank` / `polarity` / `lifecycle`)
+and the compared fields of 4.1, never the owner's wording, so the same inputs always yield
+the same classification (deterministic, auditable).
 
 ## 5. The impact model (as a description, not a built engine)
 
@@ -191,7 +235,7 @@ For each classified change, L3 describes an impact chain:
 
 ```
 change  ──►  affected contexts        ──►  affected cascade levels      ──►  required action
-(4.1/4.2)    (applicability class)         (specializes / concretizes /      (owner-facing,
+(4.2)        (applicability class)         (specializes / concretizes /      (owner-facing,
                                             adapts / implements /             described, not decided)
                                             operationalizes / references)
 ```
@@ -242,7 +286,7 @@ agent-readable diff, and it is what L4 re-assessment consumes.
   (new), each carrying its catalog version (ADR-014 coupling). Each **two-sided**
   control-level change is one `map`; the change **category** rides on the native
   `map/@relationship`, qualified by the OSCAL4Rail change namespace, with values from
-  section 4.1. The old/new signal snapshot, `superseded-by`, and the impact chain
+  section 4.2. The old/new signal snapshot, `superseded-by`, and the impact chain
   (section 5) ride on O4R `props`. **An added control** is not a map: it goes in the
   mapping's `target-gap-summary` (NIST-native, since a map requires both sides). The
   `source-gap-summary` is not used (ADR-022).
