@@ -5,6 +5,7 @@ publiccodeYmlVersion: "0.4"
 
 name: OSCAL4Rail
 url: "https://github.com/OpenRailAssociation/oscal4rail"
+landingURL: "https://openrailassociation.github.io/oscal4rail/"
 
 developmentStatus: development
 
@@ -17,7 +18,7 @@ description:
       framework (Catalog, Rules, Change Impact, Assessment) plus the Regulatory
       Cascade model to manage, version and verify regulatory requirements across
       the railway sector.
-    documentation: "https://github.com/OpenRailAssociation/oscal4rail/tree/main/docs"
+    documentation: "https://openrailassociation.github.io/oscal4rail/en/"
 
 legal:
   license: Apache-2.0

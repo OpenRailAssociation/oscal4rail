@@ -1,0 +1,28 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Lists the pages below the counterpart of this page in the reference language
+(English), recursively and in menu order. Used on translated section pages
+while the documentation itself exists in English only.
+*/ -}}
+{{- $ref := . }}
+{{- $en := "" }}
+{{- range .Page.AllTranslations }}{{ if eq .Language.Lang "en" }}{{ $en = . }}{{ end }}{{ end }}
+{{- with $en }}
+{{- partial "inline/o4r-children-list" . }}
+{{- else }}
+{{- errorf "o4r-reference-children: %s has no English counterpart" .Page.Path }}
+{{- end }}
+
+{{- define "_partials/inline/o4r-children-list" }}
+{{- with .Pages.ByWeight }}
+<ul>
+{{- range . }}
+{{- if not (hasPrefix .Section "_") }}
+<li lang="en"><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ partial "inline/o4r-children-list" . }}</li>
+{{- end }}
+{{- end }}
+</ul>
+{{- end }}
+{{- end }}

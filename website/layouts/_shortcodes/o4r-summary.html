@@ -1,0 +1,10 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Project summary, verbatim from publiccode.yml (description.<lang>.shortDescription,
+falling back to en). Single source for the site, llms.txt and the registry entry.
+*/ -}}
+{{- $d := hugo.Data.publiccode.description }}
+{{- $s := index $d site.Language.Lang | default (index $d "en") }}
+{{- trim $s.shortDescription " \n" -}}

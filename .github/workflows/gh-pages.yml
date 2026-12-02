@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 DB Systel GmbH
 # SPDX-License-Identifier: Apache-2.0
 
-name: Website
+name: GitHub Pages
 
 on:
   push:
@@ -29,14 +29,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up build tools (Hugo, Go, lychee) with mise
+      - name: Set up build tools (Hugo, Go, Python, lychee) with mise
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
-      - name: Check local links
-        run: mise run linkcheck
+      - name: Test the build script
+        run: mise run test
 
-      - name: Build website
-        run: mise run build-ci
+      - name: Check local links (build with baseURL /)
+        run: |
+          mise run build -b /
+          mise run linkcheck
+
+      - name: Build website (Hugo, then machine-readable files and roundtrip checks)
+        run: mise run build
 
       - name: Upload Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

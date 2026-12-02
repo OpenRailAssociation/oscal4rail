@@ -4,19 +4,23 @@
 # Website of the OSCAL4Rail framework (Hugo + Relearn).
 # Build: `mise run build` (see ../mise.toml). The site name is set per language
 # below (`title`), so a rename touches only this file.
+#
+# Single source: the documentation pages are not copied. `../docs` is mounted and
+# turned into pages by content/_content.gotmpl, following data/docs-map.yaml.
 
 # Overridden in CI with the GitHub Pages base URL (`hugo --baseURL ...`).
 baseURL = "https://openrailassociation.github.io/oscal4rail/"
 title = "OSCAL4Rail"
 
-# English is the reference language; German is derived (see ADR-017 for the
-# same principle in catalogs). New languages (fr, it, ...) are added as one more
+# English is the reference language; German is derived (the same principle as
+# ADR-017 for catalogs). New languages (fr, it, ...) are added as one more
 # [languages.xx] block plus content; URLs of existing languages do not move.
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 
 enableRobotsTXT = true
 enableGitInfo = false
+disableKinds = ["taxonomy", "term"]
 
 [languages]
   [languages.en]
@@ -34,18 +38,82 @@ enableGitInfo = false
   [[module.imports]]
     path = "github.com/McShelby/hugo-theme-relearn"
 
+  # Own directories (explicit, because custom mounts replace the defaults).
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+
+  # Documentation sources (Markdown only), read by the content adapter.
+  [[module.mounts]]
+    source = "../docs"
+    target = "assets/o4r-docs"
+    files = ["*.md", "**/*.md"]
+  # Catalogs, read by the catalog shortcode (data-driven rendering).
+  [[module.mounts]]
+    source = "../catalogs"
+    target = "assets/o4r-catalogs"
+  # Project metadata: the site summary is taken verbatim from publiccode.yml.
+  [[module.mounts]]
+    source = "../publiccode.yml"
+    target = "data/publiccode.yaml"
+
+  # Machine-readable artifacts, published unchanged next to the pages.
+  [[module.mounts]]
+    source = "../schemas"
+    target = "static/schemas"
+    files = ["*.json", "**/*.json", "*.md", "**/*.md"]
+  # Only versioned, first-party files: fetched upstream data (third-party
+  # licences, gitignored) is excluded; the build script also rejects any
+  # published file that is not tracked in Git.
+  [[module.mounts]]
+    source = "../catalogs"
+    target = "static/catalogs"
+    files = ["! .DS_Store", "! **/.DS_Store"]
+  [[module.mounts]]
+    source = "../examples"
+    target = "static/examples"
+    files = ["! **/_fetched/**", "! .DS_Store", "! **/.DS_Store"]
+
 [markup]
   [markup.goldmark.renderer]
     # Documentation sources are first-party Markdown; raw HTML stays disabled.
     unsafe = false
+  [markup.goldmark.parser]
+    autoHeadingIDType = "github"
+
+# Manifest of all pages and their sources, consumed by
+# scripts/build_machine_readable.py (llms.txt, .md variants, roundtrip checks).
+[outputFormats]
+  [outputFormats.o4rmanifest]
+    mediaType = "application/json"
+    baseName = "o4r-manifest"
+    isPlainText = true
+    notAlternative = true
+
+[outputs]
+  home = ["html", "rss", "print", "o4rmanifest"]
+  section = ["html", "rss", "print"]
+  page = ["html", "print"]
 
 [params]
-  # Own variant on top of Relearn: OpenRail design tokens, see
-  # assets/css/theme-oscal4rail.css.
+  # Own variant on top of Relearn: design tokens, see assets/css/theme-oscal4rail.css.
   themeVariant = ["oscal4rail"]
-  editURL = "https://github.com/OpenRailAssociation/oscal4rail/edit/main/website/content/${FilePath}"
+  editURL = "https://github.com/OpenRailAssociation/oscal4rail/edit/main/${FilePath}"
   disableLandingPageButton = false
   showVisitedLinks = true
   collapsibleMenu = true
-  # No external requests from the generated site (privacy, offline use).
   disableGeneratorVersion = true
+  # Base for links from the documentation to repository files (catalogs, schemas, tools).
+  repoBlobURL = "https://github.com/OpenRailAssociation/oscal4rail/blob/main/"

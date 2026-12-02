@@ -1,0 +1,66 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Renders an OSCAL catalog from catalogs/ as HTML (data-driven, no copy).
+All catalog text (titles, prose, prop values, remarks) is output verbatim and
+HTML-escaped only; prose keeps its line breaks (CSS white-space: pre-line).
+Nothing is translated, shortened or reformatted. The catalog file stays the
+authoritative artifact.
+
+Usage: {{< o4r-catalog src="bs-ki/de/bs-ki-de.yaml" lang="de" >}}
+*/ -}}
+{{- $src := .Get "src" }}
+{{- $lang := .Get "lang" | default "und" }}
+{{- $res := resources.Get (printf "o4r-catalogs/%s" $src) }}
+{{- if not $res }}{{ errorf "o4r-catalog: catalogs/%s not found" $src }}{{ end }}
+{{- $cat := ($res | transform.Unmarshal).catalog }}
+{{- $md := $cat.metadata }}
+{{- $yamlURL := printf "catalogs/%s" $src | relURL }}
+
+<div class="o4r-catalog-note">
+<p>This page is generated from the catalog file at build time. All catalog text
+is shown verbatim in its source language; the catalog file is the authoritative
+artifact:
+<a href="{{ $yamlURL }}" type="application/yaml">{{ path.Base $src }}</a>
+(<a href="{{ site.Params.repoBlobURL }}catalogs/{{ $src }}" rel="external">source on GitHub</a>).</p>
+</div>
+
+<div class="o4r-catalog" lang="{{ $lang }}">
+<table class="o4r-catalog-meta">
+<tbody>
+<tr><th scope="row">title</th><td>{{ $md.title }}</td></tr>
+{{- with $md.version }}<tr><th scope="row">version</th><td>{{ . }}</td></tr>{{ end }}
+{{- with $md.published }}<tr><th scope="row">published</th><td>{{ . }}</td></tr>{{ end }}
+{{- with index $md "last-modified" }}<tr><th scope="row">last-modified</th><td>{{ . }}</td></tr>{{ end }}
+{{- with index $md "oscal-version" }}<tr><th scope="row">oscal-version</th><td>{{ . }}</td></tr>{{ end }}
+{{- range $md.props }}
+<tr><th scope="row">{{ .name }}</th><td>{{ if hasPrefix .value "http" }}<a href="{{ .value }}" rel="external">{{ .value }}</a>{{ else }}{{ .value }}{{ end }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+
+{{- range $cat.groups }}
+{{ partial "o4r-catalog-group.html" (dict "group" . "level" 2) }}
+{{- end }}
+
+{{- with index $cat "back-matter" }}
+{{- with .resources }}
+<section class="o4r-backmatter">
+<h2 id="back-matter">back-matter</h2>
+{{- range . }}
+<div class="o4r-resource">
+<h3 id="res-{{ .uuid }}">{{ .title }}</h3>
+{{- with .description }}<p class="o4r-prose">{{ . }}</p>{{ end }}
+{{- with .props }}
+<ul>{{ range . }}<li><code>{{ .name }}</code>: {{ .value }}</li>{{ end }}</ul>
+{{- end }}
+{{- with .rlinks }}
+<ul>{{ range . }}<li><code>{{ .href }}</code></li>{{ end }}</ul>
+{{- end }}
+</div>
+{{- end }}
+</section>
+{{- end }}
+{{- end }}
+</div>

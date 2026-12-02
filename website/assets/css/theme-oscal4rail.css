@@ -64,3 +64,20 @@ select,
 textarea {
   font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
 }
+
+/* Data-driven catalog pages: prose keeps the line breaks of the source. */
+.o4r-catalog .o4r-prose {
+  white-space: pre-line;
+}
+.o4r-catalog .o4r-control {
+  border-top: 1px solid rgba( 0, 0, 0, .2 );
+  margin-top: 1.5rem;
+  padding-top: .5rem;
+}
+.o4r-catalog .o4r-part-name {
+  margin-bottom: .25rem;
+}
+.o4r-catalog-note {
+  border-inline-start: 4px solid var(--PRIMARY-color);
+  padding-inline-start: 1rem;
+}

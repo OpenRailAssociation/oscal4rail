@@ -1,0 +1,17 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Discovery links for agents (https://llmstxt.org/): the Markdown variant of this
+page (index.md, published by scripts/build_machine_readable.py, byte-identical
+to the source file) and the llms.txt that covers it. GitHub Pages cannot send
+HTTP Link headers, so the HTML link form is used.
+*/ -}}
+{{- $hasSource := or .Params.o4rsource (and .File (not (strings.HasSuffix .File.Path "_content.gotmpl"))) }}
+{{- if and $hasSource (ne .Kind "404") }}
+<link rel="alternate" type="text/markdown" href="{{ printf "%sindex.md" .RelPermalink }}">
+{{- end }}
+{{- with .Params.o4rcatalog }}
+<link rel="alternate" type="application/yaml" href="{{ . | relURL }}">
+{{- end }}
+<link rel="describedby" href="{{ "llms.txt" | relLangURL }}">

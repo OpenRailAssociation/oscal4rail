@@ -1,0 +1,43 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Page manifest per language (o4r-manifest.json), in menu order. Consumed by
+scripts/build_machine_readable.py. "source" is the repository path of the file
+a page is rendered from; generated section pages have no source.
+*/ -}}
+{{- $pages := slice }}
+{{- $pages = partial "inline/o4r-walk" (dict "page" . "depth" 0 "acc" $pages) }}
+{{- $summary := "" }}
+{{- with hugo.Data.publiccode }}{{ $summary = trim .description.en.shortDescription " \n" }}{{ end }}
+{{- dict
+    "lang" site.Language.Lang
+    "title" site.Title
+    "summary" $summary
+    "baseURL" site.BaseURL
+    "home" .RelPermalink
+    "pages" $pages
+  | jsonify (dict "indent" "  ") }}
+
+{{- define "_partials/inline/o4r-walk" }}
+  {{- $p := .page }}
+  {{- $acc := .acc }}
+  {{- $src := "" }}
+  {{- with $p.Params.o4rsource }}{{ $src = . }}{{ else }}{{ with $p.File }}{{ if not (strings.HasSuffix .Path "_content.gotmpl") }}{{ $src = printf "website/content/%s" .Path }}{{ end }}{{ end }}{{ end }}
+  {{- $acc = $acc | append (dict
+      "title" $p.Title
+      "kind" $p.Kind
+      "depth" .depth
+      "section" $p.Section
+      "relPermalink" $p.RelPermalink
+      "permalink" $p.Permalink
+      "source" $src
+      "catalog" ($p.Params.o4rcatalog | default "")
+  ) }}
+  {{- range $p.Pages.ByWeight }}
+    {{- /* skip theme-internal pages (Relearn: section "_relearn", e.g. search) */}}
+    {{- if hasPrefix .Section "_" }}{{ continue }}{{ end }}
+    {{- $acc = partial "inline/o4r-walk" (dict "page" . "depth" (add $.depth 1) "acc" $acc) }}
+  {{- end }}
+  {{- return $acc }}
+{{- end }}
