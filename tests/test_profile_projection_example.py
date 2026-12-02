@@ -4,7 +4,8 @@
 
 Profile resolution uses compliance-trestle (the reference ecosystem, ADR-007), an optional
 extra (`pip install -e ".[trestle]"`). Without it these tests are skipped with that reason;
-the CI job `trestle` installs the extra so they run on every pull request.
+the CI job `profile-resolution` installs the extra and sets O4R_REQUIRE_TRESTLE, so there
+they run on every pull request and a missing trestle fails instead of skipping.
 """
 import os
 from pathlib import Path
@@ -36,8 +37,12 @@ def trestle_root(tmp_path_factory):
 
 @pytest.fixture
 def resolve(trestle_root):
-    resolver = pytest.importorskip(
-        "trestle.core.profile_resolver", reason="compliance-trestle not installed (optional extra 'trestle')")
+    if os.environ.get("O4R_REQUIRE_TRESTLE"):
+        # the CI job installs the extra; there a missing trestle is an error, not a skip
+        import trestle.core.profile_resolver as resolver
+    else:
+        resolver = pytest.importorskip(
+            "trestle.core.profile_resolver", reason="compliance-trestle not installed (optional extra 'trestle')")
     return lambda name: _resolve(resolver, trestle_root, name)
 
 

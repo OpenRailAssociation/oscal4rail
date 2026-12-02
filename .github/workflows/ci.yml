@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# CI: validate every artifact against the pinned NIST version and the OSCAL4Rail
+# constraints, run the tests and the documentation checks, on every pull request and
+# every push to main (#29). Read-only: the workflow writes nothing back.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate artifacts and run tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the declared dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Verify the pinned NIST schemas (SHA-256, offline)
+        run: python tools/fetch_oscal_schemas.py --verify-only
+      - name: Validate every versioned catalog and example (NIST + OSCAL4Rail)
+        run: |
+          git ls-files 'catalogs/*.yaml' 'examples/*.yaml' \
+            | xargs python tools/validate.py --strict --report none
+      - name: Run the tests
+        run: python -m pytest -q
+
+  documentation:
+    name: Documentation checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the declared dependencies
+        run: python -m pip install -e ".[test]"
+      - name: ADR files and arc42 section 9 agree
+        run: python tools/check_arc42_adr_sync.py
+      - name: Every MUST clause is in the contract register
+        run: python tools/check_contract_register.py
+
+  reuse:
+    name: REUSE compliance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: reuse lint
+        run: |
+          python -m pip install "reuse[charset-normalizer]==6.2.0"
+          reuse lint
+
+  profile-resolution:
+    name: NIST profile resolution of the projection example (compliance-trestle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install the declared dependencies with the trestle extra
+        run: python -m pip install -e ".[test,trestle]"
+      - name: Resolve the example profiles and check the verbatim statements
+        env:
+          O4R_REQUIRE_TRESTLE: "1"
+        run: python -m pytest -q tests/test_profile_projection_example.py
