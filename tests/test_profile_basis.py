@@ -93,3 +93,52 @@ def test_form_errors_are_reported(check, mutate, expected):
     doc = basis()
     mutate(doc["profile-basis"])
     assert any(expected in e for e in _o4r(check(doc))), _o4r(check(doc))
+
+
+# --- authorities (ADR-021 D5, D9; #111) -------------------------------------------------
+
+O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+
+
+def _authority(**overrides):
+    props = {"authority-basis": "Illustrative citation of the organisational-law basis, quoted from its source.",
+             "authority-level": "company", "authority-scope": "*", "valid-from": "2026-01-01"}
+    props.update(overrides)
+    return {"id": "board", "title": "Illustrative authority role",
+            "props": [{"name": k, "ns": O4R, "value": v} for k, v in props.items() if v is not None]}
+
+
+def _with_authority(role):
+    doc = basis()
+    doc["profile-basis"]["metadata"]["roles"].append(role)
+    return doc
+
+
+def test_an_authority_role_with_all_fields_passes(check):
+    result = check(_with_authority(_authority(**{"valid-until": "2027-12-31"})))
+    assert result["ok"], _o4r(result)
+
+
+@pytest.mark.parametrize("missing", ["authority-basis", "authority-level", "authority-scope", "valid-from"])
+def test_an_authority_role_needs_basis_level_scope_and_validity(check, missing):
+    errors = _o4r(check(_with_authority(_authority(**{missing: None}))))
+    assert any(f"'{missing}'" in e for e in errors), errors
+
+
+def test_the_authority_level_uses_the_cascade_level_vocabulary(check):
+    assert any("'board-level'" in e for e in _o4r(check(_with_authority(_authority(**{"authority-level": "board-level"})))))
+
+
+def test_validity_must_not_end_before_it_starts(check):
+    errors = _o4r(check(_with_authority(_authority(**{"valid-until": "2025-12-31"}))))
+    assert any("valid-until 2025-12-31 is before valid-from 2026-01-01" in e for e in errors)
+
+
+def test_a_wildcard_scope_is_not_combined_with_control_ids(check):
+    role = _authority()
+    role["props"].append({"name": "authority-scope", "ns": O4R, "value": "ex-1.1"})
+    assert any("'*' MUST NOT be combined" in e for e in _o4r(check(_with_authority(role))))
+
+
+def test_a_role_without_authority_props_is_not_an_authority(check):
+    assert check(basis())["ok"]

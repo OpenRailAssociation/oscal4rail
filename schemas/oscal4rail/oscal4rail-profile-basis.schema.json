@@ -82,7 +82,78 @@
     },
     "role": {
       "type": "object",
-      "description": "A NIST role. If it carries authority props, it is an authority (ADR-021 D5) and the authority props are checked."
+      "description": "A NIST role. If it carries any authority prop in the O4R namespace, it is an authority (ADR-021 D5): it must state the cited basis, its level, its scope and the start of its validity.",
+      "properties": {
+        "props": { "type": "array", "items": { "$ref": "#/$defs/authority-prop" } }
+      },
+      "if": {
+        "properties": {
+          "props": {
+            "contains": {
+              "properties": {
+                "name": { "enum": ["authority-basis", "authority-level", "authority-scope", "valid-from", "valid-until", "occasion"] },
+                "ns": { "$ref": "#/$defs/o4r-ns" }
+              },
+              "required": ["name", "ns"]
+            }
+          }
+        },
+        "required": ["props"]
+      },
+      "then": {
+        "properties": {
+          "props": {
+            "allOf": [
+              { "contains": { "$ref": "#/$defs/authority-basis" } },
+              { "contains": { "$ref": "#/$defs/authority-level" } },
+              { "contains": { "$ref": "#/$defs/authority-scope" } },
+              { "contains": { "$ref": "#/$defs/valid-from" } }
+            ]
+          }
+        }
+      }
+    },
+    "o4r-prop-named": {
+      "type": "object",
+      "required": ["name", "ns", "value"],
+      "properties": { "ns": { "$ref": "#/$defs/o4r-ns" }, "value": { "type": "string", "minLength": 1 } }
+    },
+    "authority-basis": {
+      "description": "The cited basis of the authority, quoted from its source, never paraphrased.",
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "authority-basis" } } }]
+    },
+    "authority-level": {
+      "description": "The cascade level of the authority's scope (cascade-as-profiles.md section 4).",
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        {
+          "properties": {
+            "name": { "const": "authority-level" },
+            "value": { "enum": ["international", "eu", "national", "agency", "industry", "company", "system"] }
+          }
+        }
+      ]
+    },
+    "authority-scope": {
+      "description": "A control id the authority may decide on, or '*' for every control. One prop per control id.",
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "authority-scope" } } }]
+    },
+    "valid-from": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "valid-from" }, "value": { "format": "date" } } }]
+    },
+    "authority-prop": {
+      "description": "Conditional value checks on the authority props in the O4R namespace.",
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "properties": { "name": { "const": "authority-level" }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] },
+          "then": { "$ref": "#/$defs/authority-level" }
+        },
+        {
+          "if": { "properties": { "name": { "enum": ["valid-from", "valid-until"] }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] },
+          "then": { "properties": { "value": { "type": "string", "format": "date" } } }
+        }
+      ]
     }
   }
 }

@@ -88,6 +88,9 @@ CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 # The default OSCAL namespace of a prop without `ns`.
 NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
 
+# The OSCAL4Rail extension namespace (catalog-format.md section 5).
+O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
 O4R_NATIVE_ROOTS = {"rule-set", "profile-basis"}
@@ -427,6 +430,19 @@ def profile_basis_consistency(data: dict, path: Path) -> list[str]:
         for uuid in rp.get("party-uuids") or []:
             if uuid not in parties:
                 errs.append(f"responsible-party {rp.get('role-id')}: party '{uuid}' is not a party of the profile basis")
+    for role in meta.get("roles") or []:
+        values: dict[str, list[str]] = {}
+        for prop in role.get("props") or []:
+            if prop.get("ns") == O4R_NS:
+                values.setdefault(prop.get("name"), []).append(str(prop.get("value")))
+        for single in ("authority-basis", "authority-level", "valid-from", "valid-until"):
+            if len(values.get(single, [])) > 1:
+                errs.append(f"role {role.get('id')}: more than one '{single}' prop")
+        start, end = values.get("valid-from", [None])[0], values.get("valid-until", [None])[0]
+        if start and end and end < start:
+            errs.append(f"role {role.get('id')}: valid-until {end} is before valid-from {start}")
+        if "*" in values.get("authority-scope", []) and len(values["authority-scope"]) > 1:
+            errs.append(f"role {role.get('id')}: authority-scope '*' MUST NOT be combined with control ids")
     classes = (basis.get("risk-classes") or {})
     if not classes:
         return errs
