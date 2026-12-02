@@ -47,7 +47,6 @@ knownBrokenLinks:
 pages:
   # about
   motivation.md: { path: about/motivation, weight: 10 }
-  oss-structure.md: { path: about/history/oss-structure, weight: 10 }
   openrail-incubation-proposal.md: { path: about/history/openrail-incubation-proposal, weight: 20 }
   experiments/rulemapping-pilot.md: { path: about/history/rulemapping-pilot, weight: 30 }
   experiments/rulemapping/README.md: { path: about/history/rulemapping-export-format, weight: 40 }
@@ -64,6 +63,7 @@ pages:
   how-to/verify-it-systems.md: { path: guides/how-to/verify-it-systems, weight: 40 }
   templates/adr-template.md: { path: guides/contributing/adr-template, weight: 10 }
   documentation-map.md: { path: guides/contributing/documentation-inventory, weight: 20 }
+  oss-structure.md: { path: guides/contributing/project-structure, weight: 30 }
 
   # reference: specification by layer
   reference/catalog-format.md: { path: reference/specification/catalog-format, weight: 10, menu: "L1 Catalog format" }

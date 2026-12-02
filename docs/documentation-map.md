@@ -20,8 +20,8 @@ How the website is built and checked is described in `website/README.md`.
 
 | Website section | Diátaxis types | Folder in `docs/` |
 |-----------------|----------------|-------------------|
-| What we are | explanation | `motivation.md`; project history: `oss-structure.md`, `openrail-incubation-proposal.md`, `experiments/` |
-| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/`; contributing: `templates/`, `documentation-map.md` (this inventory) |
+| What we are | explanation | `motivation.md`; project history: `openrail-incubation-proposal.md`, `experiments/` |
+| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/`; contributing: `templates/`, `documentation-map.md` (this inventory), `oss-structure.md` |
 | Reference | reference, explanation (decisions) | specification by layer: `reference/`; architecture: `arc42.md`, `failure-modes.md`, `adr/`; examples: `examples/` and the catalogs |
 
 The documentation is written in English. The German version of the site is prepared
@@ -58,7 +58,7 @@ example catalogs belongs to the respective governance owner.
 | Document | Type | Audience | Purpose | Status |
 |----------|------|----------|---------|--------|
 | `motivation.md` | explanation | newcomers | why OSCAL4Rail exists: the next major release of governance, lessons learned, rail origin | rewritten; content to be checked by the maintainers |
-| `oss-structure.md` | explanation | contributors | structure planned for the incubation | historical |
+| `oss-structure.md` | explanation | contributors | project structure: layout, governance, releases, communication | outdated: shows the planned incubation structure; to be updated after the open Profile/Assessment change (PR 1) |
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
 | `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-02) |
@@ -92,5 +92,5 @@ example catalogs belongs to the respective governance owner.
 | `how-to/migrate-existing-governance.md` | presented extraction as the way to publication (now: draft only, owner approval); `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
 | `how-to/verify-it-systems.md` | `tools/filter.py`, `diff.py`, `filter-diff.py`, `verify.py` do not exist; evidence format is not OSCAL | marked outdated; rewrite after the Assessment layer |
 | `examples/scenarios.md` | `tools/filter.py`, `diff.py`, `impact-analysis.py` do not exist | marked illustrative |
-| `oss-structure.md` | planned layout differs from the repository | marked historical |
+| `oss-structure.md` | planned layout differs from the repository | marked outdated; update after PR 1 |
 | `adr/ADR-007`, `adr/ADR-008` | links `./adr/…` point to a non-existing folder | open; listed in `website/data/docs-map.yaml` (`knownBrokenLinks`) |
