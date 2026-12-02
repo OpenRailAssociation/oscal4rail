@@ -6,14 +6,15 @@ SPDX-License-Identifier: Apache-2.0
 # Motivation – Why OSCAL4Rail?
 
 Governance has always been written down. What changes is the medium, and with it who
-can read it.
+can read it. Seen like software, governance has had two releases so far, and it now
+needs a major release.
 
-## Governance 1.0: the past
+## The first release: the past
 
 Rules lived in binders, books and handbooks. They were read by people, interpreted by
 people and applied by people. A new edition replaced the old one on the shelf.
 
-## Governance 2.0: yesterday
+## The second release: yesterday
 
 Rules moved into Word, Excel and PowerPoint files, wikis, SharePoint sites, whiteboards
 and e-mails, and so did the evidence that they are met. Requirements and evidence became
@@ -28,7 +29,7 @@ At the same time, rules grow faster than their implementation. European law, nat
 law, standards, company guidelines and project requirements build on each other, change
 more often and have to be shown to be met at any time.
 
-## Governance 3.0: what we need tomorrow
+## The next major release: what we need tomorrow
 
 In the time of agentic AI, agents read, apply and check rules, too. Given only PDF and
 Word, an agent interprets instead of checking; automation then only makes the guessing
@@ -36,7 +37,7 @@ faster. An agent can check reliably only against requirements that are machine-r
 and stated as checkable units: each with its own ID, answerable as met or not met, and
 with every piece of evidence pointing to exactly one of them.
 
-Governance 3.0 is therefore **code first, document second**:
+The next major release of governance is therefore **code first, document second**:
 
 - the machine-readable catalog in a version control system (Git) is the leading source;
 - every version is a commit, with hash, time and author;
