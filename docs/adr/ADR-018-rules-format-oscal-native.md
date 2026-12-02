@@ -4,7 +4,7 @@
 
 **Status note:** Format + fields convention + Subset v1 fixed, 2026-11-05.
 
-**Relations:** refines [ADR-016](./ADR-016-rules-format-decision-criteria.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md)
+**Relations:** refines [ADR-016](./ADR-016-rules-format-decision-criteria.md); refined-by [ADR-021](./ADR-021-profile-projection-and-tailoring.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md)
 
 **Date:** 2026-11-05
 

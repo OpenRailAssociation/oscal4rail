@@ -559,6 +559,7 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | [ADR-018](adr/ADR-018-rules-format-oscal-native.md) | Rules-Layer Format — OSCAL-native via `parameter/constraint/test` + Control Mapping; fields convention, Metapath Subset v1, status lifecycle axis | Accepted | 2026-11-05 |
 | [ADR-019](adr/ADR-019-change-layer-vcs-native.md) | Change Impact Layer (L3) — VCS-native interpretation; the report is an OSCAL artifact (NIST Mapping Model) under the OSCAL4Rail schema; tools validate form not content | Accepted | 2026-11-05 |
 | [ADR-020](adr/ADR-020-assessment-layer-nist-profile.md) | Assessment Layer (L4) — a Railway Profile over the NIST assessment-results model (not a fork): 4-level verdict dual-encoded with binary NIST state; human-control level declared and referenceable; AMC via recommended-means | Accepted | 2026-11-10 |
+| [ADR-021](adr/ADR-021-profile-projection-and-tailoring.md) | Profile projection and tailoring: generated profile A from rules + complete context, organisational profile B with decision records; profile basis (risk classes, authorities); verbatim never touched; authority floor checked in L4 | Proposed | 2026-12-02 |
 | [ADR-022](adr/ADR-022-lifecycle-nist-status.md) | Lifecycle: retire controls with the NIST `status` values, never delete them; control status and rule status are separate | Accepted | 2026-12-02 |
 
 > **Note.** The Rules-Layer (Layer 2) format decision is settled: [ADR-016](adr/ADR-016-rules-format-decision-criteria.md)
