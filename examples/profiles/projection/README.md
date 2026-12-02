@@ -26,13 +26,20 @@ profile-basis.yaml                         the organisation's risk classes and a
 |---|---|
 | `rules.yaml` | three rules; `ex-1.2` is declared `tailorable`; `ex-1.2` and `ex-1.3` read the ordinal scale `protection` |
 | `profile-basis.yaml` | risk classes `standard` (protection `normal`) and `elevated` (protection `high`); the authority role `board` (company level, scope `*`, valid 2026 to 2027) |
-| `profile-a-standard.yaml` | **case A**: a system of class `standard`; only `ex-1.1` applies, no per-control record |
-| `profile-a-elevated.yaml` | a system of class `elevated`; all three controls apply and are classified |
+| `context-standard.yaml`, `context-elevated.yaml` | the two systems: location `stop`, transport `rail`, and their risk class |
+| `profile-a-standard.yaml` | **case A**: generated for the `standard` system (protection `normal`); only `ex-1.1` applies, no per-control record |
+| `profile-a-elevated.yaml` | generated for the `elevated` system (protection `high`); all three controls apply and are classified |
 | `profile-b.yaml` | **case B**: excludes `ex-1.2` on a **risk** basis (tailorable, class `elevated`) and `ex-1.3` on an **authority** basis (role `board`) |
 
 ## Check it
 
 ```bash
+# which rules apply, and the generated profiles A (never edited by hand)
+python3 tools/evaluate.py applies --rules examples/profiles/projection/rules.yaml \
+  --context examples/profiles/projection/context-elevated.yaml
+python3 tools/evaluate.py profile --rules examples/profiles/projection/rules.yaml \
+  --context examples/profiles/projection/context-elevated.yaml -o examples/profiles/projection/profile-a-elevated.yaml
+
 # both passes for every artifact (NIST + OSCAL4Rail, including the checks across artifacts)
 python3 tools/validate.py --strict examples/profiles/projection/*.yaml
 
@@ -47,4 +54,5 @@ print([x.id for g in c.groups for x in g.controls])"
 Resolving `profile-b.yaml` yields `ex-1.1` only, with the statement text identical to the
 catalog and the classification props of profile A. The test
 `tests/test_profile_projection_example.py` checks this, and that every statement of the
-resolved catalogs equals the catalog's text verbatim.
+resolved catalogs equals the catalog's text verbatim; `tests/test_evaluate.py` checks that
+the generator reproduces both profiles A byte for byte.

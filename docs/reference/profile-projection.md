@@ -48,7 +48,9 @@ rule-set (L2) + complete context ─────────────┘     
 | profile basis (root `profile-basis`) | the organisation that defines profiles | yes | risk classes, authority roles, parties; one per organisation |
 
 Both profiles are plain NIST OSCAL profiles; resolving B with standard NIST profile
-resolution yields the catalog that applies to the system.
+resolution yields the catalog that applies to the system. Profile A is written by
+`tools/evaluate.py profile` from the rule-set and a context file
+([assessment-format.md §8](./assessment-format.md)).
 
 ## 3. Profile A (generated)
 
@@ -218,6 +220,8 @@ metadata against the NIST metadata definition.
    that does not declare it.
 2. **Scales are declared by the rule-set only.** An organisation that needs a scale the
    rule-set does not declare cannot bind a risk class to it.
-3. **Profile A is written by hand in the example** until the generator (#105, Layer 4)
-   produces it.
+3. **Profile A without a rule-set.** Deriving profile A from the L1 applicability matrix
+   alone (§3.2) needs the context dimensions of the catalog to be declared; the generator
+   (`tools/evaluate.py profile`, [assessment-format.md §8.4](./assessment-format.md))
+   requires a rule-set for now.
 4. **ADR-021 is Proposed**; this reference is provisional with it.

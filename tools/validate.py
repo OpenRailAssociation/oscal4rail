@@ -77,6 +77,7 @@ O4R_SCHEMA_MAP = {
     "change-report": "oscal4rail-change.schema.json",
     "profile-basis": "oscal4rail-profile-basis.schema.json",
     "assessment-results": "oscal4rail-assessment.schema.json",
+    "context": "oscal4rail-context.schema.json",
 }
 
 # O4R-native roots whose `metadata` is the NIST metadata assembly: their NIST pass
@@ -95,7 +96,7 @@ O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
 
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
-O4R_NATIVE_ROOTS = {"rule-set", "profile-basis"}
+O4R_NATIVE_ROOTS = {"rule-set", "profile-basis", "context"}
 
 
 # Patterns with Unicode property classes (\p{L}, \p{N}) are not supported by the

@@ -1,0 +1,7 @@
+context:
+  evaluation-date: '2026-12-02'
+  dimensions:
+    location: stop
+    transport: rail
+  risk-class: elevated
+  profile-basis: profile-basis.yaml

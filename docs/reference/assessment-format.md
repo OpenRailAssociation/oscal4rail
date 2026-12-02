@@ -125,3 +125,87 @@ followed; the validator reports that check as not evaluated.
 **What validation does not mean.** A green result means a well-formed NIST assessment that
 conforms to the OSCAL4Rail profile. It does not say that a verdict is right, that the
 evidence suffices or that a release was adequate (ADR-019 D8; Goodhart protection).
+
+## 8. Evaluator: input and output
+
+The reference evaluator `tools/evaluate.py` answers the deterministic questions of §1. It
+reads and computes; it does not act, records no verdict of its own and changes no
+artifact (the same boundary as the change CLI, ADR-019 D5). Input and output are YAML.
+
+### 8.1 Input: the context (`schemas/oscal4rail/oscal4rail-context.schema.json`)
+
+```yaml
+context:
+  evaluation-date: '2026-12-02'     # required: dated parameters are evaluated at this date
+  dimensions:                       # dimension -> value, read by context('<dimension>')
+    location: stop
+    transport: rail
+  risk-class: elevated              # optional: a class of the profile basis (ADR-021 D7)
+  profile-basis: profile-basis.yaml # required with risk-class
+```
+
+A risk class contributes its `dimensions` and, as a dimension named like its scale, the
+bound value; a conflict with a dimension given directly is an error.
+
+### 8.2 Which rules apply (`evaluate.py applies --rules R --context X`)
+
+**Two outcomes per rule:** `applies: true` or `applies: false`; there is no third
+outcome. A rule applies if it is in force (§6) and its `applies-when` is true; a rule in
+force without `applies-when` applies. `decided-by` says what decided: `lifecycle`,
+`applies-when` (with the expression) or `in force, no applies-when`.
+
+**A complete context is a precondition.** The context must supply every dimension an
+in-force rule reads with `context('…')`; the names are taken from the rule-set itself. An
+incomplete context is an input error that names the missing dimensions; no output is
+written.
+
+**Typing.** A comparison involving a `context` or `param` whose name is an ordinal scale
+of the rule-set (`vocabularies.ordinal-scales`) compares positions on that scale. Numbers
+compare numerically. Strings compare with `=` and `!=`; they are ordered only if both are
+ISO dates (`YYYY-MM-DD`). Booleans compare with `=` and `!=`. A dated parameter takes the
+most recent value whose `from` is not after the evaluation date.
+
+**Technical errors, not findings.** If a rule cannot be computed (a parameter without a
+value at the evaluation date, a value outside its scale, a comparison that cannot work),
+the evaluator stops with an error naming the rule. It reports nothing about the quality or
+consistency of the rule-set; analysing a rule-set for such defects is outside the
+assessment.
+
+```yaml
+applies:
+  rule-set: <path>
+  evaluation-date: '2026-12-02'
+  context: { <dimension>: <value>, ... }
+  rules:
+  - rule-id: ex-1.1
+    control-id: ex-1.1
+    lifecycle: active
+    applies: true
+    decided-by: applies-when
+    expression: context('location') = 'stop' and context('transport') = 'rail'
+```
+
+### 8.3 What is satisfied and what is open (`evaluate.py status … --result A`)
+
+For each applicable rule, the verdict of the finding whose `control-id` (and, if given,
+`rule-id`) matches, or `open` if there is none. The summary counts each status, the number
+of applicable rules, and `all-satisfied` (every applicable rule `satisfied` or
+`not-applicable`).
+
+```yaml
+status:
+  rules:
+  - { rule-id: ex-1.1, control-id: ex-1.1, status: partially-satisfied }
+  - { rule-id: ex-1.2, control-id: ex-1.2, status: open }
+  summary: { satisfied: 0, partially-satisfied: 1, not-satisfied: 0, not-applicable: 0, open: 1, applicable: 2, all-satisfied: false }
+```
+
+### 8.4 The generated profile A (`evaluate.py profile … -o P`)
+
+Writes the generated profile A of [ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md)
+D2 for the context: the applicable rules' controls, classified; hrefs relative to the
+output file; the uuid derived from the inputs. The same inputs give a byte-identical
+profile. Profile B is never written by the evaluator.
+
+Exit codes of the evaluator: `0` output written; `2` input or technical error, nothing
+written.
