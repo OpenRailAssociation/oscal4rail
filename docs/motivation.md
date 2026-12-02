@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Governance has always been written down. What changes is the medium, and with it who
 can read it. Seen like software, governance has had two releases so far, and it now
-needs a major release.
+needs its next major release.
 
 ## The first release: the past
 
