@@ -53,8 +53,11 @@ Rule: `<organisation/country>-<standard>-<chapter.section>`
 
 ```bash
 markitdown your-regulation.pdf > fulltext.txt
-grep -n "^[0-9]\+\.[0-9]\+  " fulltext.txt
+grep -n -E "^[0-9]+\.[0-9]+ +[A-ZÄÖÜ]" fulltext.txt | grep -v '\.\.\.\.'
 ```
+
+Which headings appear at the start of a line depends on the markitdown version and the
+PDF layout; check the list against the table of contents of the document.
 
 ### 4. Decide integration strategy per document type
 
@@ -83,31 +86,35 @@ If there is no formal matrix, derive applicability from the regulation text:
 - "should" / "recommended" → `empfohlen`
 - Not mentioned → omit the prop
 
-### 6. Archive before updating
+### 6. Update in Git, not by copying
 
-Before overwriting a catalog with a new regulation version:
-
-```bash
-cp catalogs/my-catalog.yaml catalogs/history/my-catalog_v1.0.yaml
-git add catalogs/history/my-catalog_v1.0.yaml
-git commit -m "chore: archive my-catalog v1.0 before update"
-```
-
-### 7. Generate diff after update
+Keep one catalog file per regulation and let Git carry the history: commit each
+regulation version, ideally with a tag. The Change Impact layer uses the existing VCS
+capabilities (diff, history, authorship, sign-off) instead of rebuilding them
+([ADR-019](../adr/ADR-019-change-layer-vcs-native.md)); the previous version is always
+available as `git show <ref>:<path>`, so no archive copy is needed.
 
 ```bash
-python3 tools/diff.py \
-  catalogs/history/my-catalog_v1.0.yaml \
-  catalogs/my-catalog.yaml
+git add catalogs/my-catalog.yaml
+git commit -s -m "feat(my-catalog): update to regulation version 2.0"
 ```
 
-Output:
+### 7. Show what changed between two versions
+
+```bash
+python3 tools/change.py HEAD~1 HEAD catalogs/my-catalog.yaml --summary
 ```
-CHANGED: my-catalog-2.1 (statement modified)
-NEW:     my-catalog-4.5 (added in v2.0)
-REMOVED: my-catalog-3.8 (deleted in v2.0)
-APPLICABILITY CHANGED: my-catalog-2.5 haltestelle.seilbahn: empfohlen → verbindlich
+
+Output (example: one statement changed, one control added):
 ```
+2 change(s):
+  bs-ki-2.9: added (changed: control-existence)
+  bs-ki-2.1: content-changed (changed: statement)
+```
+
+Without `--summary` the tool writes the change report as OSCAL YAML. Two files outside
+Git can be compared with `--from old.yaml --to new.yaml`. The report format is described
+in the [Change Impact layer reference](../reference/change-format.md).
 
 ## Common Pitfalls
 

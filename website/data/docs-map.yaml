@@ -39,6 +39,7 @@ sections:
 # Directory links inside the documentation (for example `](adr/)`).
 dirs:
   adr: reference/adr
+  how-to: guides/how-to
 
 # Links that are broken in the source and cannot be fixed in this change (the
 # file belongs to another open change). They are rendered as plain text with a
@@ -51,15 +52,13 @@ knownBrokenLinks:
   - source: docs/adr/ADR-008-reproducible-schema-acquisition.md
     link: ./adr/ADR-007-tooling-foundation.md
     fix: "Phase B of PR 2 (docs/adr is changed by PR 1)"
-  - source: docs/tutorials/getting-started.md
-    link: ../reference/format.md
-    fix: "#86"
 
 pages:
   # about
   motivation.md: { path: about/motivation, weight: 10 }
   oss-structure.md: { path: about/oss-structure, weight: 20 }
   openrail-incubation-proposal.md: { path: about/openrail-incubation-proposal, weight: 30 }
+  documentation-map.md: { path: about/documentation-map, weight: 40 }
 
   # guides
   tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }

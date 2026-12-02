@@ -1,0 +1,86 @@
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Documentation Map
+
+Every document of the project, with its type, audience, purpose and status. Inventory
+for [#86](https://github.com/OpenRailAssociation/oscal4rail/issues/86), last checked
+against `main` on 2026-12-02.
+
+## Structure
+
+The documentation follows [Diátaxis](https://diataxis.fr/): tutorials (learning),
+how-to guides (tasks), reference (normative description) and explanation (background).
+The website groups them into three sections; the mapping of each file to its page is
+`website/data/docs-map.yaml`, and the build fails if a file under `docs/` is not mapped.
+
+| Website section | Diátaxis types | Folder in `docs/` |
+|-----------------|----------------|-------------------|
+| What we are | explanation | top level (`motivation.md`, `oss-structure.md`, …) |
+| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/` |
+| Reference and docs-as-code | reference, explanation (decisions) | `reference/`, `adr/`, `arc42.md`, `examples/`, `experiments/` |
+
+## Status values
+
+- **current**: checked against `main`; commands run as written.
+- **draft / proposed / accepted**: the status declared in the document itself (specs and ADRs).
+- **outdated**: known deviations from `main`; the document says so at the top.
+- **illustrative**: shows intended use; not runnable as written.
+- **historical**: a record of a past decision or plan; not maintained.
+- **not re-checked**: not part of this check; changes are planned elsewhere (see note).
+
+The owner of every document is the project maintainers (`MAINTAINERS.md`); content of
+example catalogs belongs to the respective governance owner.
+
+## Inventory
+
+### Repository root
+
+| Document | Type | Audience | Purpose | Status |
+|----------|------|----------|---------|--------|
+| `README.md` | explanation | everyone | entry point, quick start | outdated: layers 2 and 3, clone URL, links ([#79](https://github.com/OpenRailAssociation/oscal4rail/issues/79)) |
+| `CONTRIBUTING.md` | how-to | contributors | contribution process, Definition of Done | current ([#87](https://github.com/OpenRailAssociation/oscal4rail/issues/87)) |
+| `GOVERNANCE.md` | reference | contributors, maintainers | roles and decision making | not re-checked |
+| `MAINTAINERS.md` | reference | everyone | maintainers | not re-checked |
+| `SECURITY.md` | how-to | reporters | reporting security issues | not re-checked |
+| `NOTICE.md` | reference | users | third-party licences | not re-checked |
+| `CODE_OF_CONDUCT.md` | reference | everyone | code of conduct | not re-checked |
+
+### `docs/`
+
+| Document | Type | Audience | Purpose | Status |
+|----------|------|----------|---------|--------|
+| `motivation.md` | explanation | newcomers | the problem OSCAL4Rail solves | not re-checked |
+| `oss-structure.md` | explanation | contributors | structure planned for the incubation | historical |
+| `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
+| `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
+| `tutorials/getting-started.md` | tutorial | newcomers | first catalog, validation | current (run 2026-12-02) |
+| `how-to/validate-artifacts.md` | how-to | catalog authors | run the validator | not re-checked: changed by the open Profile/Assessment change (PR 1) |
+| `how-to/generate-documents.md` | how-to | governance owners, tool builders | render a catalog for owner review | current (run 2026-12-02) |
+| `how-to/integrate-agents.md` | how-to | agent builders | load and query catalogs in agents | current (run 2026-12-02) |
+| `how-to/migrate-existing-governance.md` | how-to | governance owners | move a regulation into a catalog | current (run 2026-12-02) |
+| `how-to/verify-it-systems.md` | how-to | system owners | self-assessment of a system | outdated: uses tools that do not exist; to be rewritten on the Assessment layer |
+| `reference/catalog-format.md` | reference | catalog authors, tool builders | Layer 1 catalog profile | draft |
+| `reference/cascade-as-profiles.md` | reference | catalog authors | regulatory cascade as profile chain | draft |
+| `reference/rules-layer.md` | reference | catalog authors, tool builders | Layer 2 | not re-checked: changed by PR 1 |
+| `reference/change-format.md` | reference | tool builders | Layer 3 | not re-checked: changed by PR 1 |
+| `arc42.md` | explanation | architects, maintainers | architecture documentation | outdated ([#79](https://github.com/OpenRailAssociation/oscal4rail/issues/79), [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85)) |
+| `adr/ADR-005` … `adr/ADR-019` | explanation | maintainers | architecture decisions | as declared in each ADR |
+| `examples/scenarios.md` | explanation | decision makers | use cases | illustrative |
+| `experiments/rulemapping-pilot.md` | explanation | maintainers | Rulemapping builder pilot (BS-KI 2.1) | historical |
+| `experiments/rulemapping/README.md` | reference | maintainers | analysis of the Rulemapping export format | historical |
+
+## Deviations found in this check
+
+| Document | Deviation | Resolution |
+|----------|-----------|------------|
+| `tutorials/getting-started.md` | example catalog failed validation (no `last-modified`, missing mandatory props); statement shortened; `tools/extract.py` does not exist; link to `reference/format.md` broken; validator output changed | fixed |
+| `how-to/generate-documents.md` | `--verify` described narrower than it checks | fixed |
+| `how-to/integrate-agents.md` | `walk_groups` undefined; example output shortened catalog titles and listed 5 of 24 controls | fixed |
+| `how-to/migrate-existing-governance.md` | `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
+| `how-to/verify-it-systems.md` | `tools/filter.py`, `diff.py`, `filter-diff.py`, `verify.py` do not exist; evidence format is not OSCAL | marked outdated; rewrite after the Assessment layer |
+| `examples/scenarios.md` | `tools/filter.py`, `diff.py`, `impact-analysis.py` do not exist | marked illustrative |
+| `oss-structure.md` | planned layout differs from the repository | marked historical |
+| `adr/ADR-007`, `adr/ADR-008` | links `./adr/…` point to a non-existing folder | open; listed in `website/data/docs-map.yaml` (`knownBrokenLinks`) |

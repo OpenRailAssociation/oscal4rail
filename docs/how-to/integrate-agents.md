@@ -87,6 +87,8 @@ def lookup_regulation(control_id: str, language: str = "de") -> dict:
     Look up an OSCAL4Rail control by ID.
     Returns verbatim rule text, applicability, and source reference.
     """
+    # The repository ships the German BS-KI catalog only (catalogs/bs-ki/de/);
+    # other languages raise FileNotFoundError until their catalog exists.
     catalog_path = f"catalogs/bs-ki/{language}/bs-ki-{language}.yaml"
     with open(catalog_path) as f:
         catalog = yaml.safe_load(f)
@@ -119,6 +121,15 @@ def lookup_regulation(control_id: str, language: str = "de") -> dict:
 Given a system description (e.g. a passenger information display system), check compliance:
 
 ```python
+def walk_groups(catalog):
+    """Yield every group of the catalog, nested groups included, in document order."""
+    stack = list(catalog['catalog'].get('groups', []))
+    while stack:
+        group = stack.pop(0)
+        yield group
+        stack[0:0] = group.get('groups', [])
+
+
 def verify_system(system_description: str, catalog: dict, channel: str, transport: str) -> list:
     """
     Find all controls applicable to a channel/transport combination
@@ -143,6 +154,7 @@ def verify_system(system_description: str, catalog: dict, channel: str, transpor
     for control in applicable_controls:
         statement = next(p['prose'] for p in control['parts'] if p['name'] == 'statement')
         # LLM call: does system_description satisfy statement?
+        # llm_check is yours to provide (model, prompt, evidence); it is not part of OSCAL4Rail.
         compliant = llm_check(system_description, statement)
         results.append({
             "control_id": control['id'],
@@ -177,11 +189,17 @@ for r in results:
     print(f"{status} {r['control_id']}: {r['title']}")
 ```
 
-Output:
+Output (excerpt; the BS-KI example catalog has 24 controls that are `verbindlich` for
+`haltestelle.bahn`). Control IDs and titles are printed verbatim from the catalog; the
+✅/❌ marks come from your `llm_check` and are illustrative here:
 ```
 ✅ bs-ki-2.1: Aktuelle Uhrzeit
 ✅ bs-ki-2.2: Name der Haltestelle
-✅ bs-ki-3.4-uebersicht: Fahrplanzeit (Übersicht aller Fahrten)
-✅ bs-ki-3.6-uebersicht: Liniennummer (Übersicht aller Fahrten)
-❌ bs-ki-2.3: Beschriftung Haltekante (not mentioned in system description)
+❌ bs-ki-2.3: Beschriftung der Haltekante
+...
+✅ bs-ki-3.4-uebersicht: Fahrplanzeit (Übersicht aller Fahrten der Haltestelle  ("Fahrplan"))
+...
 ```
+
+An LLM verdict is a proposal, not an assessment result: a human reviewer confirms or
+rejects it (Meaningful Human Control).

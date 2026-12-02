@@ -1,5 +1,16 @@
 # How-To: Verify Your IT Systems Against OSCAL4Rail Catalogs
 
+> **Status: outdated.** Checked against `main` on 2026-12-02 (#86). Steps 2 and 5 and the
+> CI gate call tools that do not exist in the repository (`tools/filter.py`,
+> `tools/diff.py`, `tools/filter-diff.py`, `tools/verify.py`). The evidence file in step 4
+> is a free-form example, not the OSCAL Assessment Results format of Layer 4. The
+> "verification levels" L1 to L4 below are not the framework layers L1 to L4. Working
+> today: comparing two catalog versions with `tools/change.py` (see
+> [How-to: migrate existing governance](./migrate-existing-governance.md), step 7) and
+> filtering controls by applicability in Python (see
+> [How-to: integrate agents](./integrate-agents.md)). This guide will be rewritten on top
+> of the Assessment layer.
+
 This guide describes how to perform a structured compliance check of your IT systems against an OSCAL4Rail regulation catalog.
 
 ## What "verification" means in OSCAL4Rail
@@ -81,7 +92,7 @@ assessment:
   system: "Zurich HB Departure Boards"
   date: "2026-06-24"
   catalog: "bs-ki-de v1.0"
-  assessor: "jens.grote@deutschebahn.com"
+  assessor: "assessor@example.org"
 
 controls:
   bs-ki-2.1:
