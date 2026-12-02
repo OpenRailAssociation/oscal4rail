@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 DB Systel GmbH
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Relearn color variant "oscal4rail" ("import and change" as documented by
+ * hugo-theme-relearn, MIT): it builds on the shipped "relearn-light" variant and
+ * only overrides the design tokens below.
+ *
+ * The values are aligned with the look of openrailassociation.org (accent
+ * #6c6f9e, light accent #afb1da, dark #30363d, Source Sans 3). Only design tokens
+ * are used; no code or assets from the OpenRail website theme (CC BY 3.0) are
+ * copied.
+ *
+ * Contrast: --PRIMARY-color (#6c6f9e) on white is about 4.8:1 (WCAG AA for text).
+ */
+@import "theme-relearn-light.css";
+
+/* Source Sans 3 (SIL OFL 1.1), self-hosted, latin subset (covers German umlauts). */
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 300;
+  src: url('../webfonts/source-sans-3-v15-latin-300.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../webfonts/source-sans-3-v15-latin-regular.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  src: url('../webfonts/source-sans-3-v15-latin-700.woff2') format('woff2');
+}
+
+:root {
+  --PRIMARY-color: rgba( 108, 111, 158, 1 ); /* #6c6f9e, OpenRail accent */
+  --PRIMARY-HOVER-color: rgba( 80, 83, 128, 1 );
+  --SECONDARY-color: rgba( 119, 148, 206, 1 ); /* #7794ce */
+  --SECONDARY-HOVER-color: rgba( 85, 114, 176, 1 );
+  --ACCENT-color: rgba( 219, 137, 146, 1 ); /* #db8992, search highlights */
+  --ACCENT-HOVER-color: rgba( 190, 108, 117, 1 );
+  --MENU-HEADER-color: rgba( 48, 54, 61, 1 ); /* #30363d */
+  --MENU-SEARCH-BG-color: rgba( 30, 34, 39, 1 );
+  --MENU-SECTIONS-BG-color: rgba( 48, 54, 61, 1 );
+  --MENU-SECTIONS-ACTIVE-BG-color: rgba( 38, 43, 49, 1 );
+  --MENU-SECTIONS-LINK-color: rgba( 205, 208, 224, 1 );
+  --MENU-SECTION-SEPARATOR-color: rgba( 96, 100, 110, 1 );
+  --CODE-BLOCK-BG-color: rgba( 238, 238, 238, 1 ); /* #eeeeee, OpenRail alt background */
+  --CODE-INLINE-color: rgba( 60, 62, 100, 1 );
+  --CODE-INLINE-BG-color: rgba( 238, 238, 246, 1 );
+  --CODE-INLINE-BORDER-color: rgba( 175, 177, 218, 1 ); /* #afb1da */
+}
+
+body,
+input,
+button,
+select,
+textarea {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+}

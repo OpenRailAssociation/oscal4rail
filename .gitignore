@@ -54,3 +54,8 @@ tools/custom_renderer.py
 # repository instead. Block known internal files and an explicit internal marker.
 docs/experiments/applicability-and-or-is-kl.md
 *.internal.*
+
+# Website build output
+website/public/
+website/resources/
+website/.hugo_build.lock

@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Pinned tools for building the website (same Hugo version as the OpenRail
+# website and technical-committee repositories).
+[tools]
+hugo = "0.170.1"
+go = "1.27.3"
+lychee = "0.24.2"
+
+[vars]
+source_dir = "website"
+build_dir = "public"
+
+[tasks.cleanup]
+description = "Clean up the build destination directory"
+run = "rm -rf {{vars.source_dir}}/{{vars.build_dir}} || true"
+
+[tasks.build]
+depends = ["cleanup"]
+description = "Build the static site using Hugo (extended, strict-ish: fail on warnings)"
+run = "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --minify --panicOnWarning"
+
+[tasks.build-ci]
+depends = ["cleanup"]
+description = "Build for CI with an explicit base URL: mise run build-ci -b <url>"
+usage = '''
+flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://openrailassociation.github.io/oscal4rail/"
+'''
+run = "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --minify --panicOnWarning -b {{ usage.baseurl }}"
+
+[tasks.build-root]
+depends = ["cleanup"]
+description = "Build with baseURL / (used for the offline link check)"
+run = "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --minify --panicOnWarning --baseURL /"
+
+[tasks.preview]
+depends = ["cleanup"]
+description = "Preview the site locally using Hugo's built-in server"
+run = "hugo -s {{vars.source_dir}} server"
+
+[tasks.linkcheck]
+depends = ["build-root"]
+description = "Check local links of the built site using lychee"
+run = '''
+lychee --offline --include-fragments --index-files 'index.html' \
+  --root-dir {{vars.source_dir}}/{{vars.build_dir}}/ \
+  {{vars.source_dir}}/{{vars.build_dir}}/
+'''
