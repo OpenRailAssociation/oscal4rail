@@ -79,6 +79,15 @@ around:
   decision and the responsibility stay with people.
 - **Requirement text is taken over verbatim.** An assistant may help to structure a
   catalog, but it does not rephrase the rule. The owner must recognise their own text.
+- **Prose as written today is not deterministic enough for a machine.** Moving
+  today's Word documents into an OSCAL catalog, as they are or rewritten, does not make
+  the rules good or deterministic. One statement often holds several obligations,
+  conditions and exceptions, and words like "should" or "where possible" leave room for
+  interpretation. A machine-readable catalog therefore also needs requirements that are
+  clearly understandable: not 40 percent unambiguous, but 95 to 98 percent and more.
+  Making the wording clear is the owner's work; the framework helps to make the
+  remaining gap visible
+  ([make requirements machine-evaluable](how-to/make-rules-machine-evaluable.md)).
 - **The owner reviews a document, not code.** A review document is generated back from
   the catalog, and a round-trip check confirms that it matches
   ([generate documents](how-to/generate-documents.md)).
