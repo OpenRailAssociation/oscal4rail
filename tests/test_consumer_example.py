@@ -32,6 +32,13 @@ def test_every_id_of_a_gap_entry_is_routed_and_counted(tmp_path):
     assert result.returncode == 2  # "added" gates in the example policy
 
 
+def test_unchanged_maps_are_not_counted(tmp_path):
+    unchanged = {"relationship": "unchanged", "targets": [{"id-ref": "a-1"}]}
+    result = _run(tmp_path, _report([], [unchanged]))
+    assert "a-1" not in result.stdout
+    assert "0 change(s). Gating: no." in result.stdout
+
+
 def test_a_control_lifecycle_change_does_not_gate(tmp_path):
     retired = {"relationship": "withdrawn", "targets": [{"id-ref": "a-1"}],
                "props": [{"name": "changed-field", "value": "control.status"},

@@ -96,8 +96,11 @@ def main() -> int:
             total += 1
             if react(cid, "added", "control-existence", None):
                 gating = True
-        # two-sided changes are maps
+        # two-sided changes are maps; the report maps every control present in both
+        # states, so a control without a change is a map with relationship `unchanged`
         for m in mapping.get("maps", []):
+            if m.get("relationship") == "unchanged":
+                continue
             total += 1
             cid = (m.get("targets") or m.get("sources") or [{}])[0].get("id-ref", "?")
             category = m.get("relationship", "?")

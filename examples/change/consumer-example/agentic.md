@@ -22,8 +22,10 @@ an agent only where contextual interpretation is worth it.
 >    to produce the OSCAL change report. Do **not** re-implement the diff; Git provides it.
 > 2. Validate it: `tools/validate.py --strict <report>`. If it does not validate, stop and
 >    report the tooling error. Do not guess.
-> 3. For each `map`: read `control-id`, `@relationship` (the category) and the
->    `changed-field` / old-new props. Read only these machine fields, never the owner's
+> 3. For each `map` whose `@relationship` is not `unchanged` (the report maps every
+>    control, changed or not), and for each id in the `target-gap-summary` (added
+>    controls): read `control-id`, `@relationship` (the category) and the
+>    `changed-field` / old-new / `also-changed` props. Read only these machine fields, never the owner's
 >    prose, and never infer meaning from wording.
 > 4. Decide whether the change affects the systems you are responsible for (your context),
 >    and route a reaction that is **within your configured guardrails**: notify the owner,

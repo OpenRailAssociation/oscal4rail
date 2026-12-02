@@ -304,7 +304,9 @@ agent-readable diff, and it is what L4 re-assessment consumes.
   **self-validates** the format: it checks its own output against both schemas before
   writing it, and an invalid report is never written and never exits `0`. An input that
   cannot be represented (an old state without any control, a deleted control, a duplicate
-  id) is an error: no report, non-zero exit. It does **not act**: no notification, no downstream write,
+  id) is an error: no report, non-zero exit. The output is **reproducible**: the same
+  inputs give a byte-identical report (UUIDs are derived from the inputs, UUID v5;
+  `metadata.last-modified` is taken from the new catalog state). It does **not act**: no notification, no downstream write,
   no agent trigger. It is the executable reference (MVP) of this specification, the L3
   counterpart to `tools/validate.py`, not a productive service.
 
@@ -324,6 +326,10 @@ tools/change <base-ref> <head-ref>                  # OSCAL mapping to stdout
 tools/change --from catalog@v1 --to catalog@v2 -o change.yaml
 tools/change <base-ref> <head-ref> --summary        # human-readable summary
 ```
+
+The worked example `examples/change/example-change.yaml` is the CLI output for
+`examples/rules/` (version 1.0) and `examples/change/v1.1/` (version 1.1); a test
+regenerates it and compares it byte for byte.
 
 ## 8. Summary
 

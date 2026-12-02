@@ -21,6 +21,7 @@ def _build(old_cat, new_cat):
 def _single_mapping(report):
     return report["mapping-collection"]["mappings"][0]
 
+
 def _changed(mapping):
     """The maps of controls that changed (the report also maps every unchanged control, #72)."""
     return [m for m in mapping["maps"] if m["relationship"] != "unchanged"]
@@ -30,6 +31,7 @@ def _nested_catalog():
     def control(cid):
         return {"id": cid, "title": cid, "parts": [{"id": f"{cid}_smt", "name": "statement", "prose": f"Text {cid}."}]}
     return {"catalog": {
+        "metadata": {"title": "nested", "last-modified": "2026-12-02T00:00:00Z"},
         "groups": [{
             "id": "g", "title": "g",
             "controls": [dict(control("t-1"), controls=[control("t-1.a")])],

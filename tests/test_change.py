@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 DB Systel GmbH
 # SPDX-License-Identifier: Apache-2.0
-"""Change tool: classification that works today (ADR-019 D3).
+"""Change tool: basic classification (ADR-019 D3).
 
-Known gaps (nested groups, non-statement changes, one-sided-only reports) are tracked
-in #61, #72 and #74 and get their tests with those fixes.
+Nested groups: test_change_traversal.py (#61); report validity without a two-sided
+change: test_change_report_validity.py (#72); complete detection: test_change_detection.py (#74).
 """
 import copy
 
@@ -20,6 +20,7 @@ def _first_control(catalog):
 
 def _single_mapping(report):
     return report["mapping-collection"]["mappings"][0]
+
 
 def _changed(mapping):
     """The maps of controls that changed (the report also maps every unchanged control, #72)."""
