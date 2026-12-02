@@ -193,3 +193,14 @@ def test_a_report_with_a_source_gap_summary_is_rejected(example_catalog, write_y
         "uuid": "16394723-03ec-4021-af86-c34101d7415a", "unmapped-controls": [{"with-ids": ["ex-1.3"]}]}
     result = validate.validate_file(write_yaml("change.yaml", report), strict=True)
     assert _o4r(result)["status"] == "fail"
+
+
+# --- tailorability (ADR-021 D8, #110) ---------------------------------------------------
+
+def test_rule_tailorable_is_a_boolean(example_catalog, example_rules, write_yaml):
+    example_rules["rule-set"]["rules"][0]["tailorable"] = True
+    assert _o4r(_ruleset_result(example_catalog, example_rules, write_yaml))["status"] == "pass"
+    example_rules["rule-set"]["rules"][0]["tailorable"] = "yes"
+    result = _ruleset_result(example_catalog, example_rules, write_yaml)
+    assert _o4r(result)["status"] == "fail"
+    assert any("'yes' is not of type 'boolean'" in e for e in _o4r(result)["errors"])

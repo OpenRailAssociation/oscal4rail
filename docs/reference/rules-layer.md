@@ -57,6 +57,7 @@ words, the catalog declares what they mean, and the agent reads only the fixed a
 | `parameters` | MAY | calibratable, optionally dated thresholds |
 | `enforcement` | SHOULD | *how* enforced — a **list** of declared labels (`deterministic`/`decision-model`/`agentic`); a rule may be enforced several ways at once. Declaration only, evaluated at L4 |
 | `source-ref` | SHOULD | SSOT pointer (document + section); no verbatim duplication |
+| `tailorable` | MAY | whether the control of this rule may be excluded from an organisation's profile on a **risk** basis (boolean, default `false`); a dimension of its own, not part of `modality` ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md) D8, provisional while ADR-021 is Proposed) |
 | `deviations` | MAY | conflict-as-data — declaration only, status at L4 |
 | `remarks` | MAY | owner prose, always allowed; never the machine signal |
 

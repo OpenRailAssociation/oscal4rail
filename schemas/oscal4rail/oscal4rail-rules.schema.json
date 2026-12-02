@@ -372,6 +372,10 @@
             }
           }
         },
+        "tailorable": {
+          "type": "boolean",
+          "description": "Whether an organisation may exclude the control of this rule from its profile on a risk basis (ADR-021 D8). A dimension of its own, separate from modality (strength). Default: false (not tailorable on a risk basis). A deviation on an authority basis is governed by the authority floor, not by this field. Declaration only; evaluated in Layer 4."
+        },
         "deviations": {
           "type": "array",
           "description": "Conflict-as-data (K11). Declaration only; status/approval is L4 (ADR-018 point 9).",
