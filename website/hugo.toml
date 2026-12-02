@@ -79,6 +79,10 @@ disableKinds = ["taxonomy", "term"]
   [[module.mounts]]
     source = "../publiccode.yml"
     target = "data/publiccode.yaml"
+  # Maintainers table, shown verbatim on the "What we are" page.
+  [[module.mounts]]
+    source = "../MAINTAINERS.md"
+    target = "assets/o4r-maintainers.md"
 
   # Machine-readable artifacts, published unchanged next to the pages.
   [[module.mounts]]
