@@ -1,6 +1,10 @@
 # ADR-012: Canonical Serialization — YAML Leading, JSON/XML Generated via OSCAL Tools
 
-**Status:** Accepted (amended 2026-11-10: the canonical-format rule extended to tool-generated reports — see Decision point 5)
+**Status:** Accepted
+
+**Status note:** Amended 2026-11-10: the canonical-format rule extended to tool-generated reports — see Decision point 5.
+
+**Relations:** amends [ADR-013](./ADR-013-validator-consolidation.md)
 
 **Date:** 2026-10-16 (amended 2026-11-10)
 

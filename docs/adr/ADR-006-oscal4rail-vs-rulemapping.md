@@ -1,6 +1,10 @@
 # ADR-006: OSCAL4Rail and Rulemapping — Complementarity or Competition?
 
-**Status:** Accepted (amended — see note below)
+**Status:** Accepted
+
+**Status note:** Amended — see note below.
+
+**Relations:** amended-by [ADR-014](./ADR-014-rules-layer-placement.md); amended-by [ADR-016](./ADR-016-rules-format-decision-criteria.md)
 **Date:** 2026-06-25
 **Deciders:** Jens Grote
 **Technical Story:** Evaluation of the Rulemapping Builder export (pilot BS-KI 2.1, 2026-06-25)

@@ -5,7 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-013: Consolidated Validator (Two-Pass, Auto-Mapped O4R Constraints, Report Beside the File)
 
-**Status:** Accepted (amended 2026-11-10: the machine-readable report is YAML, not JSON — see Decision point 4)
+**Status:** Accepted
+
+**Status note:** Amended 2026-11-10: the machine-readable report is YAML, not JSON — see Decision point 4.
+
+**Relations:** amended-by [ADR-012](./ADR-012-canonical-serialization.md)
 
 **Date:** 2026-10-20 (amended 2026-11-10)
 

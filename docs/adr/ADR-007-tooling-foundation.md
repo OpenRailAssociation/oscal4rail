@@ -1,6 +1,8 @@
 # ADR-007: compliance-trestle as Tooling Foundation for OSCAL4Rail
 
 **Status:** Accepted
+
+**Relations:** refined-by [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md); refined-by [ADR-019](./ADR-019-change-layer-vcs-native.md); refined-by [ADR-020](./ADR-020-assessment-layer-nist-profile.md)
 **Date:** 2026-08-03 (proposed) · 2026-12-02 (accepted as amended below)
 **Deciders:** Jens Grote
 

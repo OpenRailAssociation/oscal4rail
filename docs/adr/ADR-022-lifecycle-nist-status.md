@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 **Status:** Accepted
 
+**Relations:** amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md)
+
 **Date:** 2026-11-11 (proposed) · 2026-12-02 (accepted)
 
 **Deciders:** Jens Grote
@@ -39,7 +41,7 @@ Today there are two gaps.
    deletion handles the symptom. The cause is that the catalog cannot say "retired".
 
 A deleted control also breaks what the framework is built on: the stable, chapter-based
-control id ([ADR-003](../arc42.md#adr-003-chapter-number-as-stable-identifier)) is the identity every rule, mapping, profile and
+control id ([ADR-003](./ADR-003-chapter-number-as-stable-identifier.md)) is the identity every rule, mapping, profile and
 change report refers to. Once the control is gone, those references point at nothing.
 
 ### Facts (verified 2026-11-11)

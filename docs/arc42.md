@@ -111,8 +111,8 @@ Layers 2 (Rules) and 3 (Change Impact) are generic and reusable for other sector
 |----|-----------|-----------|
 | TC-1 | Output must be valid NIST OSCAL, pinned to a single version via `schemas/nist/manifest.json` (currently **v1.2.3**) | Interoperability with existing OSCAL tooling; version drift structurally excluded ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) |
 | TC-2 | Rule text must be verbatim from source document | Auditability, no paraphrasing |
-| TC-3 | Rule IDs derived from chapter numbers, not page numbers | Stability across document versions ([ADR-003](#adr-003-chapter-number-as-stable-identifier)) |
-| TC-4 | No LLM required for extraction pipeline | Deterministic, reproducible results ([ADR-002](#adr-002-deterministic-extraction-without-llm)) |
+| TC-3 | Rule IDs derived from chapter numbers, not page numbers | Stability across document versions ([ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md)) |
+| TC-4 | No LLM required for extraction pipeline | Deterministic, reproducible results ([ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md)) |
 | TC-5 | Source files (PDF, Excel) remain canonical | OSCAL4Rail is derived, not authoritative |
 | TC-6 | NIST base schemas fetched reproducibly as release assets + SHA256, never hand-copied | Reproducible, exactly versioned, no drift ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) |
 | TC-7 | YAML is the canonical serialization; JSON/XML are generated via official OSCAL tools, never hand-maintained | Single Source of Truth, owner/diff readability ([ADR-012](adr/ADR-012-canonical-serialization.md)) |
@@ -524,35 +524,37 @@ owner's editorial act (Meaningful Human Control). When versions can diverge, the
 mark which language governs with an optional `reference-language` prop (a single ISO 639
 code, or `all` when every version is equally authoritative, e.g. an EU act). Structural
 patterns are specified in `docs/reference/catalog-format.md` §8; worked examples live under
-`examples/multilingual/` ([ADR-017](adr/ADR-017-multilingual-reference-language.md), [ADR-004](#adr-004-one-catalog-file-per-regulation-per-language)).
+`examples/multilingual/` ([ADR-017](adr/ADR-017-multilingual-reference-language.md), [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md)).
 
 ---
 
 ## 9. Architecture Decisions
 
-All architecture decisions are recorded as ADRs under [`docs/adr/`](adr/). **This table
-is the master list** — every ADR file MUST appear here, enforced by
-`tools/check_arc42_adr_sync.py` (CI). The embedded summaries below (ADR-001…004, 007)
-are kept for readability; the authoritative text is the linked ADR file.
+All architecture decisions are recorded as ADRs under [`docs/adr/`](adr/), one file per
+ADR; the file is the authoritative text. **This table is the master list**: every ADR
+file MUST appear here with the status its file declares, checked by
+`tools/check_arc42_adr_sync.py`. Status vocabulary: Proposed, Accepted, Superseded,
+Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in both ADRs
+(see [docs/adr/README.md](adr/README.md)).
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| ADR-001 | Use NIST OSCAL as base standard | Accepted | — (embedded below) |
-| ADR-002 | Deterministic extraction without LLM | Accepted | — (embedded below) |
-| ADR-003 | Chapter number as stable identifier | Accepted | — (embedded below) |
-| ADR-004 | One catalog file per regulation per language | Accepted | — (embedded below) |
+| [ADR-001](adr/ADR-001-nist-oscal-base-standard.md) | Use NIST OSCAL as base standard | Accepted | not recorded |
+| [ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md) | Deterministic extraction without LLM | Accepted | not recorded |
+| [ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md) | Chapter number as stable identifier | Accepted | not recorded |
+| [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md) | One catalog file per regulation per language | Accepted | not recorded |
 | [ADR-005](adr/ADR-005-law-as-code-relationship.md) | Relationship to Law-as-Code Initiatives (SPRIND/Rulemapping/OpenCode) | Accepted | 2026-06-25 |
-| [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted (amended by ADR-014) | 2026-06-25 |
+| [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted | 2026-06-25 |
 | [ADR-007](adr/ADR-007-tooling-foundation.md) | Tooling foundation and Framework ≠ Content: lightweight Python core; compliance-trestle as reference ecosystem; oscal-deep-diff superseded for L3 by ADR-019 (amended 2026-12-02) | Accepted | 2026-12-02 |
 | [ADR-008](adr/ADR-008-reproducible-schema-acquisition.md) | Reproducible Schema Acquisition and OSCAL Version Policy (pinned v1.2.3) | Accepted | 2026-09-29 |
-| [ADR-009](adr/ADR-009-adaptive-metadata-model.md) | Adaptive Metadata Model (one schema, 4 orthogonal dimensions) | Proposed (Draft) | 2026-10-01 |
-| [ADR-010](adr/ADR-010-configurable-authority-meta-model.md) | Configurable Authority Meta-Model (parallel streams, many-to-many) | Proposed (Draft) | 2026-10-01 |
-| [ADR-011](adr/ADR-011-generated-catalog-index.md) | Generated Catalog Index (`index.json`) | Proposed (Draft) | 2026-10-01 |
+| [ADR-009](adr/ADR-009-adaptive-metadata-model.md) | Adaptive Metadata Model (one schema, 4 orthogonal dimensions) | Proposed | 2026-10-01 |
+| [ADR-010](adr/ADR-010-configurable-authority-meta-model.md) | Configurable Authority Meta-Model (parallel streams, many-to-many) | Proposed | 2026-10-01 |
+| [ADR-011](adr/ADR-011-generated-catalog-index.md) | Generated Catalog Index (`index.json`) | Proposed | 2026-10-01 |
 | [ADR-012](adr/ADR-012-canonical-serialization.md) | Canonical Serialization — YAML leading, JSON/XML generated | Accepted | 2026-10-16 |
 | [ADR-013](adr/ADR-013-validator-consolidation.md) | Consolidated Validator (two-pass, auto-mapped O4R constraints, report beside file) | Accepted | 2026-10-20 |
 | [ADR-014](adr/ADR-014-rules-layer-placement.md) | Rules-Layer Placement — separate linked logic artifact, version-coupled via `metadata.version` | Accepted | 2026-10-27 |
 | [ADR-015](adr/ADR-015-oscal-agent-tooling-landscape.md) | OSCAL AI-Agent Tooling Landscape — Adopt vs. Reference | Accepted | 2026-12-02 |
-| [ADR-016](adr/ADR-016-rules-format-decision-criteria.md) | Decision Criteria and Scoring Method for the Rules-Layer Format Selection | Accepted (format decision deferred to a later ADR) | 2026-10-27 / 2026-10-29 |
+| [ADR-016](adr/ADR-016-rules-format-decision-criteria.md) | Decision Criteria and Scoring Method for the Rules-Layer Format Selection (format specified in ADR-018) | Accepted | 2026-10-27 / 2026-10-29 |
 | [ADR-017](adr/ADR-017-multilingual-reference-language.md) | Multilingual Model: same rule across languages, optional `reference-language` marker | Accepted | 2026-10-27 |
 | [ADR-018](adr/ADR-018-rules-format-oscal-native.md) | Rules-Layer Format — OSCAL-native via `parameter/constraint/test` + Control Mapping; fields convention, Metapath Subset v1, status lifecycle axis | Accepted | 2026-11-05 |
 | [ADR-019](adr/ADR-019-change-layer-vcs-native.md) | Change Impact Layer (L3) — VCS-native interpretation; the report is an OSCAL artifact (NIST Mapping Model) under the OSCAL4Rail schema; tools validate form not content | Accepted | 2026-11-05 |
@@ -565,70 +567,6 @@ are kept for readability; the authoritative text is the linked ADR file.
 > (OSCAL-native). The Change Impact Layer (Layer 3) is specified in
 > [ADR-019](adr/ADR-019-change-layer-vcs-native.md): a VCS-native interpretation whose
 > report is itself an OSCAL artifact (a NIST Mapping Model) under the OSCAL4Rail schema.
-
-### Embedded summaries
-
-### ADR-001: Use NIST OSCAL as base standard
-
-**Status:** Accepted
-
-**Context:** We need a machine-readable format for railway regulations that is interoperable, validatable, and extensible.
-
-**Decision:** Use NIST OSCAL Catalog model as the base format.
-
-**Consequences:** (+) Public domain, existing tooling, formal JSON Schema. (-) Originally designed for IT security controls, requires railway-specific extensions via `props`.
-
----
-
-### ADR-002: Deterministic extraction without LLM
-
-**Status:** Accepted
-
-**Context:** Extraction of rules must be reproducible and auditable.
-
-**Decision:** Use deterministic tools only: markitdown (PDF → text), openpyxl (Excel), regex (chapter detection). No LLM in the core pipeline.
-
-**Consequences:** (+) Reproducible, auditable, no API costs. (-) Chapter structure detection requires manual mapping for edge cases.
-
----
-
-### ADR-003: Chapter number as stable identifier
-
-**Status:** Accepted
-
-**Context:** Rule IDs must remain stable across document versions to enable semantic diff.
-
-**Decision:** Derive control IDs from chapter numbers, not page numbers or document-internal IDs.
-
-**Consequences:** (+) Stable across reformatting and minor updates. (-) Breaks if regulation authors renumber chapters (rare, but possible).
-
----
-
-### ADR-004: One catalog file per regulation per language
-
-**Status:** Accepted
-
-**Context:** BS-KI exists in DE/FR/IT. TSI in EN + translations.
-
-**Decision:** Separate YAML files per language. Cross-language linking via OSCAL Control Mapping (future).
-
-**Consequences:** (+) Simple, independent validation per language. (-) No automatic cross-language consistency check yet.
-
----
-
-### ADR-007: compliance-trestle + oscal-deep-diff as tooling foundation
-
-**Status:** Proposed
-
-**Context:** OSCAL4Rail needs tooling for validation, profile resolution, change detection, and AI agent integration. Building everything from scratch is expensive and duplicates existing work.
-
-**Decision:** Use compliance-trestle (Python, Apache 2.0) as primary tooling platform with plugin architecture. Use oscal-deep-diff (NIST, public domain) for structural diff. Railway-specific logic as trestle plugin (`trestle-oscal4rail`).
-
-**Consequences:** (+) Profile Resolution, Validation, MCP Server work out-of-the-box. Plugin architecture proven (FedRAMP). (-) Two runtimes (Python + Node.js). Dependency on external project governance.
-
-Full ADR: [docs/adr/ADR-007-tooling-foundation.md](adr/ADR-007-tooling-foundation.md)
-
----
 
 ## 10. Quality Requirements
 

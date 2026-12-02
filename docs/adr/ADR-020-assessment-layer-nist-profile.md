@@ -5,7 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-020: Assessment Layer (L4): a Railway Profile over the NIST Assessment model, not a fork
 
-**Status:** Accepted (profile-over-NIST via props/ns; dual-encode 4-level scale with binary state; declared human-control level; AMC via recommended-means, 2026-11-10)
+**Status:** Accepted
+
+**Status note:** Profile-over-NIST via props/ns; dual-encode 4-level scale with binary state; declared human-control level; AMC via recommended-means, 2026-11-10.
+
+**Relations:** refines [ADR-007](./ADR-007-tooling-foundation.md)
 
 **Date:** 2026-11-10
 

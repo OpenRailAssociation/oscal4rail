@@ -109,8 +109,11 @@ def test_every_tool_starts_with_a_shebang_and_carries_spdx(repo):
 
 # --- arc42 / ADR sync -------------------------------------------------------------
 
-def _adr(tmp_path, name, status):
-    (tmp_path / name).write_text(f"# {name}\n\n**Status:** {status}\n", encoding="utf-8")
+def _adr(tmp_path, name, status, relations=None):
+    text = f"# {name}\n\n**Status:** {status}\n"
+    if relations:
+        text += f"\n**Relations:** {relations}\n"
+    (tmp_path / name).write_text(text, encoding="utf-8")
 
 
 ARC42 = """\
@@ -118,17 +121,52 @@ ADR-099 is mentioned in the text only.
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| ADR-001 | Embedded | Accepted | - |
-| [ADR-005](adr/ADR-005-x.md) | Linked | Accepted (amended by ADR-014) | 2026-06-25 |
+| ADR-001 | Not linked | Accepted | - |
+| [ADR-005](adr/ADR-005-x.md) | Linked | Accepted | 2026-06-25 |
 | [ADR-007](adr/ADR-007-x.md) | Tooling | Proposed | 2026-08-03 |
 """
 
 
 def test_adr_sync_passes_when_row_and_status_keyword_match(tmp_path):
-    _adr(tmp_path, "ADR-005-x.md", "Accepted (amended, see note below)")
+    _adr(tmp_path, "ADR-005-x.md", "Accepted")
     _adr(tmp_path, "ADR-007-x.md", "Proposed")
     checked, problems = adr_sync.find_problems(tmp_path, ARC42)
     assert checked == ["ADR-005-x.md", "ADR-007-x.md"] and problems == []
+
+
+def test_adr_sync_requires_one_word_of_the_status_vocabulary(tmp_path):
+    _adr(tmp_path, "ADR-005-x.md", "Accepted (amended, see note below)")
+    _adr(tmp_path, "ADR-007-x.md", "Rejected")
+    _, problems = adr_sync.find_problems(tmp_path, ARC42)
+    assert any(p.startswith("ADR-005-x.md: status 'Accepted (amended") for p in problems)
+    assert any(p.startswith("ADR-007-x.md: status 'Rejected'") for p in problems)
+
+
+def test_adr_sync_requires_the_table_row_to_link_the_file(tmp_path):
+    _adr(tmp_path, "ADR-001-x.md", "Accepted")
+    _, problems = adr_sync.find_problems(tmp_path, ARC42)
+    assert problems == ["ADR-001-x.md: the master table row does not link the ADR file"]
+
+
+def test_adr_sync_passes_a_relation_with_its_inverse(tmp_path):
+    _adr(tmp_path, "ADR-005-x.md", "Accepted", "amended-by [ADR-007](./ADR-007-x.md)")
+    _adr(tmp_path, "ADR-007-x.md", "Proposed", "amends [ADR-005](./ADR-005-x.md)")
+    assert adr_sync.find_problems(tmp_path, ARC42)[1] == []
+
+
+def test_adr_sync_reports_a_relation_without_its_inverse(tmp_path):
+    _adr(tmp_path, "ADR-005-x.md", "Accepted")
+    _adr(tmp_path, "ADR-007-x.md", "Proposed", "supersedes [ADR-005](./ADR-005-x.md)")
+    _, problems = adr_sync.find_problems(tmp_path, ARC42)
+    assert problems == ["ADR-007-x.md: 'supersedes ADR-005' has no inverse 'superseded-by ADR-007' in ADR-005-x.md"]
+
+
+def test_adr_sync_reports_a_malformed_or_dangling_relation(tmp_path):
+    _adr(tmp_path, "ADR-005-x.md", "Accepted", "replaces ADR-007")
+    _adr(tmp_path, "ADR-007-x.md", "Proposed", "refines [ADR-042](./ADR-042-x.md)")
+    _, problems = adr_sync.find_problems(tmp_path, ARC42)
+    assert "ADR-005-x.md: malformed relation 'replaces ADR-007' (see docs/adr/README.md)" in problems
+    assert "ADR-007-x.md: relation 'refines ADR-042' names no ADR file" in problems
 
 
 def test_adr_sync_reports_a_status_difference(tmp_path):

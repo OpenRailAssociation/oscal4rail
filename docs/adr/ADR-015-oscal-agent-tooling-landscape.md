@@ -1,6 +1,8 @@
 # ADR-015: OSCAL AI-Agent Tooling Landscape — Adopt vs. Reference
 
 **Status:** Accepted
+
+**Relations:** refines [ADR-007](./ADR-007-tooling-foundation.md)
 **Date:** 2026-10-27 (proposed) · 2026-12-02 (accepted)
 **Deciders:** Jens Grote, Simon Freihart
 

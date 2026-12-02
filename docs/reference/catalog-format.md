@@ -166,6 +166,11 @@ statement can be traced back to its exact source and verified by the owner.
 
 ## 5. Metadata profile layers (incl. the organization-specific block)
 
+> **Provisional.** This section rests on
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is *Proposed*. It describes
+> the intended model; only the parts marked as applying already are in force (see the
+> status note on the core props below).
+
 The mandatory props in §4 are the **core** provenance fields. Beyond them,
 OSCAL4Rail uses **one** metadata model that adapts by *layering profiles*, never by
 forking the schema. This is the subject of

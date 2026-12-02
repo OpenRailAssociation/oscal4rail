@@ -1,6 +1,8 @@
 # ADR-011: Generated Catalog Index (`index.json`)
 
-**Status:** Proposed (Draft)
+**Status:** Proposed
+
+**Status note:** Draft.
 
 **Date:** 2026-10-01
 

@@ -2,6 +2,13 @@
 
 **Status:** Accepted
 
+**Relations:** amends [ADR-004](./ADR-004-one-catalog-file-per-regulation-per-language.md)
+
+> **Relation note (2026-12-02, [#84](https://github.com/OpenRailAssociation/oscal4rail/issues/84)).**
+> The multilingual model recorded here (`catalog-format.md` §8) amends
+> [ADR-004](./ADR-004-one-catalog-file-per-regulation-per-language.md): one file per
+> language is Pattern A; Pattern B (one file, language-tagged parts) is equally conformant.
+
 **Date:** 2026-10-27
 
 **Deciders:** Jens Grote, Simon Freihart
