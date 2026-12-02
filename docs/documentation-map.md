@@ -67,6 +67,8 @@ example catalogs belongs to the respective governance owner.
 | `reference/rules-layer.md` | reference | catalog authors, tool builders | Layer 2 | not re-checked: changed by PR 1 |
 | `reference/change-format.md` | reference | tool builders | Layer 3 | not re-checked: changed by PR 1 |
 | `arc42.md` | explanation | architects, maintainers | architecture documentation | outdated ([#79](https://github.com/OpenRailAssociation/oscal4rail/issues/79), [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85)) |
+| `failure-modes.md` | reference | maintainers, reviewers | how layers can fail and what protects | current (L3; L4 follows) |
+| `templates/adr-template.md` | reference | ADR authors | ADR template with consequence fields | current |
 | `adr/ADR-005` … `adr/ADR-019` | explanation | maintainers | architecture decisions | as declared in each ADR |
 | `examples/scenarios.md` | explanation | decision makers | use cases | illustrative |
 | `experiments/rulemapping-pilot.md` | explanation | maintainers | Rulemapping builder pilot (BS-KI 2.1) | historical |

@@ -55,26 +55,44 @@ uses **one canonical serialization and generates the others** — see
 
 1. Fork the repository
 2. Create a branch: `feat/catalog-<name>-<language>` (e.g. `feat/catalog-tsi-tat-en`)
-3. Run the extraction pipeline or create the YAML manually
-4. Validate: `python3 tools/validate.py catalogs/<your-catalog>.yaml`
+3. Create the YAML (see the [getting-started tutorial](docs/tutorials/getting-started.md))
+4. Validate: `python3 tools/validate.py --strict catalogs/<your-catalog>.yaml`
 5. Add source files to the PR description (or link to them)
 6. Submit a PR with title: `feat(catalog): add <regulation> <language>`
 
-### Required fields per control
+### Required fields
+
+The OSCAL4Rail constraints (`tools/validate.py --strict`) require `country`, `language`
+and `source-document` in the catalog metadata, and a `statement` part and a
+`source-chapter` prop on every control:
 
 ```yaml
-- id: <regulation-prefix>-<chapter>        # e.g. bs-ki-2.1
-  title: "Rule title"
-  parts:
-    - name: statement
-      prose: |
-        «Verbatim quote from source»
-  props:
-    - name: source-chapter
-      value: "2.1"
-    - name: source-document
-      value: "source-file.pdf"
+catalog:
+  metadata:
+    props:
+      - name: country
+        value: "CH"
+      - name: language
+        value: "de"
+      - name: source-document
+        value: "source-file.pdf"
+  groups:
+    - id: bs-ki-2
+      controls:
+        - id: <regulation-prefix>-<chapter>        # e.g. bs-ki-2.1
+          title: "Rule title as in the source"
+          parts:
+            - name: statement
+              prose: |-
+                Rule text exactly as in the source, including line breaks,
+                without added quotation marks.
+          props:
+            - name: source-chapter
+              value: "2.1"
 ```
+
+A complete, validated example is in the
+[getting-started tutorial](docs/tutorials/getting-started.md).
 
 ## Submitting a Catalog Correction
 
@@ -98,6 +116,37 @@ pytest
 
 A change to a tool comes with a test under `tests/`: one that fails without the
 change and passes with it.
+
+## Definition of Done
+
+A pull request is ready for review when the checks for its type are met. A pull request
+of several types meets all of them.
+
+| Type | Done when |
+|------|-----------|
+| **Every PR** | Conventional Commit title; every commit signed off (DCO, see below); new files carry an SPDX header and `reuse lint` passes; `pytest` passes; the website builds (`mise run build`, see `website/`); English text (catalog content excepted) |
+| **ADR** | written from [`docs/templates/adr-template.md`](docs/templates/adr-template.md) with all consequence fields filled; status set; linked from arc42 §9 (`python3 tools/check_arc42_adr_sync.py` passes); `docs/documentation-map.md` updated |
+| **Spec** (`docs/reference/`) | every new or changed MUST clause has an entry in the contract register ([#78](https://github.com/OpenRailAssociation/oscal4rail/issues/78)) with its enforcement status (enforced by which tool and test, or not yet and why); examples in the spec are verbatim and validate; `docs/failure-modes.md` updated if a failure mode changes |
+| **Tool** (`tools/`) | a test under `tests/` that fails without the change and passes with it; a tool that enforces a clause adds or updates the test for exactly that clause and names it in the contract register; `--help` and the how-to describe the same behaviour |
+| **Example / catalog** | validates with `tools/validate.py --strict`; rule text verbatim from the source; source document named; the governance owner's sign-off is recorded or the example is marked as not official |
+| **Documentation** | commands run against `main` as written; status at the top if a page is outdated, illustrative or historical; `docs/documentation-map.md` and `website/data/docs-map.yaml` updated for new or moved files |
+
+### Review methods
+
+- **Clause-to-test traceability.** A specification clause that uses MUST is either
+  enforced (a tool checks it and a test proves the check) or listed as not enforced in
+  the contract register. Reviewers check the register entry, not only the text.
+- **Failure modes.** A change to a layer specification or reference tool checks
+  [`docs/failure-modes.md`](docs/failure-modes.md): does it add, remove or mitigate a row?
+- **Run what you document.** Reviewers of a how-to or tutorial run at least the commands
+  they changed.
+
+## Developer Certificate of Origin (DCO)
+
+Every commit is signed off under the [Developer Certificate of Origin](https://developercertificate.org/),
+as required by the OpenRail Association. Sign off with `git commit -s`; this adds
+`Signed-off-by: Your Name <your.email@example.org>`. A forgotten sign-off on the last
+commit is fixed with `git commit --amend --signoff`.
 
 ## Commit Message Convention
 

@@ -74,6 +74,8 @@ pages:
   reference/rules-layer.md: { path: reference/rules-layer, weight: 30 }
   reference/change-format.md: { path: reference/change-format, weight: 40 }
   arc42.md: { path: reference/arc42, weight: 60 }
+  failure-modes.md: { path: reference/failure-modes, weight: 65 }
+  templates/adr-template.md: { path: reference/adr/template, weight: 1 }
   examples/scenarios.md: { path: reference/examples/scenarios, weight: 10 }
   experiments/rulemapping-pilot.md: { path: reference/experiments/rulemapping-pilot, weight: 10 }
   experiments/rulemapping/README.md: { path: reference/experiments/rulemapping-export-format, weight: 20 }
