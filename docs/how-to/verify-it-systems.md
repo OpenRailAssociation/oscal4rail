@@ -67,16 +67,15 @@ For each applicable control, the system generates a checklist:
 ## Compliance Checklist – BS-KI haltestelle × bahn
 
 ### bs-ki-2.1 – Aktuelle Uhrzeit
-**Rule:** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die
-Angabe der Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein
-zentrales Element zur Orientierung.»
+**Rule (excerpt, verbatim):** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
+Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. …»
 
 - [ ] System displays current time at this station
 - [ ] Exception applied if <800 daily passengers (document the threshold)
 
 ### bs-ki-2.2 – Name der Haltestelle
-**Rule:** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
-Grundelement der räumlichen Orientierung.»
+**Rule (excerpt, verbatim):** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
+Grundelement der räumlichen Orientierung (siehe auch Abschnitt 2.4). …»
 
 - [ ] Station name is displayed at station entrance
 - [ ] Station name is visible from the vehicle
