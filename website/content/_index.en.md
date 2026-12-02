@@ -38,6 +38,8 @@ to the levels below. Details: [Regulatory cascade as an OSCAL profile chain]({{%
 
 ## Where to start
 
+The [navigation guide]({{% relref "/navigation" %}}) lists the entry points by role. In short:
+
 - **New to OSCAL4Rail:** [Motivation]({{% relref "/about/motivation" %}}), then the [getting-started tutorial]({{% relref "/guides/getting-started" %}}).
 - **Introducing OSCAL4Rail in your organisation:** [adopt OSCAL4Rail]({{% relref "/guides/how-to/adopt-in-your-organisation" %}}) and [author and publish a catalog]({{% relref "/guides/how-to/author-a-catalog" %}}).
 - **Publishing or checking a catalog:** [How-to guides]({{% relref "/guides/how-to" %}}) and the [example catalog BS-KI]({{% relref "/reference/examples/bs-ki-de" %}}).

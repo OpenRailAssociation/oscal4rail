@@ -3,11 +3,12 @@ SPDX-FileCopyrightText: 2026 DB Systel GmbH
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Documentation Map
+# Documentation Inventory
 
 Every document of the project, with its type, audience, purpose and status. Inventory
 for [#86](https://github.com/OpenRailAssociation/oscal4rail/issues/86), last checked
-against `main` on 2026-12-02.
+against `main` on 2026-12-02. Readers looking for where to start: the website has a
+navigation guide ("Find your way").
 
 ## Structure
 
@@ -15,11 +16,12 @@ The documentation follows [Diátaxis](https://diataxis.fr/): tutorials (learning
 how-to guides (tasks), reference (normative description) and explanation (background).
 The website groups them into three sections; the mapping of each file to its page is
 `website/data/docs-map.yaml`, and the build fails if a file under `docs/` is not mapped.
+How the website is built and checked is described in `website/README.md`.
 
 | Website section | Diátaxis types | Folder in `docs/` |
 |-----------------|----------------|-------------------|
-| What we are | explanation | `motivation.md`, `documentation-map.md`; project history: `oss-structure.md`, `openrail-incubation-proposal.md`, `experiments/` |
-| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/`; contributing: `templates/` |
+| What we are | explanation | `motivation.md`; project history: `oss-structure.md`, `openrail-incubation-proposal.md`, `experiments/` |
+| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/`; contributing: `templates/`, `documentation-map.md` (this inventory) |
 | Reference | reference, explanation (decisions) | specification by layer: `reference/`; architecture: `arc42.md`, `failure-modes.md`, `adr/`; examples: `examples/` and the catalogs |
 
 The documentation is written in English. The German version of the site is prepared
@@ -55,7 +57,7 @@ example catalogs belongs to the respective governance owner.
 
 | Document | Type | Audience | Purpose | Status |
 |----------|------|----------|---------|--------|
-| `motivation.md` | explanation | newcomers | the problem OSCAL4Rail solves | not re-checked |
+| `motivation.md` | explanation | newcomers | why OSCAL4Rail exists: the next major release of governance, lessons learned, rail origin | rewritten; content to be checked by the maintainers |
 | `oss-structure.md` | explanation | contributors | structure planned for the incubation | historical |
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |

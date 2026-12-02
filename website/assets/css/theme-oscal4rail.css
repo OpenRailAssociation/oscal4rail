@@ -107,3 +107,13 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Sidebar footer links (layouts/partials/menu-footer.html) */
+#R-footer .o4r-footer-links {
+  list-style: none;
+  margin: 0 0 0.5rem 0;
+  padding: 0;
+}
+#R-footer .o4r-footer-links li {
+  margin: 0.25rem 0;
+}

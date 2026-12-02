@@ -6,9 +6,11 @@
 # scripts/build_machine_readable.py checks the reverse direction.
 #
 # Top-level sections (website/content/<section>/_index.en.md), following Diataxis:
-#   about     = explanation: what we are, how this site is built, project history
-#   guides    = tutorials, how-to guides, contributing, FAQ
+#   about     = explanation: what we are, project history
+#   guides    = tutorials, how-to guides, contributing (incl. documentation inventory), FAQ
 #   reference = specification by layer, architecture, examples, machine-readable files
+# Top-level pages outside the sections (website/content/): navigation.en.md
+# (navigation guide, weight 5) and accessibility.en.md (hidden, linked in the footer).
 #
 # The documentation is English only; all titles are English.
 # `path` is the page path below the language root; `weight` orders the menu.
@@ -43,9 +45,8 @@ knownBrokenLinks:
     fix: "Phase B of PR 2 (docs/adr is changed by PR 1)"
 
 pages:
-  # about (website/content/about/how-this-documentation-is-built.en.md has weight 20)
+  # about
   motivation.md: { path: about/motivation, weight: 10 }
-  documentation-map.md: { path: about/documentation-map, weight: 30 }
   oss-structure.md: { path: about/history/oss-structure, weight: 10 }
   openrail-incubation-proposal.md: { path: about/history/openrail-incubation-proposal, weight: 20 }
   experiments/rulemapping-pilot.md: { path: about/history/rulemapping-pilot, weight: 30 }
@@ -62,6 +63,7 @@ pages:
   how-to/integrate-agents.md: { path: guides/how-to/integrate-agents, weight: 30 }
   how-to/verify-it-systems.md: { path: guides/how-to/verify-it-systems, weight: 40 }
   templates/adr-template.md: { path: guides/contributing/adr-template, weight: 10 }
+  documentation-map.md: { path: guides/contributing/documentation-inventory, weight: 20 }
 
   # reference: specification by layer
   reference/catalog-format.md: { path: reference/specification/catalog-format, weight: 10, menu: "L1 Catalog format" }
