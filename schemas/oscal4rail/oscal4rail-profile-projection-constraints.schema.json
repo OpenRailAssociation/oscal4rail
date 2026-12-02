@@ -47,7 +47,7 @@
       },
       "allOf": [
         {
-          "description": "A generated profile A names its source: the rule-set (identity and version), the complete context and the evaluation date (ADR-021 D2).",
+          "description": "A generated profile A names its source: the rule-set (href and version), the complete context and the evaluation date (ADR-021 D2).",
           "if": { "$ref": "#/$defs/is-generated" },
           "then": {
             "properties": {
@@ -55,7 +55,7 @@
                 "properties": {
                   "props": {
                     "allOf": [
-                      { "contains": { "$ref": "#/$defs/prop-rule-set-uuid" } },
+                      { "contains": { "$ref": "#/$defs/prop-rule-set-href" } },
                       { "contains": { "$ref": "#/$defs/prop-rule-set-version" } },
                       { "contains": { "$ref": "#/$defs/prop-evaluation-date" } },
                       { "contains": { "$ref": "#/$defs/prop-context" } }
@@ -150,8 +150,8 @@
       },
       "required": ["metadata"]
     },
-    "prop-rule-set-uuid": {
-      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "rule-set-uuid" } } }]
+    "prop-rule-set-href": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "rule-set-href" } } }]
     },
     "prop-rule-set-version": {
       "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "rule-set-version" } } }]

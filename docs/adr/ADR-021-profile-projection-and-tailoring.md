@@ -72,7 +72,7 @@ whether L1 and L2 agree is checked separately (#114).
 | Where | What | Meaning |
 |---|---|---|
 | `metadata.props` (O4R ns) | `profile-kind: generated` | the profile is generated, not authored |
-| `metadata.props` (O4R ns) | `rule-set-uuid`, `rule-set-version` | the rule-set it was derived from (identity and version) |
+| `metadata.props` (O4R ns) | `rule-set-href`, `rule-set-version` | the rule-set it was derived from: where it is, and its version (a rule-set has no uuid of its own; it is identified by the catalog it serves and its `metadata.version`, ADR-014) |
 | `metadata.props` (O4R ns) | `context` (one per dimension; `class` = dimension, `value` = value) | the complete context it was derived from |
 | `metadata.props` (O4R ns) | `evaluation-date` | the date dated parameters were evaluated at (#105) |
 | `metadata.links` | `rel: profile-basis` | the organisation's profile basis (D5), if a risk class was used |

@@ -29,7 +29,7 @@ def _meta(*props):
 def generated():
     return {"profile": {
         "uuid": "7b3f6e2a-9c41-4d8e-bf2a-1e7c0a9d2f45",
-        "metadata": _meta(_p("profile-kind", "generated"), _p("rule-set-uuid", "0e0e0e0e-0000-4000-8000-000000000001"),
+        "metadata": _meta(_p("profile-kind", "generated"), _p("rule-set-href", "rules.yaml"),
                           _p("rule-set-version", "1.0"), _p("evaluation-date", "2026-12-02"),
                           _p("context", "stop", **{"class": "location"}), _p("context", "rail", **{"class": "transport"})),
         "imports": [{"href": "catalog.yaml", "include-controls": [{"with-ids": ["ex-1.1"]}]}],
@@ -91,7 +91,7 @@ def _mutate(base, fn):
 NEGATIVE = {
     "no profile-kind": (generated(), lambda p: p["metadata"]["props"].pop(0), "'prop-profile-kind'"),
     "unknown profile-kind": (generated(), lambda p: p["metadata"]["props"][0].update(value="manual"), "manual"),
-    "generated without rule-set-uuid": (generated(), lambda p: p["metadata"]["props"].pop(1), "'prop-rule-set-uuid'"),
+    "generated without rule-set-href": (generated(), lambda p: p["metadata"]["props"].pop(1), "'prop-rule-set-href'"),
     "generated without context": (generated(), lambda p: [p["metadata"]["props"].pop() for _ in range(2)], "'prop-context'"),
     "context without dimension": (generated(), lambda p: p["metadata"]["props"][4].pop("class"), "class"),
     "generated without include-controls": (
