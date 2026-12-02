@@ -114,7 +114,7 @@
         },
         "relationship": {
           "type": "string",
-          "description": "The governance-primary change category for a two-sided change (change-format.md section 4.1). An added control is NOT a relationship; it is listed in the NIST target-gap-summary, because a NIST map requires both sources and targets.",
+          "description": "The governance-primary change category of a control present in both states (change-format.md section 4.2), or unchanged: the report is a complete version mapping, every control present in both states is one map (ADR-019 D7 as amended for #72). An added control is NOT a relationship; it is listed in the NIST target-gap-summary, because a NIST map requires both sources and targets.",
           "enum": [
             "activated",
             "experimental",
@@ -124,7 +124,8 @@
             "tightened",
             "relaxed",
             "inverted",
-            "content-changed"
+            "content-changed",
+            "unchanged"
           ]
         },
         "sources": {

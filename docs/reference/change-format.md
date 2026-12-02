@@ -92,8 +92,8 @@ state only is `added`; a control in the old state only is an error (ADR-022).
 
 ### 4.2 Change categories (per control)
 
-A control-level change falls into exactly one category (MECE). The categories group into
-four disjoint dimensions:
+Every control present in both states falls into exactly one category (MECE). The
+categories group into four disjoint change dimensions, plus `unchanged`:
 
 | Dimension | Category | How it is expressed | Meaning |
 |---|---|---|---|
@@ -107,6 +107,7 @@ four disjoint dimensions:
 | strength | `relaxed` | `map/@relationship` | the obligation became weaker: the rank increased (4.4) |
 | strength | `inverted` | `map/@relationship` | the obligation polarity flipped, `required` ↔ `forbidden` (4.4) |
 | content | `content-changed` | `map/@relationship` | a compared field changed whose strength is not derivable: `control.statement`, `control.title`, `control.applicability`, `rule.applies-when`, `rule.existence` |
+| (none) | `unchanged` | `map/@relationship` | no compared field changed (the report is a complete version mapping, §7) |
 
 **No deletion (ADR-022).** A control is never deleted; it is retired with the NIST control
 prop `status` ([catalog-format.md §7.1](./catalog-format.md)). A control id that exists in
@@ -213,7 +214,7 @@ The method is deterministic and is what `tools/change` implements. For two state
      CLI stops and writes no report.
 2. **Per control present in both states, in sorted order**, compare the fields of 4.1 and
    classify the first changed field in the precedence of 4.2, using 4.3 to 4.5. If no
-   compared field changed, nothing is emitted for this control.
+   compared field changed, the control is emitted as `unchanged`.
 3. **Record what changed, not the content.** Each emitted `map` carries a `changed-field`
    prop naming the decisive field (4.1), the old/new values of the decisive axis
    (`old-lifecycle` / `new-lifecycle`, `old-polarity` / `new-polarity`, `old-rank` /
@@ -283,9 +284,12 @@ It is not a free format. The same artifact is both the human-readable report and
 agent-readable diff, and it is what L4 re-assessment consumes.
 
 - **Form**: a `mapping-collection` with `source-resource` (old) and `target-resource`
-  (new), each carrying its catalog version (ADR-014 coupling). Each **two-sided**
-  control-level change is one `map`; the change **category** rides on the native
-  `map/@relationship`, qualified by the OSCAL4Rail change namespace, with values from
+  (new), each carrying its catalog version (ADR-014 coupling). The report is a **complete
+  version mapping** (ADR-019 D7 as amended for #72): **every control present in both
+  states is one `map`**, `unchanged` where no compared field changed. This keeps every
+  report valid NIST OSCAL, which requires at least one map per mapping, also for a release
+  without changes or with additions only. On each `map` the change **category** rides on
+  the native `map/@relationship`, qualified by the OSCAL4Rail change namespace, with values from
   section 4.2. The old/new signal snapshot, `superseded-by`, and the impact chain
   (section 5) ride on O4R `props`. **An added control** is not a map: it goes in the
   mapping's `target-gap-summary` (NIST-native, since a map requires both sides). The
@@ -297,7 +301,10 @@ agent-readable diff, and it is what L4 re-assessment consumes.
 - **Reference CLI** `tools/change`: takes two states (Git refs or `--from` / `--to`
   files), applies the classification method (section 4), and emits the OSCAL mapping that
   validates in both passes. It **interprets** (classifies and describes impact) and
-  **self-validates** the format. It does **not act**: no notification, no downstream write,
+  **self-validates** the format: it checks its own output against both schemas before
+  writing it, and an invalid report is never written and never exits `0`. An input that
+  cannot be represented (an old state without any control, a deleted control, a duplicate
+  id) is an error: no report, non-zero exit. It does **not act**: no notification, no downstream write,
   no agent trigger. It is the executable reference (MVP) of this specification, the L3
   counterpart to `tools/validate.py`, not a productive service.
 

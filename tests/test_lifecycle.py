@@ -151,7 +151,8 @@ def test_no_cross_layer_check_between_control_and_rule_status(example_catalog, e
 
 def _maps(old, new, old_rules=None, new_rules=None):
     report = change.build_mapping(old, new, old_rules, new_rules, "old", "new", "1.0", "1.1")
-    return report, report["mapping-collection"]["mappings"][0]["maps"]
+    maps = report["mapping-collection"]["mappings"][0]["maps"]
+    return report, [m for m in maps if m["relationship"] != "unchanged"]
 
 
 def _prop(m, name):

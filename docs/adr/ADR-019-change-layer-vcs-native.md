@@ -48,6 +48,36 @@ SPDX-License-Identifier: Apache-2.0
 > - **Precedence:** rule lifecycle > control lifecycle > strength > content; further
 >   changed fields of the same control are listed in `also-changed` props.
 
+> **Proposed amendment (2026-12-02, [#72](https://github.com/OpenRailAssociation/oscal4rail/issues/72);
+> pending maintainer review). D7: the report is a complete version mapping.**
+> The pinned NIST schema requires `maps` with `minItems: 1` on every mapping. A report that
+> lists only changes cannot be valid when nothing changed on both sides (no change at all,
+> or only added controls; after ADR-022 there are no removed controls). Decision: **every
+> control present in both states is one `map`.** A control without a change carries the
+> relationship **`unchanged`** (O4R change namespace). The report is then a complete mapping
+> of the old version onto the new one, which also makes the provenance `status: complete`
+> literally true. Added controls stay in the `target-gap-summary`.
+> - The only input that still cannot be represented is an old state without any control;
+>   the CLI rejects it as an input error and writes no report.
+> - The reference CLI validates its own output in both passes (NIST mapping schema and
+>   OSCAL4Rail change schema) before writing it. It never exits `0` after emitting an
+>   invalid report: an invalid report is not written, and the exit code is non-zero.
+> - Consumers filter `unchanged` maps (one comparison on `@relationship`).
+>
+> Options considered (Pugh matrix against the status quo, "changes only"):
+>
+> | Criterion | (a) no report + exit code | (b) other carrier | (c) placeholder map | **(d) complete mapping** |
+> |---|---|---|---|---|
+> | every emitted report is valid NIST OSCAL | + | + | + | + |
+> | additions-only release still reported | − | S | + | + |
+> | no artificial content in the report | + | S | − | + |
+> | stays on the NIST Mapping Model (no fork, ADR-016/018) | + | − | + | + |
+> | consumer effort | − (two outputs) | − (two carriers) | − (ignore placeholder) | S (filter `unchanged`) |
+> | report size | + | S | S | − |
+>
+> (a) loses additions-only releases; (b) needs a carrier outside the Mapping Model; (c)
+> puts a map into the report that describes nothing. (d) is chosen.
+
 > **Relationship to prior ADRs.** [ADR-007](./ADR-007-tooling-foundation.md) named Change
 > Detection as "Layer 3: structured diff between Catalog versions" and listed
 > `oscal-deep-diff` (NIST, TypeScript) as a candidate backend. This ADR **refines** that:

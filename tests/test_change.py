@@ -21,6 +21,10 @@ def _first_control(catalog):
 def _single_mapping(report):
     return report["mapping-collection"]["mappings"][0]
 
+def _changed(mapping):
+    """The maps of controls that changed (the report also maps every unchanged control, #72)."""
+    return [m for m in mapping["maps"] if m["relationship"] != "unchanged"]
+
 
 def _build(old_cat, new_cat, old_rules=None, new_rules=None):
     return change.build_mapping(old_cat, new_cat, old_rules, new_rules, "old", "new", "1.0", "1.1")
@@ -39,7 +43,7 @@ def test_statement_change_without_rules_is_content_changed(example_catalog):
     new = copy.deepcopy(example_catalog)
     control = _first_control(new)
     next(p for p in control["parts"] if p["name"] == "statement")["prose"] += " (changed)"
-    maps = _single_mapping(_build(example_catalog, new))["maps"]
+    maps = _changed(_single_mapping(_build(example_catalog, new)))
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in maps] == [("content-changed", control["id"])]
 
 
@@ -63,8 +67,8 @@ def test_a_deleted_control_is_an_error_not_a_change(example_catalog):
 def test_stronger_modality_is_tightened_and_weaker_is_relaxed(example_catalog, example_rules):
     stronger = copy.deepcopy(example_rules)
     _rule(stronger, "ex-1.2")["modality"] = "binding"  # recommended (rank 2) -> binding (rank 1)
-    tightened = _single_mapping(_build(example_catalog, example_catalog, example_rules, stronger))["maps"]
-    relaxed = _single_mapping(_build(example_catalog, example_catalog, stronger, example_rules))["maps"]
+    tightened = _changed(_single_mapping(_build(example_catalog, example_catalog, example_rules, stronger)))
+    relaxed = _changed(_single_mapping(_build(example_catalog, example_catalog, stronger, example_rules)))
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in tightened] == [("tightened", "ex-1.2")]
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in relaxed] == [("relaxed", "ex-1.2")]
 
@@ -73,7 +77,7 @@ def test_lifecycle_wins_over_strength(example_catalog, example_rules):
     new = copy.deepcopy(example_rules)
     rule = _rule(new, "ex-1.2")
     rule["modality"], rule["status"] = "binding", "retired"  # tightened AND withdrawn
-    maps = _single_mapping(_build(example_catalog, example_catalog, example_rules, new))["maps"]
+    maps = _changed(_single_mapping(_build(example_catalog, example_catalog, example_rules, new)))
     assert [m["relationship"] for m in maps] == ["withdrawn"]
 
 

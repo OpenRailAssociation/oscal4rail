@@ -69,6 +69,14 @@ class DuplicateControlId(ValueError):
     """A catalog state declares the same control id more than once."""
 
 
+class EmptySource(ValueError):
+    """The old state has no control, so no complete version mapping can be built (ADR-019 D7)."""
+
+
+class InvalidReport(ValueError):
+    """The report the CLI built fails its own validation; it is not written."""
+
+
 class MissingControl(ValueError):
     """A control id of the old state is missing from the new state (ADR-022, Decision point 6)."""
 
@@ -226,6 +234,10 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
         new_ctrls = _controls(new_cat)
     except DuplicateControlId as exc:
         raise DuplicateControlId(f"{exc} in the new catalog state ({tgt_label})") from None
+    if not old_ctrls:
+        raise EmptySource(
+            f"the old state ({src_label}) has no control; a change report maps every control of the "
+            "old state that is still present, and NIST OSCAL requires at least one map (ADR-019 D7)")
     missing = sorted(set(old_ctrls) - set(new_ctrls))
     if missing:
         raise MissingControl(
@@ -245,6 +257,14 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
             mod_o or {}, mod_n or {}, st_o or {}, st_n or {},
         )
         if cat_c is None:
+            # complete version mapping (ADR-019 D7, #72): an unchanged control is a map too
+            maps.append({
+                "uuid": str(_uuid.uuid4()),
+                "ns": O4R_CHANGE_NS,
+                "relationship": "unchanged",
+                "sources": [{"type": "control", "id-ref": cid}],
+                "targets": [{"type": "control", "id-ref": cid}],
+            })
             continue
         # an added control is a NIST gap, not a map: a map requires sources AND targets
         # (both minItems:1), so it goes into the target-gap-summary (OSCAL-native).
@@ -314,6 +334,23 @@ def _build_single_mapping(src_label, tgt_label, src_ver, tgt_ver, maps, target_g
     return mapping
 
 
+def self_validate(report: dict) -> list[str]:
+    """Validate a report against the NIST mapping schema and the OSCAL4Rail change schema.
+
+    Returns the error messages of both passes; empty means the report is valid.
+    """
+    import validate  # local import: validate imports nothing from this module
+
+    nist = validate.NIST_DIR / validate.NIST_SCHEMA_MAP["mapping-collection"]
+    o4r = validate.O4R_DIR / validate.O4R_SCHEMA_MAP["change-report"]
+    errors = []
+    for label, schema in (("NIST", nist), ("OSCAL4Rail", o4r)):
+        found, skipped = validate._run_schema(schema, report)
+        errors += [f"{label} pass: {e}" for e in found]
+        errors += [f"{label} pass: {reason} ({count} value(s))" for reason, count in skipped.items()]
+    return errors
+
+
 def _catalog_version(doc: dict) -> str | None:
     return doc.get("catalog", {}).get("metadata", {}).get("version")
 
@@ -322,11 +359,12 @@ def _summary(mapping: dict) -> str:
     m0 = mapping["mapping-collection"]["mappings"][0]
     maps = m0.get("maps", [])
     added = [c["with-ids"][0] for c in m0.get("target-gap-summary", {}).get("unmapped-controls", [])]
-    total = len(maps) + len(added)
+    changed = [m for m in maps if m["relationship"] != "unchanged"]
+    total = len(changed) + len(added)
     lines = [f"{total} change(s):"]
     for cid in added:
         lines.append(f"  {cid}: added (changed: control-existence)")
-    for m in maps:
+    for m in changed:
         cid = (m["targets"] or m["sources"])[0]["id-ref"]
         field = next((p["value"] for p in m.get("props", []) if p["name"] == "changed-field"), "?")
         lines.append(f"  {cid}: {m['relationship']} (changed: {field})")
@@ -383,8 +421,14 @@ def _run(args, git_mode: bool) -> int:
             old_cat, new_cat, old_rs, new_rs, src_label, tgt_label,
             _catalog_version(old_cat), _catalog_version(new_cat),
         )
-    except (DuplicateControlId, MissingControl) as exc:
+    except (DuplicateControlId, MissingControl, EmptySource) as exc:
         sys.exit(f"error: {exc}")
+
+    # never emit an invalid report (ADR-019 D5, #72)
+    problems = self_validate(mapping)
+    if problems:
+        sys.exit("error: the change report fails its own validation and is not written:\n  "
+                 + "\n  ".join(problems))
 
     if args.summary:
         print(_summary(mapping))

@@ -21,6 +21,10 @@ def _build(old_cat, new_cat):
 def _single_mapping(report):
     return report["mapping-collection"]["mappings"][0]
 
+def _changed(mapping):
+    """The maps of controls that changed (the report also maps every unchanged control, #72)."""
+    return [m for m in mapping["maps"] if m["relationship"] != "unchanged"]
+
 
 def _nested_catalog():
     def control(cid):
@@ -55,7 +59,7 @@ def test_change_below_the_top_level_is_reported(control_id):
     old = _nested_catalog()
     new = copy.deepcopy(old)
     _statement(change._controls(new)[control_id])["prose"] += " (changed)"
-    maps = _single_mapping(_build(old, new))["maps"]
+    maps = _changed(_single_mapping(_build(old, new)))
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in maps] == [("content-changed", control_id)]
 
 
@@ -65,7 +69,7 @@ def test_change_in_a_sub_group_of_the_reference_catalog_is_reported(repo):
     parent = next(g for g in new["catalog"]["groups"] if g.get("groups"))
     nested = parent["groups"][0]["controls"][0]
     _statement(nested)["prose"] += " (changed)"
-    maps = _single_mapping(_build(old, new))["maps"]
+    maps = _changed(_single_mapping(_build(old, new)))
     assert [m["sources"][0]["id-ref"] for m in maps] == [nested["id"]]
 
 
@@ -77,7 +81,8 @@ def test_moving_a_control_into_a_sub_group_is_not_an_existence_change():
     mapping = _single_mapping(_build(old, new))
     assert "source-gap-summary" not in mapping
     assert "target-gap-summary" not in mapping
-    assert mapping["maps"] == []
+    assert _changed(mapping) == []
+    assert {m["relationship"] for m in mapping["maps"]} == {"unchanged"}
 
 
 @pytest.mark.parametrize("side", ["old", "new"])
