@@ -688,7 +688,3 @@ Full ADR: [docs/adr/ADR-007-tooling-foundation.md](adr/ADR-007-tooling-foundatio
 | Authority stream | A parallel line of regulatory authority (statutory, normative, sectoral, corporate, vendor) ([ADR-010](adr/ADR-010-configurable-authority-meta-model.md)) |
 | `index.json` | Generated corpus index (catalog heads only) for the Assessment Layer ([ADR-011](adr/ADR-011-generated-catalog-index.md)) |
 | Two-pass validation | NIST base schema pass + additive O4R constraints pass in one validator run ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
-
----
-
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).

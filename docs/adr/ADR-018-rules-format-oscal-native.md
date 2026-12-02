@@ -349,5 +349,3 @@ enforcement with a semantic engine:
 - NIST OSCAL Control Mapping Model — https://pages.nist.gov/OSCAL/learn/concepts/layer/control/mapping/
 - NIST OSCAL issue #1069 (Metapath in `constraint/test`) — https://github.com/usnistgov/OSCAL/issues/1069
 - Pinned NIST schemas: `schemas/nist/oscal-catalog.json`, `schemas/nist/oscal-mapping.json`
-
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).

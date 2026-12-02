@@ -229,5 +229,3 @@ This format is a hypothesis until an agent decides applicability correctly again
 rule set built in it. Build a **golden set** (inputs with known expected outcomes), have
 an agent evaluate, and measure the hit rate. This is assessment/tool work (L4 /
 [ADR-015](../adr/ADR-015-oscal-agent-tooling-landscape.md) class), tracked separately.
-
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).
