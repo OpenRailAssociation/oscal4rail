@@ -292,18 +292,19 @@ values form a controlled vocabulary. The vocabulary MUST be:
 Not every context is `location.transport`. BS-KI uses `daten.einlieferung` (data
 delivery) — a non-physical context. The model is therefore “a context class drawn
 from the catalog’s controlled vocabulary”, **not** a fixed `location×transport`
-grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3).
+grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3; *not yet
+enforced*, see the contract register `docs/contract-register.yaml`, entry CAT-08).
 
 ### 6.3 Declaring the vocabulary
 
 Because `class` values are a controlled vocabulary, a catalog MUST make the allowed
 dimensions and values declarable so a validator can reject typos (e.g.
-`haltstelle.bahn`). The values are the set of `class` values observed in the catalog
-itself.
+`haltstelle.bahn`; *not yet enforced*, contract register entry CAT-09). The values are the
+set of `class` values observed in the catalog itself.
 
-**Declaring the dimensions (optional).** A catalog MAY name its dimensions with one
-metadata prop `applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the
-order of the class path:
+**Declaring the dimensions.** A catalog names its dimensions with one metadata prop
+`applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the order of the
+class path:
 
 ```yaml
   metadata:
@@ -322,7 +323,8 @@ declared dimension (or an ordinal scale of the rule-set), and the static applica
 must agree with the rules ([rules-layer.md §7](./rules-layer.md)). The names are the
 owner's; the framework defines none. A catalog whose class paths have different lengths
 (such as BS-KI, where `daten.einlieferung` has two segments and
-`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet.
+`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet; this is why
+the declaration is not yet enforced.
 
 **Invariant.** `class` MUST NOT be empty on an `applicability` prop. An empty or
 missing context makes the obligation meaningless.
@@ -530,7 +532,8 @@ model as possible and leaves the choice to the owner.
 
 Both are valid NIST OSCAL and both validate against the pinned catalog schema. A
 catalog MUST pick one pattern and apply it consistently; mixing A and B inside one
-regulation is a finding.
+regulation is a finding (*not yet enforced*, the check is tracked for a later milestone,
+§8.7; contract register entry CAT-15).
 
 **Pattern A, directory and file convention:**
 

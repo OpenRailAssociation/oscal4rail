@@ -779,6 +779,13 @@ def assessment_consistency(data: dict, path: Path) -> tuple[list[str], dict[str,
     root = data.get("assessment-results") or {}
     catalog = _catalog_behind(path, (root.get("import-ap") or {}).get("href"), errs, skipped)
     controls = {c.get("id"): c for c in iter_controls(catalog)} if catalog else None
+    # version coupling (ADR-014): the assessment carries the version of the assessed catalog
+    if catalog is not None:
+        cat_version = ((catalog.get("catalog") or {}).get("metadata") or {}).get("version")
+        own_version = (root.get("metadata") or {}).get("version")
+        if str(own_version) != str(cat_version):
+            errs.append(f"version mismatch: assessment {own_version} != catalog {cat_version} "
+                        "(must be equal, ADR-014)")
     for r_index, result in enumerate(root.get("results") or []):
         reviewed = set()
         include_all = False

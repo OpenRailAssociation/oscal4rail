@@ -1,0 +1,319 @@
+# OSCAL4Rail contract register (#78)
+#
+# Every normative MUST clause of the reference specifications (docs/reference/*.md) and of
+# the ADRs (docs/adr/ADR-*.md), traced to the party that enforces it and to its test.
+# `tools/check_contract_register.py` fails if a MUST clause has no entry, if an entry's
+# clause is no longer in its source, if a test it names does not exist, or if a clause that
+# is not yet enforced is not marked as such in its source.
+#
+# clause    verbatim excerpt of the sentence that carries the MUST (whitespace normalised)
+# status    enforced     the enforcing party checks it, the named tests show it
+#           partial      enforced in part; `remarks` says which part is not
+#           not-enforced no tool enforces it yet; the source marks it with the entry id
+#           process      a review or decision step, not a tool check
+#           owner        a judgement of the governance owner (Meaningful Human Control)
+contract-register:
+  version: 0.9.0
+  clauses:
+  # --- catalog-format.md ------------------------------------------------------------
+  - id: CAT-01
+    source: docs/reference/catalog-format.md
+    clause: It MUST validate against the pinned NIST OSCAL Catalog schema
+    enforced-by: tools/validate.py (NIST pass)
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_every_o4r_artifact_is_valid_nist_first
+    - tests/test_versioned_artifacts.py::test_versioned_artifact_passes_strict
+  - id: CAT-02
+    source: docs/reference/catalog-format.md
+    clause: page numbers change between layouts and reprints and MUST NOT appear in an ID
+    enforced-by: tools/validate.py (id pattern, chapter cross-check CAT-03)
+    status: partial
+    tests:
+    - tests/test_validate_catalog_invariants.py::test_page_based_id_is_caught_by_the_cross_check
+    remarks: A page number is caught where it differs from the chapter; a page number that
+      happens to equal the chapter cannot be told apart by a tool.
+  - id: CAT-03
+    source: docs/reference/catalog-format.md
+    clause: The chapter number encoded in the ID MUST equal the value of the mandatory `source-chapter` prop
+    enforced-by: tools/validate.py (catalog_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_catalog_invariants.py::test_id_must_encode_the_source_chapter
+  - id: CAT-04
+    source: docs/reference/catalog-format.md
+    clause: A `statement` part MUST exist and MUST NOT be empty for every control
+    enforced-by: oscal4rail-catalog-constraints.schema.json
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_a_control_without_a_statement_fails
+    - tests/test_validate_catalog_invariants.py::test_whitespace_only_statement_fails
+  - id: CAT-05
+    source: docs/reference/catalog-format.md
+    clause: The framework MUST NOT author or silently extend an owner
+    enforced-by: review of every contribution (CONTRIBUTING.md); Framework ≠ Content (ADR-007)
+    status: process
+  - id: CAT-06
+    source: docs/reference/catalog-format.md
+    clause: The vocabulary MUST be
+    enforced-by: the governance owner (mutually exclusive, collectively exhaustive context vocabulary)
+    status: owner
+    remarks: Exclusiveness and exhaustiveness of a context vocabulary are judgements of meaning.
+  - id: CAT-07
+    source: docs/reference/catalog-format.md
+    clause: With the declaration, every `class` MUST have one segment per declared dimension
+    enforced-by: tools/validate.py (applicability_agreement)
+    status: enforced
+    tests:
+    - tests/test_validate_l1_l2_agreement.py::test_a_class_with_the_wrong_number_of_segments_is_an_error
+  - id: CAT-08
+    source: docs/reference/catalog-format.md
+    clause: A catalog MAY define its own dimensions; it MUST declare them
+    enforced-by: none yet
+    status: not-enforced
+    issue: to be filed (positional declaration covers only catalogs whose class paths have equal length)
+  - id: CAT-09
+    source: docs/reference/catalog-format.md
+    clause: a catalog MUST make the allowed dimensions and values declarable
+    enforced-by: none yet
+    status: not-enforced
+    issue: to be filed (as CAT-08)
+  - id: CAT-10
+    source: docs/reference/catalog-format.md
+    clause: '`class` MUST NOT be empty on an `applicability` prop'
+    enforced-by: oscal4rail-catalog-constraints.schema.json
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_an_empty_applicability_class_fails
+  - id: CAT-11
+    source: docs/reference/catalog-format.md
+    clause: A control id that exists in the previous published version of the catalog MUST exist in the new version
+    enforced-by: tools/validate.py --previous (publication_violations); tools/change.py (MissingControl)
+    status: enforced
+    tests:
+    - tests/test_lifecycle.py::test_publication_check_fails_when_a_previous_id_is_missing
+    - tests/test_change.py::test_a_deleted_control_is_an_error_not_a_change
+  - id: CAT-12
+    source: docs/reference/catalog-format.md
+    clause: The value of a `reference-language` prop MUST be either
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_permitted_values_pass
+    - tests/test_validate_reference_language.py::test_anything_else_is_rejected
+  - id: CAT-13
+    source: docs/reference/catalog-format.md
+    clause: A validator MUST reject anything that is neither a well-formed ISO 639 code nor the exact token `all`
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_anything_else_is_rejected
+  - id: CAT-14
+    source: docs/reference/catalog-format.md
+    clause: '`all` MUST NOT be combined with any ISO 639 code'
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_all_must_not_be_mixed
+  - id: CAT-15
+    source: docs/reference/catalog-format.md
+    clause: A catalog MUST pick one pattern and apply it consistently
+    enforced-by: none yet
+    status: not-enforced
+    issue: to be filed (multilingual consistency check, catalog-format.md 8.7)
+  - id: CAT-16
+    source: docs/reference/catalog-format.md
+    clause: '`all` MUST NOT be mixed with codes'
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_all_must_not_be_mixed
+  - id: CAT-17
+    source: docs/reference/catalog-format.md
+    clause: each `reference-language` value MUST be a well-formed [ISO 639] code or the exact token `all`
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_anything_else_is_rejected
+  # --- assessment-format.md ---------------------------------------------------------
+  - id: ASM-01
+    source: docs/reference/assessment-format.md
+    clause: It MUST validate against the pinned NIST schema.
+    enforced-by: tools/validate.py (NIST pass)
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_the_example_passes_both_passes_with_the_o4r_schema
+  - id: ASM-02
+    source: docs/reference/assessment-format.md
+    clause: the two encodings MUST agree
+    enforced-by: tools/validate.py (assessment_consistency)
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_compliance_level_and_nist_state_agree
+  # --- rules-layer.md ---------------------------------------------------------------
+  - id: RUL-01
+    source: docs/reference/rules-layer.md
+    clause: "**MUST equal** the bound catalog's `metadata.version`"
+    enforced-by: tools/validate.py (ruleset_consistency)
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_rule_set_version_must_equal_the_catalog_version
+  - id: RUL-02
+    source: docs/reference/rules-layer.md
+    clause: '| `rule-id` | MUST | stable, semantic ID, never reused |'
+    enforced-by: oscal4rail-rules.schema.json (required fields); tools/validate.py (unique rule-id, declared labels)
+    status: partial
+    tests:
+    - tests/test_contracts.py::test_a_rule_needs_rule_id_control_id_modality_and_status
+    - tests/test_rules_expressions.py::test_duplicate_rule_id_fails
+    - tests/test_contracts.py::test_a_status_label_must_be_declared
+    remarks: Presence, uniqueness and declared labels are enforced; "never reused" across
+      versions is not checked by a tool.
+  - id: RUL-03
+    source: docs/reference/rules-layer.md
+    clause: It MUST NOT read the verbatim statement text, navigate the document tree freely, or call environment/non-deterministic functions
+    enforced-by: tools/metapath_subset.py (lint, used by tools/validate.py)
+    status: enforced
+    tests:
+    - tests/test_rules_expressions.py::test_expression_outside_the_subset_is_rejected_with_a_reason
+  - id: RUL-04
+    source: docs/reference/rules-layer.md
+    clause: An expression MUST NOT use (EARS, unwanted)
+    enforced-by: tools/metapath_subset.py (lint, used by tools/validate.py)
+    status: enforced
+    tests:
+    - tests/test_rules_expressions.py::test_expression_outside_the_subset_is_rejected_with_a_reason
+    - tests/test_rules_expressions.py::test_expression_outside_the_subset_fails_validation
+  # --- ADR-014 ----------------------------------------------------------------------
+  - id: A14-01
+    source: docs/adr/ADR-014-rules-layer-placement.md
+    clause: related artifacts MUST carry the **same** `version` value
+    enforced-by: tools/validate.py (rule-set and assessment against their catalog)
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_rule_set_version_must_equal_the_catalog_version
+    - tests/test_contracts.py::test_assessment_version_must_equal_the_catalog_version
+  - id: A14-02
+    source: docs/adr/ADR-014-rules-layer-placement.md
+    clause: Related artifacts (catalog, rules, assessment) **MUST carry the same `version` value**
+    enforced-by: tools/validate.py (rule-set and assessment against their catalog)
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_rule_set_version_must_equal_the_catalog_version
+    - tests/test_contracts.py::test_assessment_version_must_equal_the_catalog_version
+  - id: A14-03
+    source: docs/adr/ADR-014-rules-layer-placement.md
+    clause: MUST fail, as an **error, not a warning**
+    enforced-by: tools/validate.py
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_rule_set_version_must_equal_the_catalog_version
+  # --- ADR-017 ----------------------------------------------------------------------
+  - id: A17-01
+    source: docs/adr/ADR-017-multilingual-reference-language.md
+    clause: A `reference-language` prop value MUST be **either** a single [ISO 639] language code **or** the reserved sentinel **`all`**
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_anything_else_is_rejected
+  - id: A17-02
+    source: docs/adr/ADR-017-multilingual-reference-language.md
+    clause: A validator MUST reject anything else.
+    enforced-by: tools/validate.py (reference_language_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_reference_language.py::test_anything_else_is_rejected
+  # --- ADR-018 ----------------------------------------------------------------------
+  - id: A18-01
+    source: docs/adr/ADR-018-rules-format-oscal-native.md
+    clause: the order MUST be declared with the parameter, otherwise ordinal comparison is undefined
+    enforced-by: tools/evaluate.py (stops when ordering values without a declared scale)
+    status: partial
+    tests:
+    - tests/test_evaluate.py::test_a_comparison_that_cannot_work_stops_with_a_technical_error
+    remarks: The order is declared in vocabularies.ordinal-scales of the rule-set, not with the
+      parameter; the evaluator refuses an ordering without a declared scale.
+  - id: A18-02
+    source: docs/adr/ADR-018-rules-format-oscal-native.md
+    clause: 'Subset v1 — forbidden (EARS: an expression MUST NOT use):'
+    enforced-by: tools/metapath_subset.py (lint, used by tools/validate.py)
+    status: enforced
+    tests:
+    - tests/test_rules_expressions.py::test_expression_outside_the_subset_is_rejected_with_a_reason
+  - id: A18-03
+    source: docs/adr/ADR-018-rules-format-oscal-native.md
+    clause: '| `rule-id` | stable, semantic ID, never reused (K5) | MUST |'
+    enforced-by: oscal4rail-rules.schema.json; tools/validate.py
+    status: partial
+    tests:
+    - tests/test_contracts.py::test_a_rule_needs_rule_id_control_id_modality_and_status
+    remarks: As RUL-02; "never reused" is not checked by a tool.
+  - id: A18-04
+    source: docs/adr/ADR-018-rules-format-oscal-native.md
+    clause: '| `status` | lifecycle | MUST | **declared**'
+    enforced-by: tools/validate.py (labels declared in vocabularies.status); oscal4rail-rules.schema.json (lifecycle axis)
+    status: enforced
+    tests:
+    - tests/test_contracts.py::test_a_status_label_must_be_declared
+    - tests/test_lifecycle.py::test_rule_lifecycle_draft_is_rejected
+  - id: A18-05
+    source: docs/adr/ADR-018-rules-format-oscal-native.md
+    clause: The four-layer verification tool (`oscal4rail validate`) MUST enforce, as errors
+    enforced-by: tools/validate.py (separation, referential integrity, version consistency)
+    status: enforced
+    tests:
+    - tests/test_validate.py::test_catalog_and_rule_set_in_one_document_is_rejected
+    - tests/test_validate.py::test_rule_referencing_an_unknown_control_fails
+    - tests/test_contracts.py::test_catalog_ref_identity_must_match_the_catalog_uuid
+    - tests/test_contracts.py::test_rule_set_version_must_equal_the_catalog_version
+  # --- ADR-020 ----------------------------------------------------------------------
+  - id: A20-01
+    source: docs/adr/ADR-020-assessment-layer-nist-profile.md
+    clause: Every valid OSCAL4Rail assessment MUST be a valid NIST assessment
+    enforced-by: tools/validate.py (an artifact is valid only if its NIST pass passes)
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_the_example_passes_both_passes_with_the_o4r_schema
+    - tests/test_contracts.py::test_every_o4r_artifact_is_valid_nist_first
+  - id: A20-02
+    source: docs/adr/ADR-020-assessment-layer-nist-profile.md
+    clause: L4 MUST let a result **name the level** at which the human release sits
+    enforced-by: oscal4rail-assessment.schema.json (human-release-level)
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_a_result_names_assessor_type_and_release_level
+  - id: A20-03
+    source: docs/adr/ADR-020-assessment-layer-nist-profile.md
+    clause: which the result MUST declare and reference at one of these levels
+    enforced-by: oscal4rail-assessment.schema.json
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_release_by_attestation_needs_a_sign_off
+    - tests/test_assessment_profile.py::test_release_at_guardrail_or_seed_needs_a_reference
+  - id: A20-04
+    source: docs/adr/ADR-020-assessment-layer-nist-profile.md
+    clause: a result that does not (AltMoC) MUST carry explicit demonstration
+    enforced-by: oscal4rail-assessment.schema.json (related-observations)
+    status: enforced
+    tests:
+    - tests/test_assessment_profile.py::test_an_alternative_means_needs_a_demonstration
+  - id: A20-05
+    source: docs/adr/ADR-020-assessment-layer-nist-profile.md
+    clause: this decision MUST be re-evaluated against drivers K1–K8
+    enforced-by: the maintainers, when the pinned NIST version is bumped (ADR-008)
+    status: process
+  # --- ADR-021 ----------------------------------------------------------------------
+  - id: A21-01
+    source: docs/adr/ADR-021-profile-projection-and-tailoring.md
+    clause: A projection profile (A or B) **MUST NOT** use `modify.alters[].removes`
+    enforced-by: oscal4rail-profile-projection-constraints.schema.json
+    status: enforced
+    tests:
+    - tests/test_profile_projection_schema.py::test_negative_fixture_fails_for_its_reason
+  - id: A21-02
+    source: docs/adr/ADR-021-profile-projection-and-tailoring.md
+    clause: Every such exclusion **MUST** have a decision record (D6).
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
