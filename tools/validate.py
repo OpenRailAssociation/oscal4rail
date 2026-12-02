@@ -380,7 +380,13 @@ def _run_schema(schema_path: Path, data: dict) -> tuple[list[str], dict[str, int
         # error instead, so the message names the offending value.
         cause = jsonschema.exceptions.best_match([e]) if e.context else e
         loc = ".".join(str(p) for p in cause.absolute_path) or "(root)"
-        out.append(f"[{loc}] {cause.message}")
+        message = cause.message
+        # A failed `contains` only lists the items; name the item that was expected.
+        if cause.validator == "contains" and isinstance(cause.validator_value, dict):
+            ref = cause.validator_value.get("$ref", "")
+            if ref:
+                message = f"no item matches the required '{ref.rsplit('/', 1)[-1]}'; {message}"
+        out.append(f"[{loc}] {message}")
     return out, skipped
 
 
