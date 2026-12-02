@@ -18,9 +18,12 @@ The website groups them into three sections; the mapping of each file to its pag
 
 | Website section | Diátaxis types | Folder in `docs/` |
 |-----------------|----------------|-------------------|
-| What we are | explanation | top level (`motivation.md`, `oss-structure.md`, …) |
-| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/` |
-| Reference and docs-as-code | reference, explanation (decisions) | `reference/`, `adr/`, `arc42.md`, `examples/`, `experiments/` |
+| What we are | explanation | `motivation.md`, `documentation-map.md`; project history: `oss-structure.md`, `openrail-incubation-proposal.md`, `experiments/` |
+| How-to and FAQ | tutorial, how-to | `tutorials/`, `how-to/`; contributing: `templates/` |
+| Reference | reference, explanation (decisions) | specification by layer: `reference/`; architecture: `arc42.md`, `failure-modes.md`, `adr/`; examples: `examples/` and the catalogs |
+
+The documentation is written in English. The German version of the site is prepared
+and says so; its content follows.
 
 ## Status values
 

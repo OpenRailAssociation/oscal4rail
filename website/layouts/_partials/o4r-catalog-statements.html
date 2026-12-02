@@ -1,0 +1,35 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+All statements of the catalogs listed in data/docs-map.yaml, whitespace
+normalised, with the catalog language: slice of dict "text" "lang".
+Call with partialCached (the result is the same for the whole build).
+*/ -}}
+{{- $out := slice }}
+{{- range (index hugo.Data "docs-map").catalogs }}
+  {{- $lang := .lang }}
+  {{- with resources.Get (printf "o4r-catalogs/%s" .source) }}
+    {{- $cat := (. | transform.Unmarshal).catalog }}
+    {{- $out = partial "inline/o4r-collect-statements" (dict "groups" $cat.groups "lang" $lang "acc" $out) }}
+  {{- end }}
+{{- end }}
+{{- return $out }}
+
+{{- define "_partials/inline/o4r-collect-statements" }}
+  {{- $acc := .acc }}
+  {{- $lang := .lang }}
+  {{- range .groups }}
+    {{- range .controls }}
+      {{- range .parts }}
+        {{- if eq .name "statement" }}
+          {{- $acc = $acc | append (dict "text" (.prose | replaceRE `\s+` " " | strings.TrimSpace) "lang" $lang) }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
+    {{- with .groups }}
+      {{- $acc = partial "inline/o4r-collect-statements" (dict "groups" . "lang" $lang "acc" $acc) }}
+    {{- end }}
+  {{- end }}
+  {{- return $acc }}
+{{- end }}

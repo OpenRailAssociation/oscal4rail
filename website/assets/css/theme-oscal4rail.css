@@ -11,7 +11,13 @@
  * are used; no code or assets from the OpenRail website theme (CC BY 3.0) are
  * copied.
  *
- * Contrast: --PRIMARY-color (#6c6f9e) on white is about 4.8:1 (WCAG AA for text).
+ * Contrast (WCAG 2.2 AA, 4.5:1 for text), computed per pair:
+ *   primary #6c6f9e on white 4.77; white on primary (menu header, home link) 4.77;
+ *   secondary #4b65a6 (links) on white 5.66; menu links #cdd0e0 on #30363d 7.96;
+ *   inline code #3c3e64 on #eeeef6 8.81; text #101010 on accent #db8992 7.25;
+ *   code blocks use Relearn's contrast-light syntax colours (>= 6.9:1 on white).
+ * The OpenRail light blue #7794ce reaches only 3.04 on white and is therefore
+ * not used for text.
  */
 @import "theme-relearn-light.css";
 
@@ -41,17 +47,21 @@
 :root {
   --PRIMARY-color: rgba( 108, 111, 158, 1 ); /* #6c6f9e, OpenRail accent */
   --PRIMARY-HOVER-color: rgba( 80, 83, 128, 1 );
-  --SECONDARY-color: rgba( 119, 148, 206, 1 ); /* #7794ce */
-  --SECONDARY-HOVER-color: rgba( 85, 114, 176, 1 );
+  --SECONDARY-color: rgba( 75, 101, 166, 1 ); /* #4b65a6, darker than OpenRail #7794ce for contrast */
+  --SECONDARY-HOVER-color: rgba( 58, 80, 137, 1 ); /* #3a5089 */
   --ACCENT-color: rgba( 219, 137, 146, 1 ); /* #db8992, search highlights */
   --ACCENT-HOVER-color: rgba( 190, 108, 117, 1 );
-  --MENU-HEADER-color: rgba( 48, 54, 61, 1 ); /* #30363d */
+  --MENU-HEADER-color: rgba( 255, 255, 255, 1 ); /* on the primary header background */
+  --MENU-HOME-LINK-color: rgba( 255, 255, 255, 1 );
+  --MENU-HOME-LINK-HOVER-color: rgba( 240, 240, 255, 1 );
   --MENU-SEARCH-BG-color: rgba( 30, 34, 39, 1 );
   --MENU-SECTIONS-BG-color: rgba( 48, 54, 61, 1 );
   --MENU-SECTIONS-ACTIVE-BG-color: rgba( 38, 43, 49, 1 );
   --MENU-SECTIONS-LINK-color: rgba( 205, 208, 224, 1 );
   --MENU-SECTION-SEPARATOR-color: rgba( 96, 100, 110, 1 );
-  --CODE-BLOCK-BG-color: rgba( 238, 238, 238, 1 ); /* #eeeeee, OpenRail alt background */
+  --CODE-theme: contrast-light; /* Relearn's high-contrast syntax colours: all >= 6.9:1 */
+  --CODE-BLOCK-color: rgba( 0, 0, 0, 1 );
+  --CODE-BLOCK-BG-color: rgba( 255, 255, 255, 1 );
   --CODE-INLINE-color: rgba( 60, 62, 100, 1 );
   --CODE-INLINE-BG-color: rgba( 238, 238, 246, 1 );
   --CODE-INLINE-BORDER-color: rgba( 175, 177, 218, 1 ); /* #afb1da */
@@ -65,10 +75,6 @@ textarea {
   font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
 }
 
-/* Data-driven catalog pages: prose keeps the line breaks of the source. */
-.o4r-catalog .o4r-prose {
-  white-space: pre-line;
-}
 .o4r-catalog .o4r-control {
   border-top: 1px solid rgba( 0, 0, 0, .2 );
   margin-top: 1.5rem;
@@ -80,4 +86,24 @@ textarea {
 .o4r-catalog-note {
   border-inline-start: 4px solid var(--PRIMARY-color);
   padding-inline-start: 1rem;
+}
+
+/* Catalog pages: every catalog text keeps its whitespace exactly (line breaks,
+   blank lines, double spaces), so the page shows the text verbatim. */
+.o4r-catalog [lang] {
+  white-space: pre-wrap;
+}
+
+/* Code blocks: visible frame, since the background is white like the page. */
+div.highlight pre,
+pre {
+  border: 1px solid rgba( 175, 177, 218, 1 ); /* #afb1da */
+}
+
+/* Long code lines wrap instead of scrolling, so no code block is a scrollable
+   region that keyboard users cannot reach (WCAG 2.2, 2.1.1). */
+div.highlight pre,
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

@@ -22,6 +22,9 @@ run = "rm -rf {{vars.source_dir}}/{{vars.build_dir}} || true"
 description = "Unit tests of the website build script"
 run = "python3 -m unittest discover -s {{vars.source_dir}}/scripts -p 'test_*.py'"
 
+# No --minify: the HTML minifier collapses whitespace, and catalog text must keep
+# its line breaks, blank lines and double spaces (verbatim, see
+# website/layouts/_shortcodes/o4r-catalog.html).
 [tasks.build]
 depends = ["cleanup"]
 description = "Build the site (Hugo) and publish and verify the machine-readable files"
@@ -29,7 +32,7 @@ usage = '''
 flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://openrailassociation.github.io/oscal4rail/"
 '''
 run = [
-  "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --minify --panicOnWarning -b {{ usage.baseurl }}",
+  "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --panicOnWarning -b {{ usage.baseurl }}",
   "python3 {{vars.source_dir}}/scripts/build_machine_readable.py --repo . --public {{vars.source_dir}}/{{vars.build_dir}}",
 ]
 

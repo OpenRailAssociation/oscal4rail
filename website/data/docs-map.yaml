@@ -5,40 +5,29 @@
 # (MECE). The content adapter fails the build for an unmapped file, and
 # scripts/build_machine_readable.py checks the reverse direction.
 #
-# Sections follow Diataxis:
-#   about     = explanation (what we are, why)
-#   guides    = tutorials and how-to guides
-#   reference = reference, decisions (ADRs), architecture, examples
+# Top-level sections (website/content/<section>/_index.en.md), following Diataxis:
+#   about     = explanation: what we are, how this site is built, project history
+#   guides    = tutorials, how-to guides, contributing, FAQ
+#   reference = specification by layer, architecture, examples, machine-readable files
 #
+# The documentation is English only; all titles are English.
 # `path` is the page path below the language root; `weight` orders the menu.
-# The page title is the first level-1 heading of the source file.
+# The page title is the first level-1 heading of the source file; `menu` sets a
+# shorter menu label where the heading is long.
 
 # Intermediate sections that hold mapped pages (created by the adapter).
 sections:
-  - path: guides/how-to
-    weight: 20
-    title:
-      en: How-to guides
-      de: Anleitungen
-  - path: reference/adr
-    weight: 90
-    title:
-      en: Architecture decisions (ADRs)
-      de: Architekturentscheidungen (ADRs)
-  - path: reference/examples
-    weight: 70
-    title:
-      en: Examples
-      de: Beispiele
-  - path: reference/experiments
-    weight: 80
-    title:
-      en: Experiments
-      de: Experimente
+  - { path: about/history, weight: 90, title: "Project history" }
+  - { path: guides/how-to, weight: 20, title: "How-to guides" }
+  - { path: guides/contributing, weight: 80, title: "Contributing" }
+  - { path: reference/specification, weight: 10, title: "Specification by layer" }
+  - { path: reference/architecture, weight: 20, title: "Architecture" }
+  - { path: reference/architecture/adr, weight: 30, title: "Decisions (ADRs)" }
+  - { path: reference/examples, weight: 30, title: "Examples" }
 
 # Directory links inside the documentation (for example `](adr/)`).
 dirs:
-  adr: reference/adr
+  adr: reference/architecture/adr
   how-to: guides/how-to
 
 # Links that are broken in the source and cannot be fixed in this change (the
@@ -54,13 +43,15 @@ knownBrokenLinks:
     fix: "Phase B of PR 2 (docs/adr is changed by PR 1)"
 
 pages:
-  # about
+  # about (website/content/about/how-this-documentation-is-built.en.md has weight 20)
   motivation.md: { path: about/motivation, weight: 10 }
-  oss-structure.md: { path: about/oss-structure, weight: 20 }
-  openrail-incubation-proposal.md: { path: about/openrail-incubation-proposal, weight: 30 }
-  documentation-map.md: { path: about/documentation-map, weight: 40 }
+  documentation-map.md: { path: about/documentation-map, weight: 30 }
+  oss-structure.md: { path: about/history/oss-structure, weight: 10 }
+  openrail-incubation-proposal.md: { path: about/history/openrail-incubation-proposal, weight: 20 }
+  experiments/rulemapping-pilot.md: { path: about/history/rulemapping-pilot, weight: 30 }
+  experiments/rulemapping/README.md: { path: about/history/rulemapping-export-format, weight: 40 }
 
-  # guides
+  # guides (website/content/guides/faq.en.md has weight 90)
   tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }
   how-to/adopt-in-your-organisation.md: { path: guides/how-to/adopt-in-your-organisation, weight: 5 }
   how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
@@ -70,43 +61,41 @@ pages:
   how-to/generate-documents.md: { path: guides/how-to/generate-documents, weight: 20 }
   how-to/integrate-agents.md: { path: guides/how-to/integrate-agents, weight: 30 }
   how-to/verify-it-systems.md: { path: guides/how-to/verify-it-systems, weight: 40 }
+  templates/adr-template.md: { path: guides/contributing/adr-template, weight: 10 }
 
-  # reference
-  reference/catalog-format.md: { path: reference/catalog-format, weight: 10 }
-  reference/cascade-as-profiles.md: { path: reference/cascade-as-profiles, weight: 20 }
-  reference/rules-layer.md: { path: reference/rules-layer, weight: 30 }
-  reference/change-format.md: { path: reference/change-format, weight: 40 }
-  arc42.md: { path: reference/arc42, weight: 60 }
-  failure-modes.md: { path: reference/failure-modes, weight: 65 }
-  templates/adr-template.md: { path: reference/adr/template, weight: 1 }
-  examples/scenarios.md: { path: reference/examples/scenarios, weight: 10 }
-  experiments/rulemapping-pilot.md: { path: reference/experiments/rulemapping-pilot, weight: 10 }
-  experiments/rulemapping/README.md: { path: reference/experiments/rulemapping-export-format, weight: 20 }
-  adr/ADR-005-law-as-code-relationship.md: { path: reference/adr/adr-005, weight: 5 }
-  adr/ADR-006-oscal4rail-vs-rulemapping.md: { path: reference/adr/adr-006, weight: 6 }
-  adr/ADR-007-tooling-foundation.md: { path: reference/adr/adr-007, weight: 7 }
-  adr/ADR-008-reproducible-schema-acquisition.md: { path: reference/adr/adr-008, weight: 8 }
-  adr/ADR-009-adaptive-metadata-model.md: { path: reference/adr/adr-009, weight: 9 }
-  adr/ADR-010-configurable-authority-meta-model.md: { path: reference/adr/adr-010, weight: 10 }
-  adr/ADR-011-generated-catalog-index.md: { path: reference/adr/adr-011, weight: 11 }
-  adr/ADR-012-canonical-serialization.md: { path: reference/adr/adr-012, weight: 12 }
-  adr/ADR-013-validator-consolidation.md: { path: reference/adr/adr-013, weight: 13 }
-  adr/ADR-014-rules-layer-placement.md: { path: reference/adr/adr-014, weight: 14 }
-  adr/ADR-015-oscal-agent-tooling-landscape.md: { path: reference/adr/adr-015, weight: 15 }
-  adr/ADR-016-rules-format-decision-criteria.md: { path: reference/adr/adr-016, weight: 16 }
-  adr/ADR-017-multilingual-reference-language.md: { path: reference/adr/adr-017, weight: 17 }
-  adr/ADR-018-rules-format-oscal-native.md: { path: reference/adr/adr-018, weight: 18 }
-  adr/ADR-019-change-layer-vcs-native.md: { path: reference/adr/adr-019, weight: 19 }
+  # reference: specification by layer
+  reference/catalog-format.md: { path: reference/specification/catalog-format, weight: 10, menu: "L1 Catalog format" }
+  reference/cascade-as-profiles.md: { path: reference/specification/cascade-as-profiles, weight: 20, menu: "L1 Regulatory cascade as profiles" }
+  reference/rules-layer.md: { path: reference/specification/rules-layer, weight: 30, menu: "L2 Rules layer" }
+  reference/change-format.md: { path: reference/specification/change-format, weight: 40, menu: "L3 Change Impact layer" }
+
+  # reference: architecture
+  arc42.md: { path: reference/architecture/arc42, weight: 10, menu: "Architecture documentation (arc42)" }
+  failure-modes.md: { path: reference/architecture/failure-modes, weight: 20 }
+  adr/ADR-005-law-as-code-relationship.md: { path: reference/architecture/adr/adr-005, weight: 5 }
+  adr/ADR-006-oscal4rail-vs-rulemapping.md: { path: reference/architecture/adr/adr-006, weight: 6 }
+  adr/ADR-007-tooling-foundation.md: { path: reference/architecture/adr/adr-007, weight: 7 }
+  adr/ADR-008-reproducible-schema-acquisition.md: { path: reference/architecture/adr/adr-008, weight: 8 }
+  adr/ADR-009-adaptive-metadata-model.md: { path: reference/architecture/adr/adr-009, weight: 9 }
+  adr/ADR-010-configurable-authority-meta-model.md: { path: reference/architecture/adr/adr-010, weight: 10 }
+  adr/ADR-011-generated-catalog-index.md: { path: reference/architecture/adr/adr-011, weight: 11 }
+  adr/ADR-012-canonical-serialization.md: { path: reference/architecture/adr/adr-012, weight: 12 }
+  adr/ADR-013-validator-consolidation.md: { path: reference/architecture/adr/adr-013, weight: 13 }
+  adr/ADR-014-rules-layer-placement.md: { path: reference/architecture/adr/adr-014, weight: 14 }
+  adr/ADR-015-oscal-agent-tooling-landscape.md: { path: reference/architecture/adr/adr-015, weight: 15 }
+  adr/ADR-016-rules-format-decision-criteria.md: { path: reference/architecture/adr/adr-016, weight: 16 }
+  adr/ADR-017-multilingual-reference-language.md: { path: reference/architecture/adr/adr-017, weight: 17 }
+  adr/ADR-018-rules-format-oscal-native.md: { path: reference/architecture/adr/adr-018, weight: 18 }
+  adr/ADR-019-change-layer-vcs-native.md: { path: reference/architecture/adr/adr-019, weight: 19 }
+
+  # reference: examples
+  examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
 
 # Catalogs rendered data-driven (statement text verbatim from the YAML).
+# `lang` is the language of the catalog content (marked up for assistive technology).
 catalogs:
   - source: bs-ki/de/bs-ki-de.yaml
-    path: reference/catalogs/bs-ki-de
+    path: reference/examples/bs-ki-de
     weight: 10
     lang: de
-catalogsSection:
-  path: reference/catalogs
-  weight: 50
-  title:
-    en: Example catalogs
-    de: Beispielkataloge
+    menu: "BS-KI example catalog"

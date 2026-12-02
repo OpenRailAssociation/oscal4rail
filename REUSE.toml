@@ -80,3 +80,14 @@ path = "website/static/webfonts/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'"
 SPDX-License-Identifier = "OFL-1.1"
+
+# Theme templates adapted from hugo-theme-relearn (MIT). Each file names the
+# original and the change in its header comment.
+[[annotations]]
+path = [
+  "website/layouts/partials/sidebar/element/languageswitcher.html",
+  "website/layouts/_markup/render-blockquote.html",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["2021 Sören Weber", "2026 DB Systel GmbH"]
+SPDX-License-Identifier = "MIT"

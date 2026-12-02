@@ -143,6 +143,34 @@ class BuildMachineReadableTest(unittest.TestCase):
         with self.assertRaises(bmr.VerificationError):
             bmr.build(f.repo, f.public)
 
+    def _add_catalog_page(self, f, html_text):
+        (f.repo / "catalogs").mkdir(exist_ok=True)
+        (f.repo / "catalogs" / "c.yaml").write_text(
+            "catalog:\n  metadata:\n    props:\n    - name: language\n      value: de\n"
+            "  groups:\n  - title: Gruppe\n    controls:\n    - title: Regel\n      parts:\n"
+            "      - name: statement\n        prose: |-\n          Zeile eins\n\n          Zeile  zwei\n",
+            encoding="utf-8",
+        )
+        f.manifest["pages"].append(page("C", "page", 2, "en/about/c/", "", "catalogs/c.yaml"))
+        f.write_public()
+        (f.public / "en" / "about" / "c" / "index.html").write_text(html_text, encoding="utf-8")
+        subprocess.run(["git", "-C", str(f.repo), "add", "."], check=True)
+        (f.public / "catalogs").mkdir(exist_ok=True)
+        (f.public / "catalogs" / "c.yaml").write_bytes((f.repo / "catalogs" / "c.yaml").read_bytes())
+
+    def test_catalog_page_verbatim_passes(self):
+        f = Fixture(self.root)
+        self._add_catalog_page(f, '<h2 lang="de">Gruppe</h2><h3 lang="de">Regel</h3>'
+                                  '<div lang="de">Zeile eins\n\nZeile  zwei</div>')
+        self.assertEqual(bmr.build(f.repo, f.public), [])
+
+    def test_catalog_page_collapsed_whitespace_is_reported(self):
+        f = Fixture(self.root)
+        self._add_catalog_page(f, '<h2 lang="de">Gruppe</h2><h3 lang="de">Regel</h3>'
+                                  '<div lang="de">Zeile eins\nZeile zwei</div>')
+        findings = bmr.build(f.repo, f.public)
+        self.assertTrue(any("not shown verbatim" in x for x in findings), findings)
+
     def test_main_returns_nonzero_on_findings(self):
         f = Fixture(self.root)
         (f.repo / "docs" / "orphan.md").write_text("# Orphan\n", encoding="utf-8")

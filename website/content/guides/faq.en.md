@@ -14,7 +14,7 @@ source disagree, the source applies.
 
 No. An OSCAL4Rail catalog is a valid NIST OSCAL catalog; railway conventions are
 expressed only through mechanisms NIST OSCAL already provides. Source:
-[Catalog format, §1]({{% relref "/reference/catalog-format#1-base-model-and-relationship-to-nist" %}}).
+[Catalog format, §1]({{% relref "/reference/specification/catalog-format#1-base-model-and-relationship-to-nist" %}}).
 
 ## Does the framework rewrite, summarise or translate rule text?
 
@@ -22,8 +22,8 @@ No. The rule text is carried verbatim, including line breaks and in-text
 cross-references. Language versions are carried side by side under the same
 control ID; the framework does not translate and does not judge whether two
 language versions are equivalent. Sources:
-[Catalog format, §3]({{% relref "/reference/catalog-format#3-verbatim-rule-text-hard-invariant" %}}),
-[ADR-017]({{% relref "/reference/adr/adr-017" %}}).
+[Catalog format, §3]({{% relref "/reference/specification/catalog-format#3-verbatim-rule-text-hard-invariant" %}}),
+[ADR-017]({{% relref "/reference/architecture/adr/adr-017" %}}).
 
 ## Who confirms that a catalog matches the original requirement?
 
@@ -56,11 +56,11 @@ constraints in one pass/fail result. See
 
 ## Where are layers 2 and 3 defined, if they are not part of NIST OSCAL?
 
-In this project: the [Rules layer]({{% relref "/reference/rules-layer" %}})
-(decisions [ADR-014]({{% relref "/reference/adr/adr-014" %}}) and
-[ADR-018]({{% relref "/reference/adr/adr-018" %}})) and the
-[Change Impact layer]({{% relref "/reference/change-format" %}})
-(decision [ADR-019]({{% relref "/reference/adr/adr-019" %}})).
+In this project: the [Rules layer]({{% relref "/reference/specification/rules-layer" %}})
+(decisions [ADR-014]({{% relref "/reference/architecture/adr/adr-014" %}}) and
+[ADR-018]({{% relref "/reference/architecture/adr/adr-018" %}})) and the
+[Change Impact layer]({{% relref "/reference/specification/change-format" %}})
+(decision [ADR-019]({{% relref "/reference/architecture/adr/adr-019" %}})).
 
 ## Can an AI agent use this documentation directly?
 

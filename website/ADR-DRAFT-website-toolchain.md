@@ -36,7 +36,8 @@ publishes the reference documentation. Three constraints shape the choice:
 1. **Generator: Hugo**, pinned with `mise` (`mise.toml`), as in the OpenRail website repository.
 2. **Theme: [hugo-theme-relearn](https://github.com/McShelby/hugo-theme-relearn)** (MIT),
    imported as a Hugo module pinned to a release commit. It supports several languages
-   natively; the site starts with English (reference language) and German, and further
+   natively. The documentation is English only; the German version of the site exists,
+   with a language switcher on every page, and states that its content follows. Further
    languages are added without moving existing URLs.
 3. **Design:** only design tokens (colours, font) aligned with the OpenRail look, in one
    own variant file (`website/assets/css/theme-oscal4rail.css`). No code or assets are taken
@@ -59,8 +60,13 @@ publishes the reference documentation. Three constraints shape the choice:
 - The build is a verification step: unmapped documents, broken links and modified artifacts
   stop the deployment.
 - Relearn has no Go-module version tags; the pin is a commit and updates are reviewed by hand.
-- The documentation is English only; German pages exist for the landing page and the
-  section entry pages and link to the English documents.
+- The documentation is English only; the German home page states that and links to the
+  English sections. The language switcher (adapted from Relearn) offers every language
+  on every page and leads to the home page of a language without a translation.
+- Accessibility target is WCAG 2.2 level AA: contrast of the colour variant checked per
+  colour pair, links underlined, high-contrast syntax colours, wrapped code blocks, no
+  inline copy buttons below the minimum target size, language of quoted catalog text
+  marked. Each build is checked with axe-core; this is not an independent audit.
 
 ## Alternatives considered
 

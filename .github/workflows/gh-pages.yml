@@ -32,6 +32,9 @@ jobs:
       - name: Set up build tools (Hugo, Go, Python, lychee) with mise
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
 
+      - name: Install Python dependencies (PyYAML for the catalog check)
+        run: python3 -m pip install -e .
+
       - name: Test the build script
         run: mise run test
 

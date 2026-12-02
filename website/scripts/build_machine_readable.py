@@ -17,13 +17,16 @@ that Hugo writes per language (`<lang>/o4r-manifest.json`) and:
    - every page with a Markdown variant links to it from its HTML,
    - every published schema, catalog and example file is byte-identical to the
      repository file, and every published JSON file parses,
-   - every link in the generated llms.txt files resolves to a published file.
+   - every link in the generated llms.txt files resolves to a published file,
+   - every text of a rendered catalog (titles, prose, prop values, remarks)
+     appears on its catalog page exactly, whitespace included, inside an element
+     marked with the catalog language (needs PyYAML, a dependency in pyproject.toml).
 
 No text is generated, summarised or translated here: the site summary is the
 `shortDescription` from publiccode.yml (passed through the manifest), titles
 come from the pages, and all bodies are copied unchanged.
 
-Standard library only. Usage:
+Standard library plus PyYAML (for the catalog check). Usage:
     python3 website/scripts/build_machine_readable.py --repo . --public website/public
 """
 
@@ -303,6 +306,49 @@ def check_artifacts(repo: Path, public: Path, tracked: set[str] | None) -> list[
     return findings
 
 
+LANG_TEXT_RE = re.compile(r'lang="?([A-Za-z-]+)"?>([^<]*)<')
+
+
+def catalog_texts(groups):
+    """Every text of a catalog that a catalog page must show verbatim."""
+    for group in groups:
+        yield group["title"]
+        for control in group.get("controls", []):
+            yield control["title"]
+            for part in control.get("parts", []):
+                if "prose" in part:
+                    yield part["prose"]
+                if "title" in part:
+                    yield part["title"]
+            for prop in control.get("props", []):
+                yield prop["value"]
+                if "remarks" in prop:
+                    yield prop["remarks"]
+        yield from catalog_texts(group.get("groups", []))
+
+
+def check_catalog_pages(repo: Path, public: Path, manifests: list[Manifest]) -> list[str]:
+    import html
+    import yaml  # PyYAML, declared in pyproject.toml
+
+    findings = []
+    for manifest in manifests:
+        root = base_path(manifest.base_url)
+        for page in manifest.pages:
+            if not page.catalog:
+                continue
+            catalog = yaml.safe_load((repo / page.catalog).read_text(encoding="utf-8"))["catalog"]
+            lang = next((p["value"] for p in catalog["metadata"].get("props", []) if p["name"] == "language"), "")
+            page_html = (public_dir_for(public, page.rel_permalink, root) / "index.html").read_text(encoding="utf-8")
+            shown = {html.unescape(text) for code, text in LANG_TEXT_RE.findall(page_html) if code == lang}
+            missing = [t for t in catalog_texts(catalog["groups"]) if t not in shown]
+            for text in missing[:5]:
+                findings.append(f"{page.rel_permalink}: catalog text not shown verbatim: {text[:60]!r}")
+            if len(missing) > 5:
+                findings.append(f"{page.rel_permalink}: ... {len(missing) - 5} more catalog texts not shown verbatim")
+    return findings
+
+
 LINK_RE = re.compile(r"\]\((https?://[^)\s]+)\)")
 
 
@@ -343,6 +389,7 @@ def build(repo: Path, public: Path) -> list[str]:
     findings += check_markdown_roundtrip(repo, public, published_all)
     findings += check_artifacts(repo, public, tracked_files(repo))
     findings += check_llms_links(public, written, manifests[0].base_url)
+    findings += check_catalog_pages(repo, public, manifests)
     return findings
 
 
@@ -360,7 +407,7 @@ def main(argv: list[str] | None = None) -> int:
         for f in findings:
             print(f"  - {f}", file=sys.stderr)
         return 1
-    print("machine-readable output: OK (llms.txt, llms-full.txt, index.md, artifacts verified)")
+    print("machine-readable output: OK (llms.txt, llms-full.txt, index.md, artifacts, catalog pages verified)")
     return 0
 
 

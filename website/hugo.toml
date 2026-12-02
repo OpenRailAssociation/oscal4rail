@@ -61,10 +61,20 @@ disableKinds = ["taxonomy", "term"]
     source = "../docs"
     target = "assets/o4r-docs"
     files = ["! .DS_Store", "! **/.DS_Store"]
-  # Catalogs, read by the catalog shortcode (data-driven rendering).
+  # Catalogs, read by the catalog shortcode (data-driven rendering) and listed,
+  # with schemas and examples, on the machine-readable files page.
   [[module.mounts]]
     source = "../catalogs"
     target = "assets/o4r-catalogs"
+    files = ["! .DS_Store", "! **/.DS_Store"]
+  [[module.mounts]]
+    source = "../schemas"
+    target = "assets/o4r-schemas"
+    files = ["*.json", "**/*.json", "*.md", "**/*.md"]
+  [[module.mounts]]
+    source = "../examples"
+    target = "assets/o4r-examples"
+    files = ["! **/_fetched/**", "! .DS_Store", "! **/.DS_Store"]
   # Project metadata: the site summary is taken verbatim from publiccode.yml.
   [[module.mounts]]
     source = "../publiccode.yml"
@@ -93,6 +103,17 @@ disableKinds = ["taxonomy", "term"]
     unsafe = false
   [markup.goldmark.parser]
     autoHeadingIDType = "github"
+    # Block attributes are used by the theme's `pages` shortcode (list classes).
+    [markup.goldmark.parser.attribute]
+      block = true
+  [markup.goldmark.extensions]
+    # Task-list items ("- [ ]") would render as unlabelled checkboxes (WCAG 4.1.2);
+    # they stay plain text on the site.
+    taskList = false
+  [markup.highlight]
+    # Use the theme's syntax colours (variant --CODE-theme) instead of Hugo's
+    # inline default style, whose comment colour fails the contrast check.
+    noClasses = false
 
 # Manifest of all pages and their sources, consumed by
 # scripts/build_machine_readable.py (llms.txt, .md variants, roundtrip checks).
@@ -116,5 +137,10 @@ disableKinds = ["taxonomy", "term"]
   showVisitedLinks = true
   collapsibleMenu = true
   disableGeneratorVersion = true
+  # Links in content are underlined, not told apart by colour only (WCAG 1.4.1).
+  link.underline = true
+  # The copy button on inline code is 20 x 19 px, below the 24 x 24 px target
+  # size (WCAG 2.2, 2.5.8); code blocks keep their copy button.
+  disableInlineCopyToClipBoard = true
   # Base for links from the documentation to repository files (catalogs, schemas, tools).
   repoBlobURL = "https://github.com/OpenRailAssociation/oscal4rail/blob/main/"

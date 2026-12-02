@@ -1,0 +1,42 @@
+{{- /*
+SPDX-FileCopyrightText: 2021 Sören Weber
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: MIT
+
+Language switcher, adapted from hugo-theme-relearn
+(layouts/partials/sidebar/element/languageswitcher.html, MIT).
+
+Change: the theme lists only the languages a page is translated into, so a page
+that exists in English only offers no other language. This version always lists
+every language of the site; a language without a translation of the current page
+leads to the home page of that language, which says what is available there.
+*/ -}}
+{{- $siteLanguages := hugo.Sites }}
+{{- $showlangswitch := and hugo.IsMultilingual (not site.Params.disableLanguageSwitchingButton) (gt (int (len $siteLanguages)) 1) }}
+{{- if $showlangswitch }}
+  {{- $icon := .element.icon | default "language" }}
+  {{- if and $icon (not (findRE ".*?\\bfa-\\w.*?" $icon)) }}
+    {{- $icon = printf "fa-fw fas fa-%s" $icon }}
+  {{- end }}
+            <li class="R-languageswitcher">
+              <div class="padding menu-control">
+                <i class="{{ $icon }}" aria-hidden="true"></i>
+                <span>&nbsp;</span>
+                <div class="control-style">
+                  <select aria-label="{{ T "Language" }}">
+                    {{- $page := .page }}
+                    {{- $pageLang := $page.Language.Name }}
+                    {{- range $siteLanguages }}
+                      {{- $lang := .Language }}
+                      {{- $target := .Home }}
+                      {{- range $page.AllTranslations }}
+                        {{- if eq .Language.Name $lang.Name }}{{ $target = . }}{{ end }}
+                      {{- end }}
+                    <option value="{{ $lang.Name }}" data-url="{{ partial "permalink.gotmpl" (dict "to" $target) }}" lang="{{ $lang.Locale }}"{{ if eq $pageLang $lang.Name }} selected data-selected{{ end }}>{{ $lang.Label }}</option>
+                    {{- end }}
+                  </select>
+                </div>
+                <div class="clear"></div>
+              </div>
+            </li>
+{{- end }}
