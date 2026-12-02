@@ -55,11 +55,12 @@ disableKinds = ["taxonomy", "term"]
     source = "data"
     target = "data"
 
-  # Documentation sources (Markdown only), read by the content adapter.
+  # Documentation sources, read by the content adapter (Markdown files) and by
+  # the link render hook (existence check for other files, e.g. XML exports).
   [[module.mounts]]
     source = "../docs"
     target = "assets/o4r-docs"
-    files = ["*.md", "**/*.md"]
+    files = ["! .DS_Store", "! **/.DS_Store"]
   # Catalogs, read by the catalog shortcode (data-driven rendering).
   [[module.mounts]]
     source = "../catalogs"

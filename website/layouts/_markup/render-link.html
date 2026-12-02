@@ -49,7 +49,12 @@ page paths, e.g. those emitted by the `pages` shortcode).
     {{- with and $pagePath (site.GetPage (printf "/%s" $pagePath)) }}
       {{- $href = printf "%s%s" .RelPermalink $frag }}
     {{- else }}
-      {{- errorf "o4r: link %q in %s cannot be resolved (target %s)" $dest $src $target }}
+      {{- /* not a page: an existing repository file (e.g. an XML export) links to GitHub */}}
+      {{- if and (not $pagePath) (resources.Get (printf "o4r-docs/%s" $key)) }}
+        {{- $href = printf "%s%s%s" site.Params.repoBlobURL $target $frag }}
+      {{- else }}
+        {{- errorf "o4r: link %q in %s cannot be resolved (target %s)" $dest $src $target }}
+      {{- end }}
     {{- end }}
   {{- else }}
     {{- $href = printf "%s%s%s" site.Params.repoBlobURL $target $frag }}
