@@ -25,9 +25,20 @@ through their own context, so the same requirement is implemented differently in
 different teams and companies. Managing the documents takes the effort that should go
 into applying the rules.
 
-At the same time, rules grow faster than their implementation. European law, national
+## Why the next release is inevitable
+
+Governance keeps getting more complex and changes ever faster. European law, national
 law, standards, company guidelines and project requirements build on each other, change
 more often and have to be shown to be met at any time.
+
+Documents are made to be written, and somebody has to read them. With this volume and
+pace, nobody reads everything, and a compliance check against documents is practically
+impossible. What is needed today is compliance in real time: knowing at any moment which
+requirements apply, whether they are met, and what a change means.
+
+Documents cannot deliver that. The next major release of governance is therefore not an
+option but inevitable: **from governance as a document to living compliance and
+regulation.**
 
 ## The next major release: what we need tomorrow
 
@@ -48,6 +59,7 @@ The next major release of governance is therefore **code first, document second*
 
 Because the rules are code, they can be brought to where the work happens. Compliance is
 checked while a decision is being made, when a change is still cheap, and not afterwards.
+This is what makes compliance living instead of documented.
 
 OSCAL4Rail is the framework for this step. It builds on
 [NIST OSCAL](https://pages.nist.gov/OSCAL/) and adds what railway governance needs; the
