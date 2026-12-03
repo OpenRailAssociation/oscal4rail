@@ -20,7 +20,7 @@
 
 ## Amendment 2026-12-03: code first, extraction only as a draft
 
-**Deciders:** Jens Grote, Simon Freihart (confirmed by Simon Freihart's approval of the pull request that introduces this amendment)
+**Deciders:** Jens Grote, Simon Freihart
 
 **Context.** The decision above assumed that catalogs are derived from source documents
 by an extraction pipeline, and `docs/arc42.md` (TC-5) stated that the source files remain
