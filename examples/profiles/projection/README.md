@@ -44,11 +44,13 @@ python3 tools/evaluate.py profile --rules examples/profiles/projection/rules.yam
 python3 tools/validate.py --strict examples/profiles/projection/*.yaml
 
 # NIST profile resolution (compliance-trestle, optional extra: pip install -e ".[trestle]"),
-# run from this directory because trestle resolves relative hrefs against the working directory
+# run from this directory because trestle resolves relative hrefs against the working directory;
+# trestle needs a workspace directory for its cache, so use a temporary one
 cd examples/profiles/projection
-python3 -c "from pathlib import Path; from trestle.core.profile_resolver import ProfileResolver as R; \
-c = R.get_resolved_profile_catalog(Path('.').resolve(), Path('profile-b.yaml').resolve()); \
-print([x.id for g in c.groups for x in g.controls])"
+TRESTLE_ROOT=$(mktemp -d) && mkdir -p "$TRESTLE_ROOT/.trestle/cache"
+python3 -c "import sys; from pathlib import Path; from trestle.core.profile_resolver import ProfileResolver as R; \
+c = R.get_resolved_profile_catalog(Path(sys.argv[1]), Path('profile-b.yaml').resolve()); \
+print([x.id for g in c.groups for x in g.controls])" "$TRESTLE_ROOT"
 ```
 
 Resolving `profile-b.yaml` yields `ex-1.1` only, with the statement text identical to the
