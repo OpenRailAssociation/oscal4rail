@@ -26,7 +26,7 @@ SPDX-License-Identifier: Apache-2.0
 
 **Date:** <YYYY-MM-DD>
 
-**Deciders:** <names or roles>
+**Deciders:** <full names of the deciding people, as in MAINTAINERS.md; not a role>
 
 **Issue:** <#n>
 
