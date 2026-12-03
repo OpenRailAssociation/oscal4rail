@@ -539,10 +539,10 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| [ADR-001](adr/ADR-001-nist-oscal-base-standard.md) | Use NIST OSCAL as base standard | Accepted | not recorded |
-| [ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md) | Deterministic extraction without LLM (amended 2026-12-03: code first, extraction only as a draft, framework tools without LLM) | Accepted | not recorded; amended 2026-12-03 |
-| [ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md) | Chapter number as stable identifier | Accepted | not recorded |
-| [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md) | One catalog file per regulation per language | Accepted | not recorded |
+| [ADR-001](adr/ADR-001-nist-oscal-base-standard.md) | Use NIST OSCAL as base standard | Accepted | 2026-06-24 |
+| [ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md) | Deterministic extraction without LLM (amended 2026-12-03: code first, extraction only as a draft, framework tools without LLM) | Accepted | 2026-06-24; amended 2026-12-03 |
+| [ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md) | Chapter number as stable identifier | Accepted | 2026-06-24 |
+| [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md) | One catalog file per regulation per language | Accepted | 2026-06-24 |
 | [ADR-005](adr/ADR-005-law-as-code-relationship.md) | Relationship to Law-as-Code Initiatives (SPRIND/Rulemapping/OpenCode) | Accepted | 2026-06-25 |
 | [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted | 2026-06-25 |
 | [ADR-007](adr/ADR-007-tooling-foundation.md) | Tooling foundation and Framework ≠ Content: lightweight Python core; compliance-trestle as reference ecosystem; oscal-deep-diff superseded for L3 by ADR-019 (amended 2026-12-02) | Accepted | 2026-12-02 |

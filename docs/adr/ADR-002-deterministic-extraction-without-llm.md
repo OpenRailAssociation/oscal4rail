@@ -4,9 +4,9 @@
 
 **Status note:** Amended 2026-12-03: the catalog written as code is the leading source; extraction from documents produces a draft only; the framework tools stay free of LLMs (see the amendment below).
 
-**Date:** not recorded (first recorded as an embedded summary in `docs/arc42.md` §9, commit c67db98, 2026-10-12)
+**Date:** 2026-06-24, at Hack4Rail 2026, before the OpenRail incubation proposal (first recorded as an embedded summary in the arc42 of the hackathon repository [`OpenRail-Playground/A38`](https://github.com/OpenRail-Playground/A38), commit `f3f82d7`; in this repository in `docs/arc42.md` §9, commit c67db98, 2026-10-12)
 
-**Deciders:** not recorded
+**Deciders:** Jens Grote, Simon Freihart
 
 > **Provenance note (2026-12-02, [#84](https://github.com/OpenRailAssociation/oscal4rail/issues/84)).**
 > Moved from the embedded summary in `docs/arc42.md` §9 into its own file. The text below is
