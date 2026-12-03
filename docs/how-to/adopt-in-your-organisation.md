@@ -93,6 +93,9 @@ the mechanism is described in [cascade as profiles](../reference/cascade-as-prof
 Requirement text of your own (what your organisation adds) goes into your own catalog,
 not into the profile.
 
+Which of your requirements apply to a single system, and where you deviate, is a second
+use of profiles: [How-to: select and tailor with profiles](./select-and-tailor-with-profiles.md).
+
 ## 5. Run the same checks on every change
 
 Every change to a catalog is a merge or pull request. A CI-neutral script for that

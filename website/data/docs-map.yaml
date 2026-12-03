@@ -51,6 +51,7 @@ pages:
   how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
   how-to/make-rules-machine-evaluable.md: { path: guides/how-to/make-rules-machine-evaluable, weight: 7 }
   how-to/migrate-existing-governance.md: { path: guides/how-to/migrate-existing-governance, weight: 8 }
+  how-to/select-and-tailor-with-profiles.md: { path: guides/how-to/select-and-tailor-with-profiles, weight: 9, menu: "Select and tailor with profiles" }
   how-to/validate-artifacts.md: { path: guides/how-to/validate-artifacts, weight: 10 }
   how-to/generate-documents.md: { path: guides/how-to/generate-documents, weight: 20 }
   how-to/integrate-agents.md: { path: guides/how-to/integrate-agents, weight: 30 }
