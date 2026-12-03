@@ -57,6 +57,7 @@ words, the catalog declares what they mean, and the agent reads only the fixed a
 | `parameters` | MAY | calibratable, optionally dated thresholds |
 | `enforcement` | SHOULD | *how* enforced — a **list** of declared labels (`deterministic`/`decision-model`/`agentic`); a rule may be enforced several ways at once. Declaration only, evaluated at L4 |
 | `source-ref` | SHOULD | SSOT pointer (document + section); no verbatim duplication |
+| `tailorable` | MAY | whether the control of this rule may be excluded from an organisation's profile on a **risk** basis (boolean, default `false`); a dimension of its own, not part of `modality` ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md) D8, provisional while ADR-021 is Proposed) |
 | `deviations` | MAY | conflict-as-data — declaration only, status at L4 |
 | `remarks` | MAY | owner prose, always allowed; never the machine signal |
 
@@ -75,23 +76,31 @@ Obligation has two independent dimensions — do not conflate them:
 ### 3.2 Status lifecycle axis
 
 `status` carries, besides `active: bool`, a fixed `lifecycle` axis the agent reads instead
-of the owner's word:
+of the owner's word. The words are the NIST OSCAL control status values wherever the
+meaning is the same ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md)); `active` has no
+NIST word:
 
 | `lifecycle` | Meaning |
 |---|---|
-| `draft` | not yet in force |
+| `experimental` | not yet in force (until ADR-022: `draft`) |
 | `active` | in force |
 | `deprecated` | still binding for existing (legacy) systems, **not** to be used for new ones |
 | `superseded` | replaced by another rule; carries `superseded-by: <rule-id>` |
 | `withdrawn` | retired without replacement |
 
 `active: bool` and `lifecycle` are consistent by convention (`active` is `true` for
-`draft`/`active`/`deprecated` where the rule may still bind something, and `false` for
+`experimental`/`active`/`deprecated` where the rule may still bind something, and `false` for
 `withdrawn`; `superseded` depends on whether the superseding rule carries the obligation).
 A `deprecated` rule is the typical legacy case: pair it with an `applies-when` that
 restricts it to legacy scope, so the rule stays in force only where it must. This axis is
-what the Change Impact Layer (L3) reads to classify a change as `deprecated` / `superseded`
-/ `withdrawn` (see [change-format](./change-format.md) §4.3).
+what the Change Impact Layer (L3) reads to classify a change of a rule's lifecycle (see
+[change-format](./change-format.md) §4.3).
+
+**Rule status and control status are two lifecycles.** The rule status says whether a rule
+is in force; validity is taken from the rules layer. The control status
+([catalog-format.md §7.1](./catalog-format.md)) says what happened to the catalog entry.
+Neither is derived from the other, and the validator does not check whether they fit
+together (content, ADR-019 D8).
 
 ### 3.3 Why this is both owner-defined and agent-interpretable
 
@@ -217,11 +226,29 @@ Run the rule-set through `oscal4rail validate`:
    - every `rule-group.member` resolves to a `rule-id`;
    - every `rule-id` is unique within the rule-set;
    - every `applies-when.expression` parses under Subset v1 (§5.2);
-   - every `param('<id>')` an expression reads is declared in `rule-set.parameters`.
+   - every `param('<id>')` an expression reads is declared in `rule-set.parameters`;
+   - if the catalog declares its dimensions ([catalog-format.md §6.3](./catalog-format.md)):
+     every `context('<dimension>')` names a declared dimension or an ordinal scale of the
+     rule-set, and the L1 applicability agrees with `applies-when` (§7.1).
 
-   Not checked: whether a `context('<dimension>')` names an existing dimension. The
-   dimensions come from the catalog's applicability `class` path (§4), and the catalog
-   format does not yet declare their names in a machine-readable place.
+### 7.1 L1 applicability and L2 `applies-when` must agree (#114)
+
+The catalog's static `applicability` matrix and a rule's `applies-when` can state the same
+fact twice: `class: stop.rail` and `context('location') = 'stop' and
+context('transport') = 'rail'`. **The rule-set governs the evaluation**
+([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md) D1); **a disagreement is an
+error**, so that the two cannot drift apart unnoticed. The owner decides which side to
+correct; the validator does not judge which side is right.
+
+The comparison runs over the finite context space of the catalog: its declared dimensions
+and the values its classes use. For each control with both L1 classes and in-force rules
+whose `applies-when` reads only declared dimensions, every point of the space must be named
+by the L1 classes exactly when one of the rules applies there. Reported in both
+directions: the catalog names a context where the rules do not apply, or the rules apply
+where the catalog names none. Outside the comparison by definition, with a note in the
+validation report: a rule that also reads a parameter or another dimension (it states a
+condition L1 cannot express), and any rule-set whose catalog declares no dimensions. A
+control with L1 classes but no rule, or a rule without `applies-when`, is not compared.
 
 ## 8. Rule quality is measured, not asserted
 
@@ -229,5 +256,3 @@ This format is a hypothesis until an agent decides applicability correctly again
 rule set built in it. Build a **golden set** (inputs with known expected outcomes), have
 an agent evaluate, and measure the hit rate. This is assessment/tool work (L4 /
 [ADR-015](../adr/ADR-015-oscal-agent-tooling-landscape.md) class), tracked separately.
-
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).

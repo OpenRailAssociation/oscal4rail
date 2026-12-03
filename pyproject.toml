@@ -29,6 +29,11 @@ dependencies = [
 test = [
     "pytest==9.2.0",
 ]
+# NIST profile resolution for the projection example tests (reference ecosystem, ADR-007).
+# Not needed by the tools themselves; the tests that use it are skipped without it.
+trestle = [
+    "compliance-trestle==5.2.1; python_version >= '3.11'",
+]
 
 [build-system]
 requires = ["setuptools>=77"]

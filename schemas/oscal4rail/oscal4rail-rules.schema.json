@@ -89,7 +89,7 @@
             },
             "status": {
               "type": "object",
-              "description": "Lifecycle. Each declared label maps to: active (bool).",
+              "description": "Rule lifecycle. Each declared label maps to: active (bool) and optionally the fixed lifecycle axis (ADR-018 point 8, ADR-022).",
               "minProperties": 1,
               "additionalProperties": {
                 "$ref": "#/$defs/status-binding"
@@ -192,9 +192,9 @@
         },
         "lifecycle": {
           "type": "string",
-          "description": "Fixed framework lifecycle axis for a status label. 'active' = in force; 'draft' = not yet in force; 'deprecated' = still binding for existing (legacy) systems but not for new ones; 'superseded' = replaced by another rule (see superseded-by); 'withdrawn' = retired without replacement.",
+          "description": "Fixed framework lifecycle axis for a status label, aligned with the NIST OSCAL control status values (ADR-022). 'experimental' = not yet in force (NIST: a pilot or proposed control; not yet required); 'active' = in force (no NIST word); 'deprecated' = still binding for existing (legacy) systems but not for new ones; 'superseded' = replaced by another rule (see superseded-by); 'withdrawn' = retired without replacement. The rule status is a lifecycle of its own, separate from the control status prop in the catalog.",
           "enum": [
-            "draft",
+            "experimental",
             "active",
             "deprecated",
             "superseded",
@@ -203,9 +203,15 @@
         },
         "superseded-by": {
           "type": "string",
+          "minLength": 1,
           "description": "When lifecycle is 'superseded': the rule-id of the rule that replaces this one."
         }
-      }
+      },
+      "if": {
+        "properties": { "lifecycle": { "const": "superseded" } },
+        "required": ["lifecycle"]
+      },
+      "then": { "required": ["superseded-by"] }
     },
     "enforcement-binding": {
       "type": "object",
@@ -365,6 +371,10 @@
               "type": "string"
             }
           }
+        },
+        "tailorable": {
+          "type": "boolean",
+          "description": "Whether an organisation may exclude the control of this rule from its profile on a risk basis (ADR-021 D8). A dimension of its own, separate from modality (strength). Default: false (not tailorable on a risk basis). A deviation on an authority basis is governed by the authority floor, not by this field. Declaration only; evaluated in Layer 4."
         },
         "deviations": {
           "type": "array",

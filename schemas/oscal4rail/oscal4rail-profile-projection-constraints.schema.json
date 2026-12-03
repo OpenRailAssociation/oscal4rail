@@ -1,0 +1,327 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/OpenRailAssociation/oscal4rail/schemas/oscal4rail/oscal4rail-profile-projection-constraints.schema.json",
+  "title": "OSCAL4Rail Projection Profile Constraints (additive over the NIST OSCAL Profile)",
+  "description": "Standalone constraint schema for an OSCAL4Rail projection profile (ADR-021): a generated profile A, derived from a rule-set and a complete context, or an organisational profile B that imports A and carries the tailoring with decision records. Checked in addition to (not instead of) the NIST OSCAL Profile schema, as a second validation pass. It closes the path by which profile resolution could change the verbatim statement: no alters/removes, alters/adds carry props only, no set-parameters. A projection profile is recognised by the metadata prop profile-kind; a cascade profile without it is checked by oscal4rail-profile-cascade-constraints.schema.json. Cross-artifact checks (the imported A exists and is generated, roles and parties of a decision record are declared in the profile basis, every exclusion has a record) are made by the validator, not by this schema. See docs/reference/profile-projection.md and ADR-021. Like the other constraint schemas, this deliberately does NOT $ref the NIST schema (two-pass validation).",
+  "type": "object",
+  "required": ["profile"],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "required": ["metadata", "imports"],
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "required": ["props"],
+          "properties": {
+            "props": {
+              "type": "array",
+              "contains": { "$ref": "#/$defs/prop-profile-kind" },
+              "items": { "$ref": "#/$defs/metadata-prop" }
+            }
+          }
+        },
+        "imports": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["href"],
+            "properties": { "href": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "modify": {
+          "type": "object",
+          "description": "ADR-021 D3: set-parameters is not used by a projection profile; parameters are rule-set data.",
+          "not": { "required": ["set-parameters"] },
+          "properties": {
+            "alters": { "type": "array", "items": { "$ref": "#/$defs/alteration" } }
+          }
+        },
+        "back-matter": {
+          "type": "object",
+          "properties": {
+            "resources": { "type": "array", "items": { "$ref": "#/$defs/resource" } }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "A generated profile A names its source: the rule-set (href and version), the complete context and the evaluation date (ADR-021 D2).",
+          "if": { "$ref": "#/$defs/is-generated" },
+          "then": {
+            "properties": {
+              "metadata": {
+                "properties": {
+                  "props": {
+                    "allOf": [
+                      { "contains": { "$ref": "#/$defs/prop-rule-set-href" } },
+                      { "contains": { "$ref": "#/$defs/prop-rule-set-version" } },
+                      { "contains": { "$ref": "#/$defs/prop-evaluation-date" } },
+                      { "contains": { "$ref": "#/$defs/prop-context" } }
+                    ]
+                  }
+                }
+              },
+              "imports": {
+                "items": { "required": ["href", "include-controls"] }
+              }
+            }
+          }
+        },
+        {
+          "description": "An organisational profile B names the generated profile A it imports (ADR-021 D1).",
+          "if": { "$ref": "#/$defs/is-organisational" },
+          "then": {
+            "properties": {
+              "metadata": {
+                "properties": {
+                  "props": { "contains": { "$ref": "#/$defs/prop-generated-profile-uuid" } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "o4r-ns": {
+      "description": "The OSCAL4Rail extension namespace (catalog-format.md section 5).",
+      "const": "https://github.com/OpenRailAssociation/oscal4rail/ns"
+    },
+    "o4r-prop-named": {
+      "description": "Helper: an O4R prop with a given name (used through allOf with a name const).",
+      "type": "object",
+      "required": ["name", "ns", "value"],
+      "properties": {
+        "ns": { "$ref": "#/$defs/o4r-ns" },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    },
+    "prop-profile-kind": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        {
+          "properties": {
+            "name": { "const": "profile-kind" },
+            "value": { "enum": ["generated", "organisational"] }
+          }
+        }
+      ]
+    },
+    "is-generated": {
+      "properties": {
+        "metadata": {
+          "properties": {
+            "props": {
+              "contains": {
+                "properties": {
+                  "name": { "const": "profile-kind" },
+                  "ns": { "$ref": "#/$defs/o4r-ns" },
+                  "value": { "const": "generated" }
+                },
+                "required": ["name", "ns", "value"]
+              }
+            }
+          },
+          "required": ["props"]
+        }
+      },
+      "required": ["metadata"]
+    },
+    "is-organisational": {
+      "properties": {
+        "metadata": {
+          "properties": {
+            "props": {
+              "contains": {
+                "properties": {
+                  "name": { "const": "profile-kind" },
+                  "ns": { "$ref": "#/$defs/o4r-ns" },
+                  "value": { "const": "organisational" }
+                },
+                "required": ["name", "ns", "value"]
+              }
+            }
+          },
+          "required": ["props"]
+        }
+      },
+      "required": ["metadata"]
+    },
+    "prop-rule-set-href": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "rule-set-href" } } }]
+    },
+    "prop-rule-set-version": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "rule-set-version" } } }]
+    },
+    "prop-evaluation-date": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        { "properties": { "name": { "const": "evaluation-date" }, "value": { "format": "date" } } }
+      ]
+    },
+    "prop-context": {
+      "description": "One dimension of the complete context: class = the dimension, value = its value (ADR-021 D2).",
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        {
+          "required": ["class"],
+          "properties": { "name": { "const": "context" }, "class": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "prop-generated-profile-uuid": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "generated-profile-uuid" } } }]
+    },
+    "metadata-prop": {
+      "description": "Conditional checks on the projection props in the O4R namespace; other props are not constrained here.",
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "properties": { "name": { "const": "profile-kind" } }, "required": ["name"] },
+          "then": { "$ref": "#/$defs/prop-profile-kind" }
+        },
+        {
+          "if": { "properties": { "name": { "const": "context" } }, "required": ["name"] },
+          "then": { "$ref": "#/$defs/prop-context" }
+        },
+        {
+          "if": { "properties": { "name": { "const": "evaluation-date" } }, "required": ["name"] },
+          "then": { "$ref": "#/$defs/prop-evaluation-date" }
+        }
+      ]
+    },
+    "alteration": {
+      "type": "object",
+      "description": "ADR-021 D3: a projection profile never removes anything from a control, and adds props only. This keeps the verbatim statement and the control title unchanged on resolution.",
+      "required": ["control-id", "adds"],
+      "not": { "required": ["removes"] },
+      "properties": {
+        "control-id": { "type": "string", "minLength": 1 },
+        "adds": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/addition" } }
+      }
+    },
+    "addition": {
+      "type": "object",
+      "description": "An addition carries props only (and may say where to put them); never parts, title, params or links.",
+      "required": ["props"],
+      "additionalProperties": false,
+      "properties": {
+        "position": { "type": "string" },
+        "by-id": { "type": "string" },
+        "props": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/classification-prop" } }
+      }
+    },
+    "classification-prop": {
+      "description": "The classification of a selected control (ADR-021 D2). Checked when the prop is in the O4R namespace; the values come from the rule and its declared axes.",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": { "name": { "enum": ["binding", "tailorable"] }, "ns": { "$ref": "#/$defs/o4r-ns" } },
+            "required": ["name", "ns"]
+          },
+          "then": { "properties": { "value": { "enum": ["true", "false"] } } }
+        },
+        {
+          "if": {
+            "properties": { "name": { "const": "polarity" }, "ns": { "$ref": "#/$defs/o4r-ns" } },
+            "required": ["name", "ns"]
+          },
+          "then": { "properties": { "value": { "enum": ["required", "forbidden"] } } }
+        },
+        {
+          "if": {
+            "properties": { "name": { "const": "rank" }, "ns": { "$ref": "#/$defs/o4r-ns" } },
+            "required": ["name", "ns"]
+          },
+          "then": { "properties": { "value": { "type": "string", "pattern": "^[1-9][0-9]*$" } } }
+        }
+      ]
+    },
+    "resource": {
+      "description": "A back-matter resource. If it carries o4r-artifact = tailoring-decision, it is a decision record (ADR-021 D6) and every required field must be present.",
+      "type": "object",
+      "if": {
+        "properties": {
+          "props": {
+            "contains": {
+              "properties": {
+                "name": { "const": "o4r-artifact" },
+                "ns": { "$ref": "#/$defs/o4r-ns" },
+                "value": { "const": "tailoring-decision" }
+              },
+              "required": ["name", "ns", "value"]
+            }
+          }
+        },
+        "required": ["props"]
+      },
+      "then": { "$ref": "#/$defs/decision-record" }
+    },
+    "decision-record": {
+      "type": "object",
+      "required": ["uuid", "description", "props"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "props": {
+          "type": "array",
+          "allOf": [
+            { "contains": { "$ref": "#/$defs/record-control-id" } },
+            { "contains": { "$ref": "#/$defs/record-catalog-version" } },
+            { "contains": { "$ref": "#/$defs/record-basis" } },
+            { "contains": { "$ref": "#/$defs/record-responsible-role" } },
+            { "contains": { "$ref": "#/$defs/record-responsible-party" } },
+            { "contains": { "$ref": "#/$defs/record-decision-date" } },
+            { "contains": { "$ref": "#/$defs/record-profile-version" } },
+            { "contains": { "$ref": "#/$defs/record-signed-off-by" } },
+            { "contains": { "$ref": "#/$defs/record-signed-off-date" } }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "description": "A risk basis names the risk class of the system.",
+          "if": { "$ref": "#/$defs/has-risk-basis" },
+          "then": { "properties": { "props": { "contains": { "$ref": "#/$defs/record-risk-class" } } } }
+        },
+        {
+          "description": "An authority basis names the authority role.",
+          "if": { "$ref": "#/$defs/has-authority-basis" },
+          "then": { "properties": { "props": { "contains": { "$ref": "#/$defs/record-authority-role" } } } }
+        }
+      ]
+    },
+    "has-risk-basis": {
+      "properties": { "props": { "contains": { "properties": { "name": { "const": "basis" }, "value": { "const": "risk" } }, "required": ["name", "value"] } } },
+      "required": ["props"]
+    },
+    "has-authority-basis": {
+      "properties": { "props": { "contains": { "properties": { "name": { "const": "basis" }, "value": { "const": "authority" } }, "required": ["name", "value"] } } },
+      "required": ["props"]
+    },
+    "record-control-id": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "control-id" } } }] },
+    "record-catalog-version": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "catalog-version" } } }] },
+    "record-basis": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "basis" }, "value": { "enum": ["risk", "authority"] } } }]
+    },
+    "record-responsible-role": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "responsible-role" } } }] },
+    "record-responsible-party": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "responsible-party" }, "value": { "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[45][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } } }]
+    },
+    "record-decision-date": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "decision-date" }, "value": { "format": "date" } } }]
+    },
+    "record-profile-version": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "profile-version" } } }] },
+    "record-signed-off-by": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "signed-off-by" }, "value": { "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[45][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } } }]
+    },
+    "record-signed-off-date": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "signed-off-date" }, "value": { "format": "date" } } }]
+    },
+    "record-risk-class": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "risk-class" } } }] },
+    "record-authority-role": { "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "authority-role" } } }] }
+  }
+}

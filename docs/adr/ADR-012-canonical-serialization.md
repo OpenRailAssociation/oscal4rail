@@ -2,7 +2,11 @@
 
 **Status:** Accepted
 
-**Date:** 2026-10-16
+**Status note:** Amended 2026-11-10: the canonical-format rule extended to tool-generated reports — see Decision point 5.
+
+**Relations:** amends [ADR-013](./ADR-013-validator-consolidation.md)
+
+**Date:** 2026-10-16 (amended 2026-11-10)
 
 **Deciders:** Jens Grote
 
@@ -75,11 +79,38 @@ machine-readable" must not replace fidelity to a single source of truth).
    `catalogs/<regulation>/<lang>/` — see `docs/reference/catalog-format.md` §4, §8.
    The `.en`/`.de` filename suffix convention applies **only to prose docs**
    (Markdown), not to OSCAL artifacts or schemas.
+5. **Tool-generated outputs follow the same canonical rule (amended 2026-11-10).**
+   Where a framework tool emits a machine-readable report or output (e.g. the
+   `tools/validate.py` validation report), the machine-readable serialization is
+   **YAML** — the one leading format — never a second machine format such as JSON.
+   A human-readable companion is **Markdown** (`<name>.validation.md`); the
+   machine-readable report is **YAML** (`<name>.validation.yaml`). This keeps the
+   intent "always one machine format" true for the framework's own outputs, not only
+   for instance artifacts, and avoids silently mixing JSON and YAML. Rationale:
+   consistency (one format to read and diff) and Goodhart protection — the framework
+   must practise the single-format rule it specifies. Schemas remain JSON Schema
+   (point 3): that is the standard's own format, not a serialization choice.
 
 ### Scope note (Framework ≠ Content, ADR-007)
 
 This ADR fixes the *mechanism* (which serialization leads, which tool converts). It
 does not change any catalog content.
+
+**The framework stays a framework.** This canonical-serialization rule binds the
+*framework's own* artifacts and outputs only. How an implementing organization
+serializes *its* artifacts is left to that organization: JSON, XML and YAML are
+equally valid there (OSCAL's three interchangeable serializations). The framework
+neither requires nor privileges one for consumers; "YAML is canonical" is an internal
+convention for what OSCAL4Rail itself authors and ships, not a restriction on use.
+
+**Framework verification tools always work with YAML.** The framework's own tools
+(`tools/validate.py`, `tools/change.py`, `tools/generate_doc.py`) treat YAML as their
+canonical working and output serialization — generated machine-readable output is YAML
+(`*.validation.yaml`, change notifications), human-readable output is Markdown. A tool
+MAY *read* input in JSON/XML (consumer freedom, above), but its own working/output
+format is YAML. A third-party NIST reader that requires JSON internally (e.g.
+`compliance-trestle`) is an external tool, not a framework output; converting to JSON
+to feed it is that tool's implementation detail, not a framework serialization.
 
 ## Alternatives
 

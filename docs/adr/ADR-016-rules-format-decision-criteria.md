@@ -1,6 +1,10 @@
 # ADR-016: Decision Criteria and Scoring Method for the Rules-Layer Format Selection
 
-**Status:** Accepted (grid + candidate analyses complete, 2026-10-29)
+**Status:** Accepted
+
+**Status note:** Grid + candidate analyses complete, 2026-10-29.
+
+**Relations:** amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md); refined-by [ADR-018](./ADR-018-rules-format-oscal-native.md)
 
 **Date:** 2026-10-27 (grid) · 2026-10-29 (analyses complete, K4 un-parked)
 

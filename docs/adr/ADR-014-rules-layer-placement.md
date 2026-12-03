@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Relations:** amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md)
+
 **Date:** 2026-10-27
 
 **Deciders:** Jens Grote

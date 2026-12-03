@@ -1,0 +1,54 @@
+rule-set:
+  metadata:
+    title: OSCAL4Rail projection example — illustrative rule-set
+    version: '1.0'
+    oscal-version: 1.2.3
+    last-modified: '2026-12-02T12:00:00Z'
+    remarks: Illustrative rule-set over examples/rules/example-catalog.yaml for the profile
+      projection example (ADR-021). Contexts, scale values and rules are placeholders, not
+      the content of any organisation or regulation.
+  catalog-ref:
+    catalog-uuid: 27f245eb-a31a-59b7-a954-6065fff1bda1
+    href: ../../rules/example-catalog.yaml
+  vocabularies:
+    modality:
+      binding:
+        binding: true
+        rank: 1
+        polarity: required
+      recommended:
+        binding: false
+        rank: 2
+        polarity: required
+    status:
+      active:
+        active: true
+        lifecycle: active
+    ordinal-scales:
+      protection:
+      - normal
+      - high
+      - very-high
+  rules:
+  - rule-id: ex-1.1
+    control-id: ex-1.1
+    modality: binding
+    status: active
+    applies-when:
+      expression: context('location') = 'stop' and context('transport') = 'rail'
+      description: Applies at rail stops.
+  - rule-id: ex-1.2
+    control-id: ex-1.2
+    modality: recommended
+    status: active
+    tailorable: true
+    applies-when:
+      expression: context('location') = 'vehicle-interior' or context('protection') >= 'high'
+      description: Applies in vehicles, and everywhere from protection 'high' on.
+  - rule-id: ex-1.3
+    control-id: ex-1.3
+    modality: binding
+    status: active
+    applies-when:
+      expression: context('protection') >= 'high'
+      description: Applies from protection 'high' on.

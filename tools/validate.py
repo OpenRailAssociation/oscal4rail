@@ -28,8 +28,8 @@ Additionally compares the artifact's `oscal-version` against the pinned tag
 enforced: a mismatch is a report finding and does not fail the run.
 
 A full run report is written beside the validated file in both Markdown
-(human-readable) and JSON (machine-/agent-readable):
-  <file>.validation.md  and  <file>.validation.json
+(human-readable) and YAML (machine-/agent-readable, ADR-012):
+  <file>.validation.md  and  <file>.validation.yaml
 
 Exit code: 0 if every file passes; non-zero if any NIST pass fails, or any
 O4R pass fails while --strict is set. Skips and oscal-version mismatches do
@@ -50,7 +50,6 @@ import yaml
 from jsonschema import Draft7Validator
 
 import metapath_subset
-import yaml  # noqa: F401 - kept so this module merges cleanly with the YAML report writer (#89)
 
 from o4r_common import NIST_DIR, REPO_ROOT, iter_controls, pinned_oscal_version
 from o4r_common import load_document as load_data
@@ -73,17 +72,31 @@ NIST_SCHEMA_MAP = {
 O4R_SCHEMA_MAP = {
     "catalog": "oscal4rail-catalog-constraints.schema.json",
     "profile": "oscal4rail-profile-cascade-constraints.schema.json",
+    "projection-profile": "oscal4rail-profile-projection-constraints.schema.json",
     "rule-set": "oscal4rail-rules.schema.json",
     "change-report": "oscal4rail-change.schema.json",
+    "profile-basis": "oscal4rail-profile-basis.schema.json",
+    "assessment-results": "oscal4rail-assessment.schema.json",
+    "context": "oscal4rail-context.schema.json",
 }
+
+# O4R-native roots whose `metadata` is the NIST metadata assembly: their NIST pass
+# checks that metadata against the pinned NIST definition (ADR-021 D5).
+NIST_METADATA_ROOTS = {"profile-basis": ("oscal-profile.json", "oscal-profile-oscal-metadata:metadata")}
 
 # A NIST mapping-collection is an OSCAL4Rail change report (ADR-019) if one of its
 # mappings carries this marker prop; otherwise it is an ordinary control mapping.
 CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 
+# The default OSCAL namespace of a prop without `ns`.
+NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
+
+# The OSCAL4Rail extension namespace (catalog-format.md section 5).
+O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
-O4R_NATIVE_ROOTS = {"rule-set"}
+O4R_NATIVE_ROOTS = {"rule-set", "profile-basis", "context"}
 
 
 # Patterns with Unicode property classes (\p{L}, \p{N}) are not supported by the
@@ -146,9 +159,13 @@ def detect_subtype(data: dict, model: str) -> str:
     """Refine the model to the artifact subtype that selects the O4R constraints.
 
     mapping-collection: `change-report` if any mapping carries the marker prop
-    (`o4r-artifact: change-report`), else `control-mapping`. Every other model is
-    its own subtype.
+    (`o4r-artifact: change-report`), else `control-mapping`.
+    profile: `projection-profile` if its metadata carries the O4R prop
+    `profile-kind` (ADR-021 D12), else `profile` (a cascade profile).
+    Every other model is its own subtype.
     """
+    if model == "profile":
+        return "projection-profile" if _o4r_prop(_metadata_props(data, model), "profile-kind") else "profile"
     if model != "mapping-collection":
         return model
     root = data.get(model)
@@ -159,6 +176,25 @@ def detect_subtype(data: dict, model: str) -> str:
             if isinstance(prop, dict) and all(prop.get(k) == v for k, v in CHANGE_REPORT_MARKER.items()):
                 return "change-report"
     return "control-mapping"
+
+
+def _metadata_props(data: dict, model: str) -> list:
+    root = data.get(model)
+    meta = root.get("metadata") if isinstance(root, dict) else None
+    props = meta.get("props") if isinstance(meta, dict) else None
+    return props if isinstance(props, list) else []
+
+
+def _o4r_prop(props: list, name: str) -> str | None:
+    """The value of the first prop with this name in the O4R namespace, or None."""
+    for prop in props or []:
+        if isinstance(prop, dict) and prop.get("name") == name and prop.get("ns") == O4R_NS:
+            return prop.get("value")
+    return None
+
+
+def _o4r_props(props: list, name: str) -> list[dict]:
+    return [p for p in props or [] if isinstance(p, dict) and p.get("name") == name and p.get("ns") == O4R_NS]
 
 
 def separation_violation(data: dict) -> str | None:
@@ -214,6 +250,11 @@ def catalog_consistency(data: dict) -> list[str]:
             reported.add(cid)
         seen.add(cid)
         props = control.get("props")
+        status_props = [p for p in props if isinstance(p, dict) and p.get("name") == "status"
+                        and p.get("ns", NIST_OSCAL_NS) == NIST_OSCAL_NS] if isinstance(props, list) else []
+        if len(status_props) > 1:
+            errors.append(f"[control {cid}] more than one status prop; a control states one lifecycle "
+                          "(catalog-format.md section 7.1, ADR-022)")
         for prop in props if isinstance(props, list) else []:
             if not isinstance(prop, dict) or prop.get("name") != "source-chapter":
                 continue
@@ -229,6 +270,20 @@ def catalog_consistency(data: dict) -> list[str]:
 
 # A well-formed ISO 639 language code: two letters (639-1) or three (639-2/-3).
 _ISO_639_SHAPE = re.compile(r"[a-z]{2,3}")
+
+
+def publication_violations(data: dict, previous: dict) -> list[str]:
+    """No control id of the previous published version disappears (ADR-022, Decision point 6).
+
+    A control is retired with the NIST `status` prop, never deleted. Which version
+    counts as "previous published" is the caller's input, not decided here.
+    """
+    current = {c.get("id") for c in iter_controls(data)}
+    missing = sorted(c.get("id") for c in iter_controls(previous)
+                     if isinstance(c.get("id"), str) and c.get("id") not in current)
+    return [f"[control {cid}] present in the previous published version but missing; a control is "
+            "retired with the status prop, never deleted (catalog-format.md section 7.1, ADR-022)"
+            for cid in missing]
 
 
 def reference_language_violations(data: dict) -> list[str]:
@@ -255,6 +310,92 @@ def reference_language_violations(data: dict) -> list[str]:
             "[catalog.metadata.props] reference-language 'all' MUST NOT be combined with other "
             f"reference-language values (found: {', '.join(repr(v) for v in values)}) (ADR-017)")
     return errors
+
+
+def catalog_dimensions(catalog_doc: dict) -> list[str]:
+    """The declared context dimensions of a catalog, in class-path order (catalog-format.md 6.3)."""
+    props = ((catalog_doc.get("catalog") or {}).get("metadata") or {}).get("props") or []
+    return [p.get("value") for p in _o4r_props(props, "applicability-dimension")]
+
+
+def applicability_agreement(rule_set: dict, catalog_doc: dict) -> tuple[list[str], list[str]]:
+    """L1 applicability and L2 applies-when must not disagree (#114).
+
+    The rule-set governs the evaluation (ADR-021 D1); stating the same fact twice
+    differently is an error, so that the two cannot drift apart unnoticed. Compared are
+    the contexts only, over the finite space of the catalog's declared dimensions and
+    the values its classes use. A rule that also reads a parameter or another dimension
+    states a condition L1 cannot express; it is outside the comparison, and the report
+    says so in a note. The check says that the declarations disagree, not which side is
+    right. Returns (errors, notes).
+    """
+    import itertools
+
+    import evaluate
+
+    errs: list[str] = []
+    notes: list[str] = []
+    dims = catalog_dimensions(catalog_doc)
+    if not dims:
+        if any((r.get("applies-when") or {}).get("expression") for r in rule_set.get("rules") or []):
+            notes.append("L1/L2 applicability agreement not compared: the catalog declares no "
+                         "applicability-dimension (catalog-format.md section 6.3)")
+        return errs, notes
+    scales = set(((rule_set.get("vocabularies") or {}).get("ordinal-scales") or {}))
+    controls = {c.get("id"): c for c in iter_controls(catalog_doc)}
+    values: dict[str, set] = {d: set() for d in dims}
+    classes: dict[str, set] = {}
+    for cid, control in controls.items():
+        for prop in control.get("props") or []:
+            if prop.get("name") != "applicability" or not isinstance(prop.get("class"), str):
+                continue
+            parts = prop["class"].split(".")
+            if len(parts) != len(dims):
+                errs.append(f"[control {cid}] applicability class '{prop['class']}' has {len(parts)} segment(s); "
+                            f"the catalog declares {len(dims)} dimension(s) ({', '.join(dims)})")
+                continue
+            classes.setdefault(cid, set()).add(tuple(parts))
+            for d, v in zip(dims, parts):
+                values[d].add(v)
+    by_control: dict[str, list[dict]] = {}
+    for rule in rule_set.get("rules") or []:
+        expression = (rule.get("applies-when") or {}).get("expression")
+        if not isinstance(expression, str):
+            continue
+        lint = metapath_subset.lint(expression)
+        if lint.errors:
+            continue  # reported by the Subset v1 check
+        for name in dict.fromkeys(lint.context_refs):
+            if name not in dims and name not in scales:
+                errs.append(f"rule {rule.get('rule-id')}: context('{name}') is neither an applicability-dimension "
+                            "of the catalog nor an ordinal scale of the rule-set")
+        if set(lint.context_refs) <= set(dims) and not lint.param_refs:
+            by_control.setdefault(rule.get("control-id"), []).append(rule)
+        elif rule.get("control-id") in classes:
+            notes.append(f"rule {rule.get('rule-id')}: outside the L1/L2 applicability comparison "
+                         "(it reads a parameter or a dimension the catalog does not declare)")
+    in_force = {label for label, b in ((rule_set.get("vocabularies") or {}).get("status") or {}).items()
+                if (b or {}).get("lifecycle") in evaluate.IN_FORCE}
+    space = list(itertools.product(*(sorted(values[d]) for d in dims)))
+    for cid in sorted(set(classes) & set(by_control)):
+        rules = [r for r in by_control[cid] if r.get("status") in in_force]
+        if not rules:
+            continue
+        for point in space:
+            context = dict(zip(dims, point))
+            try:
+                l2 = any(evaluate._Evaluator(rule_set, context, "9999-12-31").eval(
+                    metapath_subset.parse(r["applies-when"]["expression"])) for r in rules)
+            except evaluate.EvaluationError as exc:
+                errs.append(f"[control {cid}] applies-when cannot be evaluated for the comparison: {exc}")
+                break
+            l1 = point in classes[cid]
+            if l1 != l2:
+                where = ".".join(point)
+                errs.append(f"[control {cid}] L1 and L2 disagree for context {where}: "
+                            + ("the catalog's applicability names it, the rules do not apply there"
+                               if l1 else "the rules apply there, the catalog's applicability does not name it"))
+    return errs, notes
 
 
 def ruleset_consistency(data: dict, rule_set_path: Path) -> list[str]:
@@ -359,25 +500,355 @@ def _run_schema(schema_path: Path, data: dict) -> tuple[list[str], dict[str, int
         # error instead, so the message names the offending value.
         cause = jsonschema.exceptions.best_match([e]) if e.context else e
         loc = ".".join(str(p) for p in cause.absolute_path) or "(root)"
+        message = cause.message
+        # A failed `contains` only lists the items; name the item that was expected.
+        if cause.validator == "contains" and isinstance(cause.validator_value, dict):
+            ref = cause.validator_value.get("$ref", "")
+            if ref:
+                message = f"no item matches the required '{ref.rsplit('/', 1)[-1]}'; {message}"
+        out.append(f"[{loc}] {message}")
+    return out, skipped
+
+
+def _run_nist_definition(schema_path: Path, definition: str, instance, location: str
+                         ) -> tuple[list[str], dict[str, int]]:
+    """Validate `instance` against one definition of a pinned NIST schema."""
+    if instance is None:
+        return [f"[{location}] missing"], {}
+    with open(schema_path, encoding="utf-8") as f:
+        nist = json.load(f)
+    wrapper = {"$schema": nist.get("$schema"), "definitions": nist["definitions"],
+               "$ref": f"#/definitions/{definition}"}
+    skipped: dict[str, int] = {}
+    validator = _make_validator(skipped)(wrapper, format_checker=Draft7Validator.FORMAT_CHECKER)
+    out = []
+    for e in sorted(validator.iter_errors(instance), key=lambda e: [str(p) for p in e.absolute_path]):
+        cause = jsonschema.exceptions.best_match([e]) if e.context else e
+        loc = ".".join([location] + [str(p) for p in cause.absolute_path])
         out.append(f"[{loc}] {cause.message}")
     return out, skipped
 
 
-def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
+def profile_basis_consistency(data: dict, path: Path) -> list[str]:
+    """Cross-checks of a profile basis (ADR-021 D5, D7) that JSON Schema cannot express."""
+    errs: list[str] = []
+    basis = data.get("profile-basis") or {}
+    meta = basis.get("metadata") or {}
+    roles = {r.get("id") for r in meta.get("roles") or [] if isinstance(r, dict)}
+    parties = {p.get("uuid") for p in meta.get("parties") or [] if isinstance(p, dict)}
+    for rp in meta.get("responsible-parties") or []:
+        if rp.get("role-id") not in roles:
+            errs.append(f"responsible-party: role-id '{rp.get('role-id')}' is not a role of the profile basis")
+        for uuid in rp.get("party-uuids") or []:
+            if uuid not in parties:
+                errs.append(f"responsible-party {rp.get('role-id')}: party '{uuid}' is not a party of the profile basis")
+    for role in meta.get("roles") or []:
+        values: dict[str, list[str]] = {}
+        for prop in role.get("props") or []:
+            if prop.get("ns") == O4R_NS:
+                values.setdefault(prop.get("name"), []).append(str(prop.get("value")))
+        for single in ("authority-basis", "authority-level", "valid-from", "valid-until"):
+            if len(values.get(single, [])) > 1:
+                errs.append(f"role {role.get('id')}: more than one '{single}' prop")
+        start, end = values.get("valid-from", [None])[0], values.get("valid-until", [None])[0]
+        if start and end and end < start:
+            errs.append(f"role {role.get('id')}: valid-until {end} is before valid-from {start}")
+        if "*" in values.get("authority-scope", []) and len(values["authority-scope"]) > 1:
+            errs.append(f"role {role.get('id')}: authority-scope '*' MUST NOT be combined with control ids")
+    classes = (basis.get("risk-classes") or {})
+    if not classes:
+        return errs
+    if classes.get("defined-by-role") not in roles:
+        errs.append(f"risk-classes.defined-by-role '{classes.get('defined-by-role')}' is not a role of the profile basis")
+    seen: set = set()
+    for cls in classes.get("classes") or []:
+        if cls.get("id") in seen:
+            errs.append(f"risk class '{cls.get('id')}': duplicate id")
+        seen.add(cls.get("id"))
+    ref = basis.get("rule-set-ref") or {}
+    rs_path = (path.parent / ref.get("href", "")).resolve()
+    if not ref.get("href") or not rs_path.is_file():
+        errs.append(f"rule-set-ref.href does not resolve to a file: {ref.get('href')}")
+        return errs
+    try:
+        rule_set = (load_data(rs_path) or {}).get("rule-set") or {}
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"cannot read the rule-set '{ref.get('href')}': {exc}")
+        return errs
+    rs_version = (rule_set.get("metadata") or {}).get("version")
+    if str(rs_version) != str(ref.get("version")):
+        errs.append(f"rule-set-ref.version '{ref.get('version')}' != rule-set version '{rs_version}'")
+    scales = (rule_set.get("vocabularies") or {}).get("ordinal-scales") or {}
+    for cls in classes.get("classes") or []:
+        binding = cls.get("binds-to") or {}
+        scale, value = binding.get("scale"), binding.get("value")
+        if scale not in scales:
+            errs.append(f"risk class '{cls.get('id')}': scale '{scale}' is not declared in the rule-set's "
+                        "vocabularies.ordinal-scales (ADR-021 D7)")
+        elif value not in scales[scale]:
+            errs.append(f"risk class '{cls.get('id')}': value '{value}' is not in the scale '{scale}' "
+                        f"({', '.join(scales[scale])}) (ADR-021 D7)")
+    return errs
+
+
+def _load_linked(base: Path, href: str | None, root: str, what: str, errs: list[str]) -> tuple[dict | None, Path | None]:
+    """Resolve a relative href from `base` and return (root object, path), or record an error."""
+    if not href:
+        errs.append(f"{what}: no href")
+        return None, None
+    target = (base.parent / href).resolve()
+    if not target.is_file():
+        errs.append(f"{what}: '{href}' does not resolve to a file")
+        return None, None
+    try:
+        doc = load_data(target)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"{what}: cannot read '{href}': {exc}")
+        return None, None
+    if not isinstance(doc, dict) or root not in doc:
+        errs.append(f"{what}: '{href}' is not a {root}")
+        return None, None
+    return doc[root], target
+
+
+def _rules_by_control(rule_set: dict) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for rule in rule_set.get("rules") or []:
+        out.setdefault(rule.get("control-id"), []).append(rule)
+    return out
+
+
+def _generated_profile_consistency(profile: dict, path: Path) -> list[str]:
+    """A generated profile A matches its source rule-set (ADR-021 D2)."""
+    errs: list[str] = []
+    props = (profile.get("metadata") or {}).get("props") or []
+    rule_set, _ = _load_linked(path, _o4r_prop(props, "rule-set-href"), "rule-set", "rule-set-href", errs)
+    if rule_set is None:
+        return errs
+    rs_version = (rule_set.get("metadata") or {}).get("version")
+    if str(_o4r_prop(props, "rule-set-version")) != str(rs_version):
+        errs.append(f"rule-set-version '{_o4r_prop(props, 'rule-set-version')}' != rule-set version '{rs_version}'")
+    # complete context: every dimension the rule-set reads is supplied (#105, ADR-021 D2)
+    supplied = {p.get("class") for p in _o4r_props(props, "context")}
+    read: set[str] = set()
+    for rule in rule_set.get("rules") or []:
+        expression = (rule.get("applies-when") or {}).get("expression")
+        if isinstance(expression, str):
+            read |= set(metapath_subset.lint(expression).context_refs)
+    for dimension in sorted(read - supplied):
+        errs.append(f"context is incomplete: the rule-set reads context('{dimension}'), the profile supplies no value")
+    # the classification copies the rule and its declared axes
+    vocab = rule_set.get("vocabularies") or {}
+    rules = _rules_by_control(rule_set)
+    for alter in ((profile.get("modify") or {}).get("alters") or []):
+        cid = alter.get("control-id")
+        added = [pp for add in alter.get("adds") or [] for pp in add.get("props") or []]
+        rid = _o4r_prop(added, "rule-id")
+        rule = next((r for r in rules.get(cid, []) if r.get("rule-id") == rid), None)
+        if rule is None:
+            errs.append(f"control {cid}: rule-id '{rid}' is not a rule of this control in the rule-set")
+            continue
+        axes = (vocab.get("modality") or {}).get(rule.get("modality")) or {}
+        expected = {"modality": rule.get("modality"), "binding": str(axes.get("binding")).lower(),
+                    "rank": str(axes.get("rank")), "polarity": axes.get("polarity"),
+                    "tailorable": str(bool(rule.get("tailorable", False))).lower()}
+        for name, value in expected.items():
+            got = _o4r_prop(added, name)
+            if got is not None and str(got) != str(value):
+                errs.append(f"control {cid}: classification '{name}' is '{got}', the rule says '{value}'")
+    return errs
+
+
+def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
+    """An organisational profile B: the imported A, the records and their basis (ADR-021 D4 to D6)."""
+    errs: list[str] = []
+    meta = profile.get("metadata") or {}
+    props = meta.get("props") or []
+    imports = profile.get("imports") or []
+    generated, a_path = (_load_linked(path, imports[0].get("href"), "profile", "imports[0].href", errs)
+                         if imports else (None, None))
+    if generated is not None:
+        if _o4r_prop((generated.get("metadata") or {}).get("props"), "profile-kind") != "generated":
+            errs.append("imports[0]: the imported profile is not a generated profile (profile-kind: generated)")
+        if generated.get("uuid") != _o4r_prop(props, "generated-profile-uuid"):
+            errs.append(f"generated-profile-uuid '{_o4r_prop(props, 'generated-profile-uuid')}' != uuid "
+                        f"'{generated.get('uuid')}' of the imported profile")
+    excluded = sorted({cid for imp in imports for sel in imp.get("exclude-controls") or []
+                       for cid in sel.get("with-ids") or []})
+    records = [r for r in (profile.get("back-matter") or {}).get("resources") or []
+               if _o4r_prop(r.get("props"), "o4r-artifact") == "tailoring-decision"]
+    recorded = {_o4r_prop(r.get("props"), "control-id") for r in records}
+    for cid in excluded:
+        if cid not in recorded:
+            errs.append(f"control {cid}: excluded without a decision record (ADR-021 D4)")
+    for cid in sorted(c for c in recorded if c not in excluded):
+        errs.append(f"decision record for control {cid}: the control is not excluded")
+    if not records:
+        return errs
+    link = next((lk.get("href") for lk in meta.get("links") or [] if lk.get("rel") == "profile-basis"), None)
+    basis, _ = _load_linked(path, link, "profile-basis", "metadata.links[rel=profile-basis]", errs)
+    if basis is None:
+        return errs
+    bmeta = basis.get("metadata") or {}
+    roles = {r.get("id"): r for r in bmeta.get("roles") or []}
+    parties = {p.get("uuid") for p in bmeta.get("parties") or []}
+    classes = {c.get("id") for c in (basis.get("risk-classes") or {}).get("classes") or []}
+    rule_set = None
+    if generated is not None and a_path is not None:
+        rule_set, _ = _load_linked(a_path, _o4r_prop((generated.get("metadata") or {}).get("props"), "rule-set-href"),
+                                   "rule-set", "rule-set of the imported profile", errs)
+    rules = _rules_by_control(rule_set) if rule_set else {}
+    version = str(meta.get("version"))
+    for record in records:
+        rp = record.get("props") or []
+        cid = _o4r_prop(rp, "control-id")
+        where = f"decision record for control {cid}"
+        for field in ("responsible-role", "authority-role"):
+            role_id = _o4r_prop(rp, field)
+            if role_id is not None and role_id not in roles:
+                errs.append(f"{where}: {field} '{role_id}' is not a role of the profile basis")
+        for field in ("responsible-party", "signed-off-by"):
+            party = _o4r_prop(rp, field)
+            if party is not None and party not in parties:
+                errs.append(f"{where}: {field} '{party}' is not a party of the profile basis")
+        if _o4r_prop(rp, "profile-version") not in (None, version):
+            errs.append(f"{where}: profile-version '{_o4r_prop(rp, 'profile-version')}' != profile version '{version}'")
+        basis_kind = _o4r_prop(rp, "basis")
+        if basis_kind == "risk":
+            if _o4r_prop(rp, "risk-class") not in classes:
+                errs.append(f"{where}: risk-class '{_o4r_prop(rp, 'risk-class')}' is not a class of the profile basis")
+            if rule_set is not None and not any(r.get("tailorable") is True for r in rules.get(cid, [])):
+                errs.append(f"{where}: risk basis, but no rule of the control is declared tailorable (ADR-021 D8)")
+        if basis_kind == "authority" and _o4r_prop(rp, "authority-role") in roles:
+            role = roles[_o4r_prop(rp, "authority-role")]
+            rprops = role.get("props") or []
+            if _o4r_prop(rprops, "authority-basis") is None:
+                errs.append(f"{where}: the authority role '{role.get('id')}' cites no authority-basis")
+            scope = [p.get("value") for p in _o4r_props(rprops, "authority-scope")]
+            if "*" not in scope and cid not in scope:
+                errs.append(f"{where}: the control is not in the authority-scope of '{role.get('id')}'")
+            day = _o4r_prop(rp, "decision-date")
+            start, end = _o4r_prop(rprops, "valid-from"), _o4r_prop(rprops, "valid-until")
+            if day and ((start and day < start) or (end and day > end)):
+                errs.append(f"{where}: decision-date {day} is outside the validity of '{role.get('id')}'")
+    return errs
+
+
+# compliance-level -> (NIST finding state, required NIST reason or None) (ADR-020 as amended, #26)
+COMPLIANCE_TO_NIST = {
+    "satisfied": ("satisfied", None),
+    "partially-satisfied": ("not-satisfied", None),
+    "not-satisfied": ("not-satisfied", None),
+    "not-applicable": ("satisfied", "not-applicable"),
+}
+
+
+def _catalog_behind(path: Path, href: str | None, errs: list[str], skipped: dict[str, int],
+                    depth: int = 0) -> dict | None:
+    """Follow import-ap / profile imports to the catalog that holds the controls."""
+    if not href or depth > 10:
+        errs.append("import-ap: no catalog reachable")
+        return None
+    target = (path.parent / href).resolve()
+    if not target.is_file():
+        errs.append(f"import-ap: '{href}' does not resolve to a file")
+        return None
+    try:
+        doc = load_data(target)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errs.append(f"import-ap: cannot read '{href}': {exc}")
+        return None
+    if isinstance(doc, dict) and "catalog" in doc:
+        return doc
+    if isinstance(doc, dict) and "profile" in doc:
+        imports = doc["profile"].get("imports") or []
+        return _catalog_behind(target, imports[0].get("href") if imports else None, errs, skipped, depth + 1)
+    reason = f"control ids not checked against the catalog: import-ap '{href}' is neither a catalog nor a profile"
+    skipped[reason] = skipped.get(reason, 0) + 1
+    return None
+
+
+def assessment_consistency(data: dict, path: Path) -> tuple[list[str], dict[str, int]]:
+    """Cross-checks of an assessment result (ADR-020 as amended for #26); form only.
+
+    The verdict is never judged: only that its two encodings agree and that it names
+    controls and recommended means that exist.
+    """
+    errs: list[str] = []
+    skipped: dict[str, int] = {}
+    root = data.get("assessment-results") or {}
+    catalog = _catalog_behind(path, (root.get("import-ap") or {}).get("href"), errs, skipped)
+    controls = {c.get("id"): c for c in iter_controls(catalog)} if catalog else None
+    # version coupling (ADR-014): the assessment carries the version of the assessed catalog
+    if catalog is not None:
+        cat_version = ((catalog.get("catalog") or {}).get("metadata") or {}).get("version")
+        own_version = (root.get("metadata") or {}).get("version")
+        if str(own_version) != str(cat_version):
+            errs.append(f"version mismatch: assessment {own_version} != catalog {cat_version} "
+                        "(must be equal, ADR-014)")
+    for r_index, result in enumerate(root.get("results") or []):
+        reviewed = set()
+        include_all = False
+        for selection in ((result.get("reviewed-controls") or {}).get("control-selections") or []):
+            include_all = include_all or "include-all" in selection
+            reviewed |= {c.get("control-id") for c in selection.get("include-controls") or []}
+        for f_index, finding in enumerate(result.get("findings") or []):
+            fprops = finding.get("props") or []
+            cid, level = _o4r_prop(fprops, "control-id"), _o4r_prop(fprops, "compliance-level")
+            where = f"results.{r_index}.findings.{f_index} (control {cid})"
+            status = (finding.get("target") or {}).get("status") or {}
+            if level in COMPLIANCE_TO_NIST:
+                state, reason = COMPLIANCE_TO_NIST[level]
+                if status.get("state") != state:
+                    errs.append(f"{where}: compliance-level '{level}' requires the NIST state '{state}', "
+                                f"found '{status.get('state')}' (ADR-020 Decision point 2)")
+                if reason and status.get("reason") != reason:
+                    errs.append(f"{where}: compliance-level '{level}' requires the NIST status reason '{reason}'")
+            if cid is not None and not include_all and cid not in reviewed:
+                errs.append(f"{where}: the control is not in the result's reviewed-controls")
+            if controls is not None and cid is not None:
+                if cid not in controls:
+                    errs.append(f"{where}: control-id '{cid}' is not a control of the assessed catalog")
+                elif _o4r_prop(fprops, "means-of-compliance") == "amc":
+                    cited = _o4r_prop(fprops, "recommended-means")
+                    offered = {lk.get("href") for lk in controls[cid].get("links") or []
+                               if lk.get("rel") == "recommended-means"}
+                    if cited not in offered:
+                        errs.append(f"{where}: recommended-means '{cited}' is not a recommended-means link "
+                                    "of the control")
+    return errs, skipped
+
+
+def projection_profile_consistency(data: dict, path: Path) -> list[str]:
+    """Cross-artifact checks of a projection profile (ADR-021); form only, never content."""
+    profile = data.get("profile") or {}
+    kind = _o4r_prop((profile.get("metadata") or {}).get("props"), "profile-kind")
+    if kind == "generated":
+        return _generated_profile_consistency(profile, path)
+    if kind == "organisational":
+        return _organisational_profile_consistency(profile, path)
+    return []
+
+
+def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
     """Validate one file, return a structured result (the report record).
 
     `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
     (e.g. an upstream catalog the cascade references). It is then validated
     against the NIST schema only; the O4R pass is skipped and the skip reported.
     It has no effect on OSCAL4Rail-native roots (rule-set).
+
+    `previous` is the previous published version of a catalog. With `strict`, the
+    O4R pass then also fails if a control id of that version is missing (ADR-022).
     """
     result: dict = {
         "file": str(path),
+        "previous": str(previous) if previous is not None else None,
         "model": None,
         "subtype": None,
         "nist_pass": {"status": "error", "schema": None, "errors": [], "skipped_constraints": {}},
         "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None,
-                     "skipped_constraints": {}},
+                     "skipped_constraints": {}, "notes": []},
         "oscal_version": {"artifact": None, "pinned": pinned_oscal_version(), "match": None, "note": None},
         "ok": False,
     }
@@ -410,7 +881,14 @@ def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
         return result
 
     # --- Pass 1: NIST (skipped for O4R-native roots that have no NIST schema) ---
-    if model in O4R_NATIVE_ROOTS:
+    if model in NIST_METADATA_ROOTS:
+        schema_file, definition = NIST_METADATA_ROOTS[model]
+        result["nist_pass"]["schema"] = f"{schema_file}#/definitions/{definition}"
+        nist_errors, result["nist_pass"]["skipped_constraints"] = _run_nist_definition(
+            NIST_DIR / schema_file, definition, (data.get(model) or {}).get("metadata"), f"{model}.metadata")
+        result["nist_pass"]["status"] = "pass" if not nist_errors else "fail"
+        result["nist_pass"]["errors"] = nist_errors
+    elif model in O4R_NATIVE_ROOTS:
         result["nist_pass"]["status"] = "skipped"
         result["nist_pass"]["schema"] = None
         result["nist_pass"]["reason"] = f"'{model}' is OSCAL4Rail-native; no NIST base schema (ADR-018)"
@@ -465,9 +943,45 @@ def validate_file(path: Path, strict: bool, foreign: bool = False) -> dict:
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
+                if previous is not None:
+                    try:
+                        previous_data = load_data(previous)
+                    except (OSError, ValueError, yaml.YAMLError) as exc:
+                        o4r_errors.append(f"cannot read the previous published version '{previous}': {exc}")
+                    else:
+                        if not isinstance(previous_data, dict) or "catalog" not in previous_data:
+                            o4r_errors.append(f"the previous published version '{previous}' is not a catalog")
+                        else:
+                            o4r_errors = o4r_errors + publication_violations(data, previous_data)
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
+                href = ((data.get("rule-set") or {}).get("catalog-ref") or {}).get("href")
+                cat_path = (path.parent / href).resolve() if href else None
+                if cat_path is not None and cat_path.is_file():
+                    try:
+                        catalog_doc = load_data(cat_path)
+                    except (OSError, ValueError, yaml.YAMLError):
+                        catalog_doc = None  # reported by ruleset_consistency
+                    if isinstance(catalog_doc, dict) and "catalog" in catalog_doc:
+                        agreement_errors, agreement_notes = applicability_agreement(
+                            data.get("rule-set") or {}, catalog_doc)
+                        o4r_errors = o4r_errors + agreement_errors
+                        result["o4r_pass"]["notes"] = agreement_notes
+            if model == "profile-basis":
+                o4r_errors = o4r_errors + profile_basis_consistency(data, path)
+            if subtype == "assessment-results":
+                assessment_errors, assessment_skipped = assessment_consistency(data, path)
+                o4r_errors = o4r_errors + assessment_errors
+                for reason, count in assessment_skipped.items():
+                    skipped_now = result["o4r_pass"]["skipped_constraints"]
+                    skipped_now[reason] = skipped_now.get(reason, 0) + count
+            if subtype == "projection-profile":
+                o4r_errors = o4r_errors + projection_profile_consistency(data, path)
+                # a projection profile that is also a cascade level carries the cascade props (ADR-021 D12)
+                if _o4r_prop(_metadata_props(data, model), "cascade-level") is not None:
+                    cascade_errors, _ = _run_schema(O4R_DIR / O4R_SCHEMA_MAP["profile"], data)
+                    o4r_errors = o4r_errors + cascade_errors
             result["o4r_pass"]["status"] = "pass" if not o4r_errors else "fail"
             result["o4r_pass"]["errors"] = o4r_errors
 
@@ -526,6 +1040,7 @@ def render_markdown(report: dict) -> str:
         f"· require-o4r={report['mode']['require_o4r']} (deferred, #42)",
         f"- **Model:** `{r['model']}`",
         f"- **Subtype:** `{r.get('subtype')}`",
+        *([f"- **Previous published version:** `{r['previous']}`"] if r.get("previous") else []),
         f"- **Overall:** {'✅ PASS' if r['ok'] else '❌ FAIL'}",
         "",
         "## NIST base schema (pass 1)",
@@ -548,6 +1063,9 @@ def render_markdown(report: dict) -> str:
     if o4r["errors"]:
         lines.append("- Errors:")
         lines += [f"  - `{e}`" for e in o4r["errors"][:50]]
+    if o4r.get("notes"):
+        lines.append("- Notes (outside a check by definition, not a failure):")
+        lines += [f"  - {n}" for n in o4r["notes"]]
     lines += _skipped(o4r)
 
     lines += [
@@ -566,11 +1084,15 @@ def render_markdown(report: dict) -> str:
 def write_reports(result: dict, strict: bool, foreign: bool = False) -> tuple[Path, Path]:
     report = build_report(result, strict, foreign)
     src = Path(result["file"])
-    json_path = src.parent / f"{src.stem}.validation.json"
+    # Canonical serialization (ADR-012): the machine-readable report is YAML, the
+    # one leading format for OSCAL4Rail; Markdown is the human-readable rendering.
+    yaml_path = src.parent / f"{src.stem}.validation.yaml"
     md_path = src.parent / f"{src.stem}.validation.md"
-    json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    yaml_path.write_text(
+        yaml.safe_dump(report, sort_keys=False, allow_unicode=True, default_flow_style=False)
+    )
     md_path.write_text(render_markdown(report))
-    return md_path, json_path
+    return md_path, yaml_path
 
 
 # --------------------------------------------------------------------------- #
@@ -610,9 +1132,19 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--strict", action="store_true",
                     help="also run the additive OSCAL4Rail constraint pass (auto-mapped by model)")
     ap.add_argument("--report", choices=["none", "file"], default="file",
-                    help="write a per-file report (Markdown + JSON) beside the artifact (default: file)")
+                    help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
+    ap.add_argument("--previous", metavar="FILE",
+                    help="previous published version of the catalog (one catalog file only); with "
+                         "--strict, a control id of that version that is missing is an error (ADR-022)")
     args = ap.parse_args(argv)
+    if args.previous and len(args.files) != 1:
+        ap.error("--previous compares one catalog with its previous version; give exactly one file")
+    if args.previous and not args.strict:
+        ap.error("--previous is part of the OSCAL4Rail pass; use it together with --strict")
+    previous = Path(args.previous) if args.previous else None
+    if previous is not None and not previous.exists():
+        ap.error(f"--previous: file not found: {previous}")
 
     all_ok = True
     for fp in args.files:
@@ -621,7 +1153,7 @@ def main(argv: list[str]) -> int:
             print(f"⚠️  {fp}: file not found", file=sys.stderr)
             all_ok = False
             continue
-        result = validate_file(path, strict=args.strict, foreign=args.foreign)
+        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous)
         if args.report == "file":
             md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:

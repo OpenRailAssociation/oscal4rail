@@ -78,6 +78,11 @@ controls. Resolving the profile yields a normal catalog whose control text is th
 upstream text, unchanged. A chain is simply a profile whose upstream is itself the
 resolved output of the level above.
 
+> **Projection profiles.** A profile can also be *derived* from the rules (Layer 2) for one
+> system and then tailored by the organisation with recorded decisions. That use is
+> specified in [profile-projection.md](./profile-projection.md) (ADR-021); a projection
+> profile may at the same time be one level of the cascade described here.
+
 OSCAL4Rail adds **nothing structural**. The only additions are three props under the
 OSCAL4Rail namespace (`…/ns`), the NIST-sanctioned extension point
 ([catalog-format.md §5](./catalog-format.md)), so every cascade profile stays valid NIST

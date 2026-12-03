@@ -1,10 +1,25 @@
 # ADR-018: Rules-Layer Format — OSCAL-native via `parameter/constraint/test` + Control Mapping
 
-**Status:** Accepted (format + fields convention + Subset v1 fixed, 2026-11-05)
+**Status:** Accepted
+
+**Status note:** Format + fields convention + Subset v1 fixed, 2026-11-05.
+
+**Relations:** refines [ADR-016](./ADR-016-rules-format-decision-criteria.md); refined-by [ADR-021](./ADR-021-profile-projection-and-tailoring.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md)
 
 **Date:** 2026-11-05
 
 **Deciders:** Jens Grote
+
+> **Amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); in effect since
+> ADR-022 was accepted on 2026-12-02).** The words of the fixed `lifecycle` axis of the rule
+> status (Decision point 8) are aligned with the NIST control status values: **`draft`
+> becomes `experimental`**; `deprecated`, `superseded` and `withdrawn` are already the NIST
+> words; `active` stays, because NIST has no word for it. The axis then reads
+> `experimental | active | deprecated | superseded | withdrawn`. Nothing else in this ADR
+> changes: the rule status stays an owner-declared label bound to that axis, validity is
+> stated in the rules layer, and the successor of a rule stays the field `superseded-by`.
+> The rule status is a lifecycle of its own, separate from the control status that ADR-022
+> introduces on the control layer; neither is derived from the other.
 
 > **Relationship to prior ADRs.** [ADR-016](./ADR-016-rules-format-decision-criteria.md)
 > (Accepted) fixed the evaluation grid, scored all nine candidate formats, and concluded
@@ -338,5 +353,3 @@ enforcement with a semantic engine:
 - NIST OSCAL Control Mapping Model — https://pages.nist.gov/OSCAL/learn/concepts/layer/control/mapping/
 - NIST OSCAL issue #1069 (Metapath in `constraint/test`) — https://github.com/usnistgov/OSCAL/issues/1069
 - Pinned NIST schemas: `schemas/nist/oscal-catalog.json`, `schemas/nist/oscal-mapping.json`
-
-> 🤖 Dieses Dokument wurde mit Unterstützung von KI erstellt (Art. 50 Abs. 4 KI-VO).

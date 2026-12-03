@@ -5,13 +5,15 @@
 Keeps the arc42 architecture documentation in sync with the ADR set
 (Single Source of Truth: the ADR files; arc42 §9 is the master index).
 
-For every ADR file it checks that
+For every ADR file it checks the conventions of docs/adr/README.md:
 
 - the ADR has a row in the master table of arc42 §9 (a mention elsewhere in the
-  text does not count), and
-- the status in that row is the status the ADR file declares. Compared is the
-  status keyword (Proposed, Accepted, Rejected, Deprecated, Superseded); notes in
-  parentheses may differ.
+  text does not count), and the row links the ADR file;
+- the `**Status:**` line of the file is exactly one word of the status vocabulary
+  (Proposed, Accepted, Superseded, Deprecated), and the status cell of the row is
+  the same word;
+- every relation in the `**Relations:**` line (amends, supersedes, refines and
+  their inverses) names an existing ADR, and that ADR states the inverse relation.
 
 Usage:
     python3 tools/check_arc42_adr_sync.py
@@ -39,8 +41,14 @@ def adr_number(filename: str) -> str | None:
 
 # A row of the master table: "| ADR-007 | Title | Status | Date |", the first cell
 # optionally a Markdown link.
-TABLE_ROW_RE = re.compile(r"^\|\s*\[?ADR-(\d+)\]?(?:\([^)]*\))?\s*\|[^|]*\|\s*([^|]*?)\s*\|")
+TABLE_ROW_RE = re.compile(r"^\|\s*\[?ADR-(\d+)\]?(?:\(([^)]*)\))?\s*\|[^|]*\|\s*([^|]*?)\s*\|")
 STATUS_LINE_RE = re.compile(r"^\*\*Status:\*\*\s*(.+?)\s*$", re.MULTILINE)
+RELATIONS_LINE_RE = re.compile(r"^\*\*Relations:\*\*\s*(.+?)\s*$", re.MULTILINE)
+RELATION_RE = re.compile(r"^(amends|amended-by|supersedes|superseded-by|refines|refined-by)\s+\[ADR-(\d+)\]\(([^)]*)\)$")
+
+STATUS_VOCABULARY = {"Proposed", "Accepted", "Superseded", "Deprecated"}
+INVERSE = {"amends": "amended-by", "amended-by": "amends", "supersedes": "superseded-by",
+           "superseded-by": "supersedes", "refines": "refined-by", "refined-by": "refines"}
 
 
 def status_keyword(status: str) -> str:
@@ -49,37 +57,72 @@ def status_keyword(status: str) -> str:
     return match.group(0).lower() if match else ""
 
 
-def table_statuses(arc42_text: str) -> dict[str, str]:
-    """ADR number -> status cell, from the master table rows."""
-    rows: dict[str, str] = {}
+def table_rows(arc42_text: str) -> dict[str, tuple[str | None, str]]:
+    """ADR number -> (link target or None, status cell), from the master table rows."""
+    rows: dict[str, tuple[str | None, str]] = {}
     for line in arc42_text.splitlines():
         match = TABLE_ROW_RE.match(line)
         if match:
-            rows.setdefault(match.group(1), match.group(2))
+            rows.setdefault(match.group(1), (match.group(2), match.group(3)))
     return rows
+
+
+def table_statuses(arc42_text: str) -> dict[str, str]:
+    """ADR number -> status cell, from the master table rows."""
+    return {num: status for num, (_, status) in table_rows(arc42_text).items()}
+
+
+def relations(text: str) -> list[tuple[str, str] | str]:
+    """The relations of an ADR: (relation, ADR number), or the raw item if malformed."""
+    line = RELATIONS_LINE_RE.search(text)
+    if line is None:
+        return []
+    out: list[tuple[str, str] | str] = []
+    for item in (i.strip() for i in line.group(1).split(";")):
+        match = RELATION_RE.match(item)
+        out.append((match.group(1), match.group(2)) if match else item)
+    return out
 
 
 def find_problems(adr_dir: Path, arc42_text: str) -> tuple[list[str], list[str]]:
     """Return (checked ADR file names, findings)."""
-    rows = table_statuses(arc42_text)
+    rows = table_rows(arc42_text)
     checked: list[str] = []
     problems: list[str] = []
+    texts: dict[str, tuple[str, str]] = {}
     for path in sorted(adr_dir.glob("ADR-*.md")):
         num = adr_number(path.name)
-        if num is None:
-            continue
-        checked.append(path.name)
-        if num not in rows:
-            problems.append(f"{path.name}: no row in the master table of arc42.md §9")
-            continue
-        declared = STATUS_LINE_RE.search(path.read_text(encoding="utf-8"))
+        if num is not None:
+            texts[num] = (path.name, path.read_text(encoding="utf-8"))
+    for num, (name, text) in texts.items():
+        checked.append(name)
+        declared = STATUS_LINE_RE.search(text)
         if declared is None:
-            problems.append(f"{path.name}: no '**Status:**' line in the ADR file")
-            continue
-        if status_keyword(declared.group(1)) != status_keyword(rows[num]):
+            problems.append(f"{name}: no '**Status:**' line in the ADR file")
+        elif declared.group(1) not in STATUS_VOCABULARY:
             problems.append(
-                f"{path.name}: status differs: ADR file says '{declared.group(1)}', "
-                f"arc42.md table says '{rows[num]}'")
+                f"{name}: status '{declared.group(1)}' is not one word of "
+                f"{sorted(STATUS_VOCABULARY)}; put explanations into a '**Status note:**' line")
+        for rel in relations(text):
+            if isinstance(rel, str):
+                problems.append(f"{name}: malformed relation '{rel}' (see docs/adr/README.md)")
+                continue
+            kind, other = rel
+            if other not in texts:
+                problems.append(f"{name}: relation '{kind} ADR-{other}' names no ADR file")
+            elif (INVERSE[kind], num) not in relations(texts[other][1]):
+                problems.append(f"{name}: '{kind} ADR-{other}' has no inverse "
+                                f"'{INVERSE[kind]} ADR-{num}' in {texts[other][0]}")
+        if num not in rows:
+            problems.append(f"{name}: no row in the master table of arc42.md §9")
+            continue
+        link, cell = rows[num]
+        if link is None or Path(link).name != name:
+            problems.append(f"{name}: the master table row does not link the ADR file")
+        if declared is not None and status_keyword(declared.group(1)) != status_keyword(cell):
+            problems.append(
+                f"{name}: status differs: ADR file says '{declared.group(1)}', "
+                f"arc42.md table says '{cell}'")
     return checked, problems
 
 

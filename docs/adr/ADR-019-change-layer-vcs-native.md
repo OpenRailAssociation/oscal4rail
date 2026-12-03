@@ -5,11 +5,83 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-019: Change Impact Layer (L3): VCS-native interpretation, not a diff engine
 
-**Status:** Accepted (VCS-native L3, Git-core, framework-defines-interface, 2026-11-05)
+**Status:** Accepted
+
+**Status note:** VCS-native L3, Git-core, framework-defines-interface, 2026-11-05.
+
+**Relations:** refines [ADR-007](./ADR-007-tooling-foundation.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md)
 
 **Date:** 2026-11-05
 
 **Deciders:** Jens Grote
+
+> **Amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); in effect since
+> ADR-022 was accepted on 2026-12-02).**
+> - **`removed` is no longer a change category** (D3, D7). A control is never deleted; it
+>   is retired with the NIST control prop `status`. A control id that is missing from the
+>   new state is an error at publication, not a change: the reference CLI stops and writes
+>   no report. The `source-gap-summary` is therefore not used.
+> - **Control status transitions are changes in their own right** and are detected without
+>   a rule-set, because the status is stated on the control (L1). Rule status transitions
+>   are detected as before, with a rule-set (L2). The `changed-field` prop names the layer
+>   that changed.
+> - **The lifecycle words are the NIST words:** the transition into force is from
+>   `experimental` (formerly `draft`).
+> - **No cross-layer check** is added. Whether a control status and a rule status fit
+>   together is content and stays outside the tools, as D8 already states.
+>
+> One-sided changes reduce to newly added controls. How a report stays a valid NIST mapping
+> when it contains only additions, or no change at all, is decided separately (#72).
+
+> **Amendment (2026-12-02, [#73](https://github.com/OpenRailAssociation/oscal4rail/issues/73));
+> proposed in the v0.9 pull request, takes effect with the maintainer's merge.** `change-format.md` §4 now states one set of compared fields
+> and categories (§4.1, §4.2) that the detection procedure (§4.6) applies unchanged.
+> - **D3, polarity flip:** the category is **`inverted`**, not "replaced", in this ADR, the
+>   spec and the schema.
+> - **D1, lifecycle categories:** `activated` (a present rule or control enters into
+>   force, e.g. `experimental` → `active`) and `experimental` join `deprecated`,
+>   `superseded`, `withdrawn`. The category is named by the new state. `activated` is a
+>   map, not `added`: the control exists on both sides.
+> - **D3, applicability:** a change of the L1 `applicability` props is reported with or
+>   without L2, as `content-changed` (`changed-field: control.applicability`) with the
+>   affected contexts; a change of `applies-when` as `content-changed`
+>   (`rule.applies-when`). Neither is graded as tightened or relaxed: the obligation words
+>   of L1 have no declared order, and widening an expression would need an evaluation over
+>   the context space. The rows "applicability covers more / fewer contexts" of D3 are
+>   withdrawn.
+> - **Precedence:** rule lifecycle > control lifecycle > strength > content; further
+>   changed fields of the same control are listed in `also-changed` props.
+
+> **Amendment (2026-12-02, [#72](https://github.com/OpenRailAssociation/oscal4rail/issues/72));
+> proposed in the v0.9 pull request, takes effect with the maintainer's merge. D7: the
+> report is a complete version mapping.**
+> The pinned NIST schema requires `maps` with `minItems: 1` on every mapping. A report that
+> lists only changes cannot be valid when nothing changed on both sides (no change at all,
+> or only added controls; after ADR-022 there are no removed controls). Decision: **every
+> control present in both states is one `map`.** A control without a change carries the
+> relationship **`unchanged`** (O4R change namespace). The report is then a complete mapping
+> of the old version onto the new one, which also makes the provenance `status: complete`
+> literally true. Added controls stay in the `target-gap-summary`.
+> - The only input that still cannot be represented is an old state without any control;
+>   the CLI rejects it as an input error and writes no report.
+> - The reference CLI validates its own output in both passes (NIST mapping schema and
+>   OSCAL4Rail change schema) before writing it. It never exits `0` after emitting an
+>   invalid report: an invalid report is not written, and the exit code is non-zero.
+> - Consumers filter `unchanged` maps (one comparison on `@relationship`).
+>
+> Options considered (Pugh matrix against the status quo, "changes only"):
+>
+> | Criterion | (a) no report + exit code | (b) other carrier | (c) placeholder map | **(d) complete mapping** |
+> |---|---|---|---|---|
+> | every emitted report is valid NIST OSCAL | + | + | + | + |
+> | additions-only release still reported | − | S | + | + |
+> | no artificial content in the report | + | S | − | + |
+> | stays on the NIST Mapping Model (no fork, ADR-016/018) | + | − | + | + |
+> | consumer effort | − (two outputs) | − (two carriers) | − (ignore placeholder) | S (filter `unchanged`) |
+> | report size | + | S | S | − |
+>
+> (a) loses additions-only releases; (b) needs a carrier outside the Mapping Model; (c)
+> puts a map into the report that describes nothing. (d) is chosen.
 
 > **Relationship to prior ADRs.** [ADR-007](./ADR-007-tooling-foundation.md) named Change
 > Detection as "Layer 3: structured diff between Catalog versions" and listed

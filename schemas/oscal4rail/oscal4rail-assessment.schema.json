@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/OpenRailAssociation/oscal4rail/schemas/oscal4rail/oscal4rail-assessment.schema.json",
+  "title": "OSCAL4Rail Assessment Constraints (additive over the NIST OSCAL Assessment Results model)",
+  "description": "Standalone constraint schema for an OSCAL4Rail assessment result (ADR-020 as amended for #26): a NIST OSCAL assessment-results instance with the railway profile on props in the OSCAL4Rail namespace. Checked in addition to (not instead of) the NIST assessment-results schema, as a second validation pass. Every result names its assessor type and the level of its human release, and makes the release referenceable; every finding names the control it assesses and its verdict on the four-level scale. The cross-check of the verdict against the binary NIST state, and the checks against the catalog (control ids, AMC links), are made by the validator. The tools check form, never whether a verdict, a release or a piece of evidence is adequate (ADR-019 D8). See docs/reference/assessment-format.md. Like the other constraint schemas, this deliberately does NOT $ref the NIST schema (two-pass validation).",
+  "type": "object",
+  "required": ["assessment-results"],
+  "properties": {
+    "assessment-results": {
+      "type": "object",
+      "required": ["results"],
+      "properties": {
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/result" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "o4r-ns": { "const": "https://github.com/OpenRailAssociation/oscal4rail/ns" },
+    "o4r-prop-named": {
+      "type": "object",
+      "required": ["name", "ns", "value"],
+      "properties": { "ns": { "$ref": "#/$defs/o4r-ns" }, "value": { "type": "string", "minLength": 1 } }
+    },
+    "assessor-type": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        { "properties": { "name": { "const": "assessor-type" }, "value": { "enum": ["human", "agent", "hybrid"] } } }
+      ]
+    },
+    "human-release-level": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        {
+          "properties": {
+            "name": { "const": "human-release-level" },
+            "value": { "enum": ["attestation", "guardrail", "seed"] }
+          }
+        }
+      ]
+    },
+    "compliance-level": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        {
+          "properties": {
+            "name": { "const": "compliance-level" },
+            "value": { "enum": ["satisfied", "partially-satisfied", "not-satisfied", "not-applicable"] }
+          }
+        }
+      ]
+    },
+    "control-id": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "control-id" } } }]
+    },
+    "means-of-compliance": {
+      "allOf": [
+        { "$ref": "#/$defs/o4r-prop-named" },
+        { "properties": { "name": { "const": "means-of-compliance" }, "value": { "enum": ["amc", "alternative"] } } }
+      ]
+    },
+    "recommended-means": {
+      "allOf": [{ "$ref": "#/$defs/o4r-prop-named" }, { "properties": { "name": { "const": "recommended-means" } } }]
+    },
+    "o4r-prop": {
+      "description": "Value checks on the assessment props in the O4R namespace, wherever they appear.",
+      "type": "object",
+      "allOf": [
+        { "if": { "properties": { "name": { "const": "assessor-type" }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] }, "then": { "$ref": "#/$defs/assessor-type" } },
+        { "if": { "properties": { "name": { "const": "human-release-level" }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] }, "then": { "$ref": "#/$defs/human-release-level" } },
+        { "if": { "properties": { "name": { "const": "compliance-level" }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] }, "then": { "$ref": "#/$defs/compliance-level" } },
+        { "if": { "properties": { "name": { "const": "means-of-compliance" }, "ns": { "$ref": "#/$defs/o4r-ns" } }, "required": ["name", "ns"] }, "then": { "$ref": "#/$defs/means-of-compliance" } }
+      ]
+    },
+    "result": {
+      "type": "object",
+      "required": ["props"],
+      "properties": {
+        "props": {
+          "type": "array",
+          "allOf": [
+            { "contains": { "$ref": "#/$defs/assessor-type" } },
+            { "contains": { "$ref": "#/$defs/human-release-level" } }
+          ],
+          "items": { "$ref": "#/$defs/o4r-prop" }
+        },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      },
+      "allOf": [
+        {
+          "description": "Release by per-step attestation: the result carries an attestation with a responsible party and a sign-off part (ADR-020 Decision point 3, level C1).",
+          "if": { "$ref": "#/$defs/has-release-attestation" },
+          "then": {
+            "required": ["attestations"],
+            "properties": {
+              "attestations": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": ["responsible-parties", "parts"],
+                  "properties": {
+                    "responsible-parties": { "type": "array", "minItems": 1 },
+                    "parts": {
+                      "type": "array",
+                      "contains": {
+                        "type": "object",
+                        "required": ["name", "ns", "prose"],
+                        "properties": {
+                          "name": { "const": "sign-off" },
+                          "ns": { "$ref": "#/$defs/o4r-ns" },
+                          "prose": { "type": "string", "minLength": 1, "pattern": "\\S" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "description": "Release at the guardrail or seed level: the result references the approved definition with a link rel='human-release' (levels C2, C3).",
+          "if": { "$ref": "#/$defs/has-release-reference" },
+          "then": {
+            "required": ["links"],
+            "properties": {
+              "links": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": ["href", "rel"],
+                  "properties": { "rel": { "const": "human-release" }, "href": { "type": "string", "minLength": 1 } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "has-release-attestation": {
+      "properties": {
+        "props": {
+          "contains": {
+            "properties": { "name": { "const": "human-release-level" }, "ns": { "$ref": "#/$defs/o4r-ns" }, "value": { "const": "attestation" } },
+            "required": ["name", "ns", "value"]
+          }
+        }
+      },
+      "required": ["props"]
+    },
+    "has-release-reference": {
+      "properties": {
+        "props": {
+          "contains": {
+            "properties": { "name": { "const": "human-release-level" }, "ns": { "$ref": "#/$defs/o4r-ns" }, "value": { "enum": ["guardrail", "seed"] } },
+            "required": ["name", "ns", "value"]
+          }
+        }
+      },
+      "required": ["props"]
+    },
+    "finding": {
+      "type": "object",
+      "description": "One finding per assessed control: it names the control and carries the four-level verdict.",
+      "required": ["props", "target"],
+      "properties": {
+        "props": {
+          "type": "array",
+          "allOf": [
+            { "contains": { "$ref": "#/$defs/control-id" } },
+            { "contains": { "$ref": "#/$defs/compliance-level" } }
+          ],
+          "items": { "$ref": "#/$defs/o4r-prop" }
+        }
+      },
+      "allOf": [
+        {
+          "description": "An AMC citation names the recommended means it follows.",
+          "if": {
+            "properties": { "props": { "contains": { "properties": { "name": { "const": "means-of-compliance" }, "value": { "const": "amc" } }, "required": ["name", "value"] } } },
+            "required": ["props"]
+          },
+          "then": { "properties": { "props": { "contains": { "$ref": "#/$defs/recommended-means" } } } }
+        },
+        {
+          "description": "An alternative means (AltMoC) carries its demonstration: at least one related observation.",
+          "if": {
+            "properties": { "props": { "contains": { "properties": { "name": { "const": "means-of-compliance" }, "value": { "const": "alternative" } }, "required": ["name", "value"] } } },
+            "required": ["props"]
+          },
+          "then": {
+            "required": ["related-observations"],
+            "properties": { "related-observations": { "type": "array", "minItems": 1 } }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,8 @@
 # ADR-009: Adaptive Metadata Model — One Schema, Rail-Sector Specific, Jurisdiction- and Organization-Adaptable
 
-**Status:** Proposed (Draft)
+**Status:** Proposed
+
+**Status note:** Draft.
 
 **Date:** 2026-10-01
 

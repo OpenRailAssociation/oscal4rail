@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/OpenRailAssociation/oscal4rail/schemas/oscal4rail/oscal4rail-context.schema.json",
+  "title": "OSCAL4Rail Evaluation Context (input of the reference evaluator)",
+  "description": "Schema for the OSCAL4Rail-native input 'context' of tools/evaluate.py (docs/reference/assessment-format.md section 8.1): the context dimensions of one system, the evaluation date, and optionally a risk class of a profile basis that contributes further dimensions (ADR-021 D7). Whether the context is complete for a rule-set is checked by the evaluator, which rejects an incomplete context with the names of the missing dimensions.",
+  "type": "object",
+  "required": ["context"],
+  "additionalProperties": false,
+  "properties": {
+    "context": {
+      "type": "object",
+      "required": ["evaluation-date"],
+      "additionalProperties": false,
+      "properties": {
+        "evaluation-date": { "type": "string", "format": "date" },
+        "dimensions": {
+          "type": "object",
+          "description": "dimension -> value, as read by context('<dimension>') in applies-when",
+          "additionalProperties": { "type": ["string", "number", "boolean"] }
+        },
+        "risk-class": { "type": "string", "minLength": 1 },
+        "profile-basis": { "type": "string", "minLength": 1, "description": "href of the profile basis that declares the risk class" },
+        "remarks": { "type": "string" }
+      },
+      "dependencies": {
+        "risk-class": ["profile-basis"]
+      }
+    }
+  }
+}

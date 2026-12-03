@@ -90,6 +90,23 @@
         }
       }
     },
+    "status-prop": {
+      "description": "Conditional: the NIST control prop 'status' (default OSCAL namespace, i.e. no 'ns' or ns='http://csrc.nist.gov/ns/oscal') takes exactly one of the four values an OSCAL4Rail catalog uses: experimental, deprecated, superseded, withdrawn. The NIST values reserved, conditional and modified and any other value are rejected. A control without a status prop is current. See catalog-format.md section 7.1 and ADR-022.",
+      "type": "object",
+      "if": {
+        "properties": {
+          "name": { "const": "status" },
+          "ns": { "const": "http://csrc.nist.gov/ns/oscal" }
+        },
+        "required": ["name"]
+      },
+      "then": {
+        "required": ["value"],
+        "properties": {
+          "value": { "enum": ["experimental", "deprecated", "superseded", "withdrawn"] }
+        }
+      }
+    },
     "statement-part": {
       "type": "object",
       "required": ["name", "prose"],
@@ -135,14 +152,53 @@
         "props": {
           "type": "array",
           "contains": { "$ref": "#/$defs/prop-source-chapter" },
-          "items": { "$ref": "#/$defs/applicability-prop" }
+          "items": {
+            "allOf": [
+              { "$ref": "#/$defs/applicability-prop" },
+              { "$ref": "#/$defs/status-prop" }
+            ]
+          }
         },
         "controls": {
           "type": "array",
           "description": "Child controls are controls: the same constraints apply at every depth.",
           "items": { "$ref": "#/$defs/control" }
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "A superseded control names its successor with a link rel='superseded-by' (catalog-format.md section 7.1, ADR-022 Decision point 5).",
+          "if": {
+            "properties": {
+              "props": {
+                "contains": {
+                  "properties": {
+                    "name": { "const": "status" },
+                    "ns": { "const": "http://csrc.nist.gov/ns/oscal" },
+                    "value": { "const": "superseded" }
+                  },
+                  "required": ["name", "value"]
+                }
+              }
+            },
+            "required": ["props"]
+          },
+          "then": {
+            "required": ["links"],
+            "properties": {
+              "links": {
+                "contains": {
+                  "properties": {
+                    "rel": { "const": "superseded-by" },
+                    "href": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["rel", "href"]
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

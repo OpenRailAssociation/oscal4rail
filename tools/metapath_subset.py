@@ -3,8 +3,9 @@
 """Linter for Metapath Subset v1 (ADR-018 point 2; grammar in docs/reference/rules-layer.md §5.2).
 
 Checks that an `applies-when.expression` is inside the subset: it parses under
-the grammar and uses no forbidden construct. It does NOT evaluate anything;
-evaluation is Layer 4. Standard library only.
+the grammar and uses no forbidden construct. `parse()` returns the syntax tree the
+Layer 4 evaluator (`tools/evaluate.py`) evaluates (see `parse` for its shape); this
+module evaluates nothing. Standard library only.
 
     expression  = or-expr ;
     or-expr     = and-expr , { "or" , and-expr } ;
@@ -120,38 +121,42 @@ class _Parser:
         return kind == "name" and text == word
 
     # -- grammar -------------------------------------------------------------
-    def parse(self) -> None:
-        self._or_expr()
+    def parse(self):
+        node = self._or_expr()
         if self._peek()[0] != "end":
             raise _SyntaxError(f"unexpected {self._describe(self._peek())}")
+        return node
 
-    def _or_expr(self) -> None:
-        self._and_expr()
+    def _or_expr(self):
+        nodes = [self._and_expr()]
         while self._at_keyword("or"):
             self.index += 1
-            self._and_expr()
+            nodes.append(self._and_expr())
+        return nodes[0] if len(nodes) == 1 else ("or", nodes)
 
-    def _and_expr(self) -> None:
-        self._term()
+    def _and_expr(self):
+        nodes = [self._term()]
         while self._at_keyword("and"):
             self.index += 1
-            self._term()
+            nodes.append(self._term())
+        return nodes[0] if len(nodes) == 1 else ("and", nodes)
 
-    def _term(self) -> None:
+    def _term(self):
         if self._at_keyword("not"):
             self.index += 1
             self._expect("(")
-            self._or_expr()
+            node = self._or_expr()
             self._expect(")")
-        elif self._peek()[1] == "(" and self._peek()[0] == "punct":
+            return ("not", node)
+        if self._peek()[1] == "(" and self._peek()[0] == "punct":
             self.index += 1
-            self._or_expr()
+            node = self._or_expr()
             self._expect(")")
-        else:
-            self._comparison()
+            return node
+        return self._comparison()
 
-    def _comparison(self) -> None:
-        self._operand()
+    def _comparison(self):
+        left = self._operand()
         kind, op, _ = self._peek()
         if kind != "op":
             raise _SyntaxError(
@@ -160,19 +165,19 @@ class _Parser:
         if self._peek()[0] == "punct" and self._peek()[1] == "(":
             if op not in ("=", "!="):
                 raise _SyntaxError(f"a value list can only be compared with '=' or '!=', not {op!r}")
-            self._value_list()
-        else:
-            self._operand()
+            return ("in", op, left, self._value_list())
+        return ("cmp", op, left, self._operand())
 
-    def _value_list(self) -> None:
+    def _value_list(self) -> list:
         self._expect("(")
-        self._literal()
+        values = [self._literal()[1]]
         while self._peek()[0] == "punct" and self._peek()[1] == ",":
             self.index += 1
-            self._literal()
+            values.append(self._literal()[1])
         self._expect(")")
+        return values
 
-    def _operand(self) -> None:
+    def _operand(self):
         kind, text, _ = self._peek()
         if kind == "name" and text in ("context", "param"):
             self.index += 1
@@ -182,21 +187,26 @@ class _Parser:
                 raise _SyntaxError(f"{text}() takes one quoted name, found {self._describe(arg)}")
             self.index += 1
             self._expect(")")
-            (self.result.context_refs if text == "context" else self.result.param_refs).append(
-                _string_value(arg[1]))
-        else:
-            self._literal()
+            name = _string_value(arg[1])
+            (self.result.context_refs if text == "context" else self.result.param_refs).append(name)
+            return (text, name)
+        return self._literal()
 
-    def _literal(self) -> None:
+    def _literal(self):
         token = self._peek()
         kind, text, _ = token
-        if kind in ("number", "string"):
+        if kind == "number":
             self.index += 1
-        elif kind == "name" and text in ("true", "false"):
+            return ("literal", float(text) if "." in text else int(text))
+        if kind == "string":
+            self.index += 1
+            return ("literal", _string_value(text))
+        if kind == "name" and text in ("true", "false"):
             self.index += 1
             self._expect("(")
             self._expect(")")
-        elif kind == "name":
+            return ("literal", text == "true")
+        if kind == "name":
             self._reject_name(token)
         else:
             raise _SyntaxError(
@@ -217,6 +227,21 @@ class _Parser:
         raise _SyntaxError(
             f"bare name '{text}' is not part of Subset v1 (no tree navigation; quote strings, "
             f"use context('…') or param('…')) (position {pos})")
+
+
+def parse(expression: str):
+    """Parse one expression into its syntax tree; raise ValueError if it is outside Subset v1.
+
+    Syntax tree (tuples):
+        ("or", [node, ...]) | ("and", [node, ...]) | ("not", node)
+        ("cmp", op, operand, operand) | ("in", op, operand, [value, ...])
+        operand = ("context", name) | ("param", name) | ("literal", value)
+        value   = int | float | str | bool
+    """
+    result = lint(expression)
+    if result.errors:
+        raise ValueError(result.errors[0])
+    return _Parser(_tokenize(expression), LintResult()).parse()
 
 
 def lint(expression: str) -> LintResult:

@@ -37,7 +37,7 @@ except ImportError:
 # Consumer policy (example): which change categories should gate / escalate.
 # This is YOUR policy, not the framework's. Tune it to your system.
 GATING = {"tightened", "inverted", "added"}
-NOTIFY = {"deprecated", "superseded", "withdrawn", "relaxed", "content-changed", "removed"}
+NOTIFY = {"deprecated", "superseded", "withdrawn", "relaxed", "content-changed"}
 
 
 def _prop(props, name, default=None):
@@ -56,11 +56,11 @@ def react(control_id: str, category: str, changed_field: str, props: list) -> bo
     Replace the prints with real actions in a real consumer (issue, webhook, job trigger).
     """
     detail = ""
-    if changed_field == "modality.rank":
+    if changed_field == "rule.modality.rank":
         detail = f" (rank {_prop(props,'old-rank')} -> {_prop(props,'new-rank')})"
-    elif changed_field == "status.lifecycle":
+    elif changed_field in ("rule.status.lifecycle", "control.status"):
         detail = f" ({_prop(props,'old-lifecycle')} -> {_prop(props,'new-lifecycle')})"
-    elif changed_field == "modality.polarity":
+    elif changed_field == "rule.modality.polarity":
         detail = f" ({_prop(props,'old-polarity')} -> {_prop(props,'new-polarity')})"
 
     if category in GATING:
@@ -89,16 +89,18 @@ def main() -> int:
         src = mapping.get("source-resource", {}).get("href", "?")
         tgt = mapping.get("target-resource", {}).get("href", "?")
         print(f"Change report: {src} -> {tgt}")
-        # existence changes live in the NIST gap-summaries, not in maps
-        # (one entry may list several ids in `with-ids`; each id is one change)
-        for summary, category in (("source-gap-summary", "removed"),
-                                  ("target-gap-summary", "added")):
-            for cid in _gap_ids(mapping, summary):
-                total += 1
-                if react(cid, category, "control-existence", None):
-                    gating = True
-        # two-sided changes are maps
+        # an added control lives in the NIST target-gap-summary, not in a map
+        # (one entry may list several ids in `with-ids`; each id is one change).
+        # A control is never deleted (ADR-022), so there is no source-only change.
+        for cid in _gap_ids(mapping, "target-gap-summary"):
+            total += 1
+            if react(cid, "added", "control-existence", None):
+                gating = True
+        # two-sided changes are maps; the report maps every control present in both
+        # states, so a control without a change is a map with relationship `unchanged`
         for m in mapping.get("maps", []):
+            if m.get("relationship") == "unchanged":
+                continue
             total += 1
             cid = (m.get("targets") or m.get("sources") or [{}])[0].get("id-ref", "?")
             category = m.get("relationship", "?")

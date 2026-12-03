@@ -61,3 +61,15 @@ assessment constructs are not blocked here; they get their own schema later.
 **Out of scope (belongs to the validator, #5):** cross-field checks that JSON Schema
 cannot express — notably the invariant that the chapter encoded in a control `@id`
 equals its `source-chapter` prop (catalog-format.md §2).
+
+### Further constraint schemas
+
+All follow the same two-pass pattern (standalone Draft-07, no `$ref` to NIST). The
+validator selects the schema by artifact subtype (`tools/validate.py`, ADR-013).
+
+| Schema | Artifact | Specification |
+|---|---|---|
+| `oscal4rail-profile-cascade-constraints.schema.json` | cascade profile (one level of the Regulatory Cascade) | [`cascade-as-profiles.md`](../docs/reference/cascade-as-profiles.md) |
+| `oscal4rail-profile-projection-constraints.schema.json` | projection profile: generated profile A, organisational profile B with decision records (recognised by the metadata prop `profile-kind`) | [ADR-021](../docs/adr/ADR-021-profile-projection-and-tailoring.md) |
+| `oscal4rail-rules.schema.json` | rule-set (OSCAL4Rail-native root, no NIST pass) | [`rules-layer.md`](../docs/reference/rules-layer.md) |
+| `oscal4rail-change.schema.json` | change report (NIST mapping-collection with the change-report marker) | [`change-format.md`](../docs/reference/change-format.md) |

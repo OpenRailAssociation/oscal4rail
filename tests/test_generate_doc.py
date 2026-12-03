@@ -256,3 +256,15 @@ def test_cli_verify_fails_and_names_the_element(tmp_path):
     result = _cli("--verify", "--quiet", str(src))
     assert result.returncode == 1
     assert "metadata: `parties` is not rendered" in result.stdout
+
+
+def test_a_retired_control_shows_its_status_and_successor():
+    # ADR-022: readers must not mistake a retired control for a current one
+    catalog = yaml.safe_load((REPO / "examples/rules/example-catalog.yaml").read_text(encoding="utf-8"))["catalog"]
+    control = catalog["groups"][0]["controls"][2]
+    control["props"].append({"name": "status", "value": "superseded"})
+    control["links"] = [{"href": "#ex-1.1", "rel": "superseded-by"}]
+    markdown = generate_doc.generate_markdown(catalog)
+    assert "> Status: **superseded** (NIST OSCAL control status, ADR-022)" in markdown
+    assert "superseded-by" in markdown
+    assert generate_doc.verify_roundtrip(catalog, markdown) == []

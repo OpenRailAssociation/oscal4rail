@@ -166,6 +166,11 @@ statement can be traced back to its exact source and verified by the owner.
 
 ## 5. Metadata profile layers (incl. the organization-specific block)
 
+> **Provisional.** This section rests on
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is *Proposed*. It describes
+> the intended model; only the parts marked as applying already are in force (see the
+> status note on the core props below).
+
 The mandatory props in §4 are the **core** provenance fields. Beyond them,
 OSCAL4Rail uses **one** metadata model that adapts by *layering profiles*, never by
 forking the schema. This is the subject of
@@ -178,7 +183,7 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 
 | Layer | `ns` (pattern) | Who owns it | What it carries |
 |---|---|---|---|
-| **Core** | `…/ns` | OSCAL4Rail | Always mandatory, sector-wide, jurisdiction-neutral: `cascade-level`, `rule-format`, `lifecycle-status`, `provenance-ref` |
+| **Core** | `…/ns` | OSCAL4Rail | Sector-wide, jurisdiction-neutral: `cascade-level`, `rule-format`, `lifecycle-status`, `provenance-ref` (**not yet in force**, see the status note below) |
 | **Jurisdiction** | `…/ns/jurisdiction/<country-code>` | Owner SSOT (generated) | Country/regime-specific props and enums: `theme-maingroup`, `theme-subgroup`, `legal-space`, `scope-structure` |
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
@@ -197,10 +202,24 @@ the concrete company fields and values — is owned by the adopting organization
 “kept in the adopting organization’s private repository, not here” (ADR-009). The
 framework MUST NOT author or silently extend an owner’s org-specific vocabulary.
 
-**Invariant.** Core props are mandatory on every catalog. Jurisdiction and org
-props are optional at the framework level and become mandatory only when the
+**Invariant (target state).** Core props are mandatory on every catalog. Jurisdiction
+and org props are optional at the framework level and become mandatory only when the
 corresponding profile is selected. No extension may collide with a NIST field name;
 all extensions live under an `ns`.
+
+> **Status: the core-props clause is not yet in force**
+> ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is still *Proposed (Draft)*.
+> Neither the constraints schema nor the validator enforces it, and the reference catalog
+> BS-KI does not carry the core props. Enforcing it would require values such as the
+> `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
+> framework (ADR-007). The clause takes effect when ADR-009 is accepted, together with a
+> constraints-schema rule, a validator test and the owner's values in the reference
+> catalog. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
+> lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
+> layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
+> The rule "no extension may collide with a NIST field name; all extensions live under an
+> `ns`" applies already; no tool enforces it yet.
 
 ---
 
@@ -273,15 +292,39 @@ values form a controlled vocabulary. The vocabulary MUST be:
 Not every context is `location.transport`. BS-KI uses `daten.einlieferung` (data
 delivery) — a non-physical context. The model is therefore “a context class drawn
 from the catalog’s controlled vocabulary”, **not** a fixed `location×transport`
-grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3).
+grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3; *not yet
+enforced*, see the contract register `docs/contract-register.yaml`, entry CAT-08).
 
 ### 6.3 Declaring the vocabulary
 
 Because `class` values are a controlled vocabulary, a catalog MUST make the allowed
 dimensions and values declarable so a validator can reject typos (e.g.
-`haltstelle.bahn`). The declaration mechanism is specified together with the
-constraints schema in [#3]. Until then, the vocabulary is the set of `class` values
-observed in the catalog itself.
+`haltstelle.bahn`; *not yet enforced*, contract register entry CAT-09). The values are the
+set of `class` values observed in the catalog itself.
+
+**Declaring the dimensions.** A catalog names its dimensions with one metadata prop
+`applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the order of the
+class path:
+
+```yaml
+  metadata:
+    props:
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: location
+    - name: applicability-dimension
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      value: transport
+```
+
+With the declaration, every `class` MUST have one segment per declared dimension, and the
+rules layer can be checked against the catalog: `context('<dimension>')` must name a
+declared dimension (or an ordinal scale of the rule-set), and the static applicability
+must agree with the rules ([rules-layer.md §7](./rules-layer.md)). The names are the
+owner's; the framework defines none. A catalog whose class paths have different lengths
+(such as BS-KI, where `daten.einlieferung` has two segments and
+`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet; this is why
+the declaration is not yet enforced.
 
 **Invariant.** `class` MUST NOT be empty on an `applicability` prop. An empty or
 missing context makes the obligation meaningless.
@@ -307,6 +350,69 @@ missing context makes the obligation meaningless.
   - id: bs-ki-2.2
     title: Name der Haltestelle
 ```
+
+### 7.1 Lifecycle of a control (ADR-022)
+
+A control is **never deleted**. When a requirement is phased out, replaced or merged into
+another one, the control stays in the catalog and states its lifecycle with the NIST OSCAL
+control prop `status` ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md)). This keeps
+every published id resolvable for the rules, mappings, profiles and change reports that
+refer to it.
+
+**Rule (closed set).** `props[name="status"]` on a control, in the default OSCAL namespace
+(no `ns`), takes exactly one of four NIST values. The descriptions are quoted from the
+NIST OSCAL v1.2.3 catalog metaschema:
+
+| `status` value | NIST description (verbatim) |
+|---|---|
+| `experimental` | "This control is a pilot or proposed control; not yet required." |
+| `deprecated` | "This control will be withdrawn. The withdrawn timeline or milestone may be described in the remarks." |
+| `superseded` | "This control has been superseded by the artifact indicated by one or more "superseded-by" links or as described in the remarks." |
+| `withdrawn` | "The control is no longer used. It may have been retired, incorporated into another control, or moved to a different control." |
+
+A control without a `status` prop is current. The NIST values `reserved`, `conditional`
+and `modified` are not used in an OSCAL4Rail catalog (reasons in ADR-022, Decision point 2);
+a validator rejects them and any other value. At most one `status` prop per control.
+
+**Successor.** The successor of a retired control is named with link relations on the
+control (`links[rel=...]/@href`, typically a fragment `#<control-id>`): `incorporated-into`
+and `moved-to`, which NIST enumerates for control links, and, for `superseded`,
+`superseded-by`, which the NIST description of that status names (the NIST list of link
+relations allows other values).
+
+**Statement stays.** A retired control keeps its non-empty verbatim `statement` (§3). NIST
+allows dropping it for `withdrawn` and `superseded`; OSCAL4Rail does not, so the owner and
+every downstream reader still find the original wording.
+
+**No deletion (publication check).** A control id that exists in the previous published
+version of the catalog MUST exist in the new version. This is checked against the previous
+version, given explicitly to the validator (`validate.py --strict --previous <file>`). A
+missing id is an error at publication, not a change category.
+
+**Two lifecycles.** The control status says what happened to the catalog entry. Whether a
+rule is in force is stated by the rule status in the rules layer
+([rules-layer.md §3.2](./rules-layer.md)). The two are separate facts about separate
+objects; neither is derived from the other, and no tool checks whether they fit together
+(that is content, ADR-019 D8).
+
+```yaml
+  - id: ex-1.3
+    title: Example of a retired requirement
+    props:
+    - name: source-chapter
+      value: '1.3'
+    - name: status
+      value: withdrawn
+    links:
+    - href: '#ex-1.2'
+      rel: incorporated-into
+    parts:
+    - id: ex-1.3_smt
+      name: statement
+      prose: The verbatim text of the requirement as last published.
+```
+
+The example uses an invented placeholder regulation (`ex`), not a real one.
 
 ---
 
@@ -426,7 +532,8 @@ model as possible and leaves the choice to the owner.
 
 Both are valid NIST OSCAL and both validate against the pinned catalog schema. A
 catalog MUST pick one pattern and apply it consistently; mixing A and B inside one
-regulation is a finding.
+regulation is a finding (*not yet enforced*, the check is tracked for a later milestone,
+§8.7; contract register entry CAT-15).
 
 **Pattern A, directory and file convention:**
 
@@ -523,9 +630,11 @@ Honest status, so the spec does not overstate precision:
    The catalog’s `oscal-version` must be aligned to the pinned base; tracked
    separately, not changed by this document.
 2. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
-   it will be declared; the enforcing schema is [#3].
+   it will be declared; the enforcing schema is [#3]. The context dimensions can be
+   declared (§6.3) only for catalogs whose class paths all have the same length.
 3. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
+4. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
 
 ---
 

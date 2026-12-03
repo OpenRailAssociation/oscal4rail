@@ -1,0 +1,63 @@
+profile-basis:
+  uuid: 4e9c3856-7ea1-48c4-abae-c73e3ad6b376
+  metadata:
+    title: OSCAL4Rail projection example — illustrative profile basis
+    last-modified: '2026-12-02T12:00:00Z'
+    version: '1.0'
+    oscal-version: 1.2.3
+    roles:
+    - id: risk-owner
+      title: Illustrative role that defines the risk classes
+    - id: board
+      title: Illustrative authority role
+      props:
+      - name: authority-basis
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: 'Illustrative placeholder for a cited organisational-law basis; not a real provision.'
+      - name: authority-level
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: company
+      - name: authority-scope
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '*'
+      - name: valid-from
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2026-01-01'
+      - name: valid-until
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        value: '2027-12-31'
+    parties:
+    - uuid: f9ec32a9-c0ae-4fac-8712-e9d059780b41
+      type: organization
+      name: Example organisation (illustrative)
+    - uuid: 4698208b-2cc3-4dcc-a94a-f3b31a77c121
+      type: person
+      name: Example person A (illustrative)
+    - uuid: 849ca42c-d405-48db-8251-725cbb86d410
+      type: person
+      name: Example person B (illustrative)
+    responsible-parties:
+    - role-id: risk-owner
+      party-uuids:
+      - 4698208b-2cc3-4dcc-a94a-f3b31a77c121
+    - role-id: board
+      party-uuids:
+      - 849ca42c-d405-48db-8251-725cbb86d410
+    remarks: Illustrative profile basis. Roles, parties, classes and the authority are
+      placeholders; the framework defines none of them (ADR-007, ADR-021).
+  rule-set-ref:
+    href: rules.yaml
+    version: '1.0'
+  risk-classes:
+    defined-by-role: risk-owner
+    classes:
+    - id: standard
+      label: Standard (illustrative wording)
+      binds-to:
+        scale: protection
+        value: normal
+    - id: elevated
+      label: Erhöht (illustrative wording)
+      binds-to:
+        scale: protection
+        value: high

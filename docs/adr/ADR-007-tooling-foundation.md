@@ -1,8 +1,47 @@
 # ADR-007: compliance-trestle as Tooling Foundation for OSCAL4Rail
 
-**Status:** Proposed
-**Date:** 2026-08-03
+**Status:** Accepted
+
+**Relations:** refined-by [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md); refined-by [ADR-019](./ADR-019-change-layer-vcs-native.md); refined-by [ADR-020](./ADR-020-assessment-layer-nist-profile.md)
+**Date:** 2026-08-03 (proposed) · 2026-12-02 (accepted as amended below)
 **Deciders:** Jens Grote
+
+> **Amendment (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
+> Acceptance as amended is proposed in the v0.9 pull request and takes effect with the
+> maintainer's merge.** Later accepted decisions build on this ADR and refine it; this
+> amendment states the decision as it stands, so that there is one current state.
+>
+> 1. **Framework ≠ Content (the boundary later ADRs cite as "ADR-007").** The framework
+>    defines structure, schemas, tools and methods. It never authors, interprets or
+>    approves regulatory content; rule text, vocabularies, values and decisions are the
+>    owner's. ADR-008, -009, -010, -012, -013, -014, -015, -017, -018, -019, -020 and -022 cite this
+>    boundary as "Framework ≠ Content (ADR-007)". The original text below does not state
+>    it in these words; this amendment makes it explicit.
+> 2. **The engine line is a lightweight Python core**, as the 2026-09-29 addendum below
+>    decided for the foundation and as built: `tools/validate.py` (two-pass validation,
+>    [ADR-013](./ADR-013-validator-consolidation.md)), `tools/change.py` (Layer 3,
+>    [ADR-019](./ADR-019-change-layer-vcs-native.md)), `tools/generate_doc.py`
+>    (regenerator). Dependencies: `jsonschema`, `PyYAML`, `regex`.
+> 3. **`compliance-trestle` is the reference ecosystem, not a runtime dependency.** It is
+>    used for cross-checks (validation, profile resolution) and is the integration point
+>    for consumers ([ADR-015](./ADR-015-oscal-agent-tooling-landscape.md):
+>    `compliance-trestle-mcp` for agents). The `trestle-oscal4rail` plugin of the original
+>    decision is not built; it stays an option, without an issue.
+> 4. **`oscal-deep-diff` is superseded for Layer 3** by ADR-019 (VCS-native
+>    interpretation in the Python core; no second runtime). It remains a reference.
+>
+> **Compatibility note (verified 2026-12-02).** The framework pins NIST OSCAL **1.2.3**
+> (`schemas/nist/manifest.json`, [ADR-008](./ADR-008-reproducible-schema-acquisition.md)).
+> The current `compliance-trestle` release **5.2.1** reports "Trestle version v5.2.1 based
+> on OSCAL version 1.2.1" (`trestle version`). Checked with it: `trestle import` and
+> `trestle validate -a` accept the reference catalog BS-KI, the rules example catalog and
+> the change report `examples/change/example-change.yaml` (a NIST `mapping-collection`;
+> trestle 5.2.1 ships the Mapping model). Consequences: (a) the authoritative check is the
+> pinned 1.2.3 schema in `tools/validate.py`; a trestle result is a cross-check against
+> 1.2.1, not a substitute; (b) a construct that exists only in 1.2.3 would not be known to
+> trestle 5.2.1; none is used by the framework today (verified for the artifacts above
+> only); (c) the Mapping model is usable with trestle for import and validation, so the
+> Layer 3 report and the control mappings stay consumable by trestle-based tools.
 
 ## Context
 
