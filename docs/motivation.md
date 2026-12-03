@@ -1,151 +1,136 @@
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Motivation – Why OSCAL4Rail?
 
-## The Problem
+Governance has always been written down. What changes is the medium, and with it who
+can read it. Seen like software, governance has had two releases so far, and it now
+needs its next major release.
 
-### Regulations are stuck in PDFs
+## The first release: the past
 
-European railway operations are governed by hundreds of regulations: EU Technical Specifications for Interoperability (TSIs), national standards (BS-KI, Ril 420), company guidelines, and local agreements. Almost all of them live as PDF or Word documents.
+Rules lived in binders, books and handbooks. They were read by people, interpreted by
+people and applied by people. A new edition replaced the old one on the shelf.
 
-This creates a fundamental problem: **regulations are human-readable but not machine-readable.**
+## The second release: yesterday
 
-### Rules are interpreted, not enforced
+Rules moved into Word, Excel and PowerPoint files, wikis, SharePoint sites, whiteboards
+and e-mails, and so did the evidence that they are met. Requirements and evidence became
+digital, but not machine-readable, and they spread across many places. The document is
+the requirement: versions live in file names, reviews happen by e-mail, and a change
+stays invisible until somebody happens to notice it. Every reader filters free text
+through their own context, so the same requirement is implemented differently in
+different teams and companies. Managing the documents takes the effort that should go
+into applying the rules.
 
-When a regulation says "the line number must be displayed at the station", every organisation interprets this individually:
-- What exactly is a "line number"?
-- Which stations? All of them? Only those with more than X passengers?
-- What if the station has no display?
+## Why the next release is inevitable
 
-Because rules are free text, they are filtered through the **personal context** of the reader. Two engineers at different companies reading the same paragraph will implement different things. The result is inconsistent passenger information across borders and operators — despite theoretically following the same standard.
+Governance keeps getting more complex and changes ever faster. European law, national
+law, standards, company guidelines and project requirements build on each other, change
+more often and have to be shown to be met at any time.
 
-### Change is invisible
+Documents are made to be written, and somebody has to read them. With this volume and
+pace, nobody reads everything, and a compliance check against documents is practically
+impossible. What is needed today is compliance in real time: knowing at any moment which
+requirements apply, whether they are met, and what a change means.
 
-When a new version of a regulation is published, nobody knows exactly what changed. The only option is to read the entire document again, or rely on a change log (if one exists). There is no way to automatically detect: "Rule 2.1 now says X instead of Y."
+Documents cannot deliver that. The next major release of governance is therefore not an
+option but inevitable: **from governance as a document to living compliance and
+regulation.**
 
-At the rule level, version management does not exist.
+## The next major release: what we need tomorrow
 
-### The scale of the problem
+In the time of agentic AI, agents read, apply and check rules, too. Given only PDF and
+Word, an agent interprets instead of checking; automation then only makes the guessing
+faster. An agent can check reliably only against requirements that are machine-readable
+and stated as checkable units: each with its own ID, answerable as met or not met, and
+with every piece of evidence pointing to exactly one of them.
 
-- SBB alone manages 10,000+ infrastructure contracts spanning 150 years
-- The Swiss BS-KI standard covers 42 distinct rules across 6 channels and 4 transport modes
-- The EU TSI Telematics regulation applies to all 27 member states
-- DB, ÖBB, SBB, SNCF, and dozens of other operators must all comply — each interpreting the same text
+The next major release of governance is therefore **code first, document second**:
 
-## The Solution: OSCAL4Rail
+- the machine-readable catalog in a version control system (Git) is the leading source;
+- every version is a commit, with hash, time and author;
+- reviews happen in pull requests, and the difference between two versions is visible
+  rule by rule;
+- PDF, Word, Excel, PowerPoint, HTML and print are views generated from it. The document
+  does not disappear; it is generated.
 
-### A 4-layer framework for railway governance
+Because the rules are code, they can be brought to where the work happens. Compliance is
+checked while a decision is being made, when a change is still cheap, and not afterwards.
+This is what makes compliance living instead of documented.
 
-OSCAL4Rail extends the [NIST OSCAL](https://pages.nist.gov/OSCAL/) standard with a railway-specific profile and two entirely new layers:
+OSCAL4Rail is the framework for this step. It builds on
+[NIST OSCAL](https://pages.nist.gov/OSCAL/) and adds what railway governance needs; the
+layers are described in the [README](../README.md) and the
+[architecture documentation](arc42.md).
 
-| Layer | Based on | Purpose |
-|-------|----------|---------|
-| **(1) Catalog** | NIST OSCAL Control Layer (Catalog + Profile) | Machine-readable regulations with railway-specific extensions (ID conventions, applicability model, multilingual) |
-| **(2) Rules** | Rulemapping format | Applicability logic: which controls apply in which context? **Not part of NIST OSCAL.** |
-| **(3) Change Impact** | — | Structured change notifications at control level. **Not part of NIST OSCAL.** |
-| **(4) Assessment** | NIST OSCAL Assessment Layer (Plan, Results, POA&M) | Compliance verification by AI agents and human reviewers. Existing governance documents do not yet contain assessment information — this layer adds it. |
+## What we learned on the way
 
-### Primary use case: internal IT governance
+Making rules machine-readable is the easy part. The hard part is that the code must
+still say what its owner meant. From this follow the principles the framework is built
+around:
 
-The first step is not external regulation — it's making **internal IT governance** of railway companies machine-readable:
-- DB Konzernrichtlinien
-- DB Systel Foundations (OSS technology standards)
-- DB UX Design System guidelines
-- SBB internal standards, ÖBB Vorgaben
+- **Only the owner can confirm the intent.** No tool, agent or service provider can
+  decide whether the code means what the owner wrote. The framework makes that check
+  possible; it never replaces it.
+- **The agent checks, a human decides.** An agent prepares findings and evidence; the
+  decision and the responsibility stay with people.
+- **Requirement text is taken over verbatim.** An assistant may help to structure a
+  catalog, but it does not rephrase the rule. The owner must recognise their own text.
+- **Prose as written today is not deterministic enough for a machine.** Moving
+  today's Word documents into an OSCAL catalog, as they are or rewritten, does not make
+  the rules good or deterministic. One statement often holds several obligations,
+  conditions and exceptions, and words like "should" or "where possible" leave room for
+  interpretation. A machine-readable catalog therefore also needs requirements that are
+  clearly understandable: not readable most of the time, but unambiguous for nearly every
+  requirement, with as little room for interpretation as possible.
+  Making the wording clear is the owner's work; the framework helps to make the
+  remaining gap visible
+  ([make requirements machine-evaluable](how-to/make-rules-machine-evaluable.md)).
+- **The owner reviews a document, not code.** A review document is generated back from
+  the catalog, and a round-trip check confirms that it matches
+  ([generate documents](how-to/generate-documents.md)).
+- **Approval is an explicit, traceable act.** Who approved which version, and when, is
+  recorded in the repository ([author and publish a catalog](how-to/author-a-catalog.md)).
+- **A change is reviewed as a change.** The owner checks the difference between two
+  versions, not the whole catalog again.
+- **Existing documents are a starting point, not the publication.** Extracting rules
+  from old documents gives a first draft; what is published is what the owner approved
+  ([start from existing documents](how-to/migrate-existing-governance.md)).
 
-These company-level adaptations of legal requirements are today scattered across PDFs — interpreted individually, applied inconsistently, invisible to automated systems. OSCAL4Rail makes them deterministic and AI-agent-ready.
+Without these principles, machine-readable governance creates new risks: the code
+drifts silently away from the owner's intent, "it is code now" suggests a precision that
+nobody checked, responsibility shifts to the tool, and one wrong rule is applied
+automatically to every system. Known weak points of the framework itself are listed in
+[failure modes](failure-modes.md).
 
-### What makes it "4Rail" — the Regulatory Cascade
+## Why "4Rail"
 
-The defining railway-specific innovation is not the generic layers (Rules, Change Impact — those are reusable for any regulated sector). It's the **regulatory cascade with conformance constraints and impact propagation** across 5–6 hierarchy levels:
+OSCAL4Rail comes from the railway sector: it was started by railway companies, for
+railway governance, and railway is where it is developed and tested first.
 
-```
-International   ISO, EN standards (e.g. ISO 27001, EN 50126)   ← ISO, CEN/CENELEC
-                    │ referenced by
-EU              TSI, EU Directives (e.g. EU 2026/253)          ← ERA, EU Commission
-                    │ specializes (must not contradict)
-National        e.g. EBO, AEG (DE) / LEisenbG (CH)            ← EBA / BAV
-                    │ concretizes
-Agency          e.g. EBA-Verfügungen, BAV-Rundschreiben        ← Federal agency
-                    │ adapts
-Industry        e.g. BS-KI (CH), Ril 420 (DE), DIN norms      ← Industry bodies, DIN
-                    │ implements
-Company         e.g. Internal standards, guidelines            ← CIO, EA
-                    │ operationalizes
-System/Team     e.g. Architecture decisions, ADRs              ← Dev teams
-```
+Railway is also one of the most demanding cases. Railway rules form a deep cascade:
+international standards, EU law, national law, agency decisions, industry standards,
+company standards and finally the decisions of single systems and teams. Each level may
+only specialise the level above, never contradict it, and a change at the top affects
+everything below. Trains and services cross borders, so one system has to meet several
+national implementations of the same EU rule at once. OSCAL4Rail models this cascade
+explicitly ([cascade as profiles](reference/cascade-as-profiles.md)).
 
-Key properties:
-- **Conformance flows downward**: each level may only specialize, never contradict its parent
-- **Changes cascade**: when a TSI changes → all downstream levels must adapt
-- **Impact propagates**: "TSI 4.2.1 changed" → which national rules? → which company standards? → which IT systems?
-- **Cross-border operations**: trains cross national boundaries — a single vehicle must comply with multiple national implementations of the same EU directive simultaneously
-- **Multimodal and multi-domain**: regulations cover rail, bus, tram, cable cars, ships — as well as technical specifications for vehicles, infrastructure, procurement, maintenance, and passenger information
-- **6–7 levels deep**: significantly deeper than most other regulated industries
+The framework itself is not limited to railways. Catalogs, rules, change impact and
+assessment work the same way for any organisation that has to turn regulation and its
+own rules into checkable requirements; an organisation adds its own fields under its own
+namespace ([adopt OSCAL4Rail](how-to/adopt-in-your-organisation.md)). What railway
+contributes is the level of complexity the framework is built for: an organisation with
+a flatter cascade uses fewer levels, not a different framework.
 
-### Why NIST OSCAL as base?
+## Where this leads
 
-OSCAL was chosen because:
-1. **Public domain (CC0)** — no license restrictions
-2. **Formal JSON Schema** — validated, not just well-formed
-3. **Existing tooling ecosystem** — IBM Trestle, OSCAL-CLI, and many more
-4. **Layered model** — Catalog → Profile → Assessment matches the regulation hierarchy
-5. **Proven at scale** — used across US federal agencies for FedRAMP compliance
-
-### Deterministic, not AI-generated
-
-The extraction pipeline is **fully deterministic**: PDF text extraction + Excel matrix parsing → OSCAL YAML. No LLM is used in the extraction itself. This means:
-- Same input always produces same output
-- Results are auditable
-- No hallucination risk in the regulation content
-
-LLMs can then *query* the resulting machine-readable catalog — but they do not *create* it.
-
-### Semantic diff across versions
-
-When a new version of BS-KI is published, OSCAL4Rail can automatically detect:
-- Which rules changed their text (content change)
-- Which rules changed their applicability (obligation tightened or relaxed)
-- Which rules are new (added)
-- Which rules were removed (deleted)
-
-This gives compliance teams a precise, actionable changelog — not "the document was updated".
-
-## Regulatory Context: Law-as-Code and the Railway Sector
-
-OSCAL4Rail does not exist in isolation. Across Europe, a fundamental shift is underway: regulations should no longer be published only as text, but simultaneously as machine-readable, executable code.
-
-### SPRIND "Law as Code" Initiative
-
-The German Federal Agency for Disruptive Innovation (SPRIND) has launched a strategic initiative to make all German legislation hybrid-publishable (text + code) by 2028. The initiative defines five foundational elements: a legal code format definition, open-source editors, AI-assisted translation, a central repository, and training programs.
-
-OSCAL4Rail is a **sectoral implementation of this vision** — applied specifically to railway regulations. Where SPRIND works top-down (legislator publishes code), OSCAL4Rail works bottom-up (railway companies extract and validate existing regulations). Both approaches converge toward the same goal: deterministic, machine-verifiable rules.
-
-### Rulemapping as the Rules Format
-
-The Rulemapping Group provides the format for expressing applicability logic: "Under which conditions does this rule apply? What exceptions exist?" OSCAL4Rail **adopts the Rulemapping format** for Layer 2 (Rules), making it the standard way to express which controls apply in which context.
-
-### Layered Relationship
-
-```
-Law-as-Code (SPRIND)          = political framework, format standardization
-  └── Rulemapping format      = rules format for decision/applicability logic
-        └── OSCAL4Rail        = 4-layer governance framework for railways
-              └── AI Agents   = consume catalogs for compliance verification
-```
-
-### Future Convergence
-
-Railway regulation bodies (ERA, EBA, BAV) currently publish regulations as PDF only. Once the SPRIND Law-as-Code initiative delivers a machine-readable publication format, OSCAL4Rail is designed to consume it as authoritative upstream — replacing the current PDF extraction pipeline. Until then, OSCAL4Rail provides railway companies with machine-readable governance *today*, without waiting for institutional change.
-
-See [ADR-005](adr/ADR-005-law-as-code-relationship.md) for detailed technical alignment.
-
----
-
-## Vision
-
-OSCAL4Rail should become the **open standard for machine-readable railway governance** under the OpenRail Association — enabling:
-
-1. **Railway companies** to publish internal IT governance (Konzernrichtlinien, Foundations, Design System guidelines) as machine-readable, deterministic catalogs
-2. **AI agents** to query regulations and verify IT system compliance (Meaningful Human Control)
-3. **Cross-border interoperability** through a shared, validated format
-4. **Regulatory change management** as a standard engineering practice
-5. **Standards bodies** (future) to publish regulations directly in OSCAL4Rail format once Law-as-Code infrastructure is established
+The goal is an open standard for machine-readable railway governance under the
+OpenRail Association: companies publish their own rules code-first, agents check systems
+against them under human control, and changes become an ordinary engineering practice.
+Once regulators publish rules in a machine-readable form, OSCAL4Rail is designed to take
+them over as the upstream source. The relationship to the Law-as-Code movement is
+described in [ADR-005](adr/ADR-005-law-as-code-relationship.md).

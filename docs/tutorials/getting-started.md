@@ -1,110 +1,161 @@
 # Getting Started with OSCAL4Rail
 
-This tutorial walks you through extracting your first OSCAL4Rail catalog from a regulation document.
+In this tutorial you write your first OSCAL4Rail catalog directly as code, validate it,
+generate the document an owner would review, and see how a change is reported. You act as
+the governance owner of a small, fictional IT guideline: you write the requirements
+yourself, so you are their author.
 
-**Time:** ~30 minutes
-**Prerequisites:** Python 3.10+, pip
+**Time:** ~20 minutes
+**Prerequisites:** Python 3.10+, pip, git
 
-## Step 1: Install dependencies
-
-```bash
-pip install pyyaml jsonschema openpyxl
-pip install markitdown  # PDF text extraction
-```
-
-## Step 2: Get the source documents
-
-For this tutorial we use the Swiss BS-KI standard (publicly available):
+## Step 1: Get the repository and install dependencies
 
 ```bash
-mkdir -p my-catalog/source
-curl -o my-catalog/source/BS-KI_DE.pdf \
-  https://www.oev-info.ch/sites/default/files/2026-01/BS-KI_DE.pdf
-curl -o my-catalog/source/Matrix_BS-KI_DE.xlsx \
-  https://www.oev-info.ch/sites/default/files/2025-12/Matrix_BS-KI_DE.xlsx
+git clone https://github.com/OpenRailAssociation/oscal4rail.git
+cd oscal4rail
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e .                # validator dependencies (pyproject.toml)
 ```
 
-## Step 3: Extract the PDF text
+All commands below run from the repository root.
 
-```bash
-markitdown my-catalog/source/BS-KI_DE.pdf > my-catalog/source/bs-ki-fulltext.txt
-```
+## Step 2: Write your first catalog
 
-You now have the full text. Identify the chapter structure:
-
-```bash
-grep -n "^[0-9]\.[0-9]  " my-catalog/source/bs-ki-fulltext.txt | head -20
-```
-
-Output:
-```
-758:2.1  Aktuelle Uhrzeit
-773:2.2  Name der Haltestelle
-807:2.4  Wegweisung
-...
-```
-
-## Step 4: Create your first control manually
-
-Create `my-catalog/my-first-catalog.yaml`:
+The catalog is the requirement itself, not a copy of a document. Create
+`my-catalog/my-first-catalog.yaml`:
 
 ```yaml
 catalog:
   uuid: "YOUR-UUID-HERE"  # python3 -c "import uuid; print(uuid.uuid4())"
   metadata:
-    title: "My First OSCAL4Rail Catalog"
+    title: "Example IT Guideline"
+    last-modified: "2026-12-02T00:00:00Z"
     version: "1.0"
-    oscal-version: "1.1.3"
+    oscal-version: "1.2.3"
     props:
+      - name: country
+        value: "DE"
+      - name: language
+        value: "en"
       - name: source-document
-        value: "BS-KI_DE.pdf"
+        value: "example-it-guideline"
   groups:
-    - id: bs-ki-2
-      title: "Allgemeine Informationsinhalte der Kundeninformation"
+    - id: itg-1
+      title: "Access and logging"
       controls:
-        - id: bs-ki-2.1
-          title: "Aktuelle Uhrzeit"
+        - id: itg-1.1
+          title: "Logging of administrative access"
           parts:
             - name: statement
-              prose: |
-                Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
-                Uhrzeit verzichtet werden.
-
-                Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung.
+              prose: |-
+                Every administrative access to a production system must be logged.
+                The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
-              value: "2.1"
+              value: "1.1"
             - name: applicability
-              value: "verbindlich"
-              class: "haltestelle.bahn"
+              value: "mandatory"
+              class: "system.production"
             - name: applicability
-              value: "empfohlen"
-              class: "haltestelle.bus-tram-metro"
+              value: "recommended"
+              class: "system.test"
 ```
 
-## Step 5: Validate
+Replace `YOUR-UUID-HERE` with a generated UUID; the NIST schema rejects the placeholder.
+
+What the parts mean:
+
+- **`id`** comes from the chapter number of your guideline (`itg-1.1`: chapter 1,
+  section 1), never from a page number, so it stays stable across versions.
+- **`statement`** holds the requirement text. You wrote it, so it is yours. When a
+  catalog takes over a requirement that already exists elsewhere, the text is copied
+  **verbatim**, including its line breaks
+  ([catalog format §3](../reference/catalog-format.md#3-verbatim-rule-text-hard-invariant)).
+- **`applicability`** states the obligation per context. The words (`mandatory`,
+  `recommended`) and the contexts (`system.production`, `system.test`) are your own
+  vocabulary; the framework does not prescribe them.
+- **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
+  every control are mandatory OSCAL4Rail props. For a catalog written as code,
+  `source-document` names the guideline the catalog publishes.
+
+## Step 3: Validate
 
 ```bash
-python3 tools/validate.py my-catalog/my-first-catalog.yaml
-# ✅ my-catalog/my-first-catalog.yaml: Valid OSCAL4Rail Catalog
+python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
 ```
 
-## Step 6: Use the automated extraction
+`--strict` adds the OSCAL4Rail constraint pass to the NIST schema pass. Without
+`--report none`, the validator writes a Markdown and a YAML report beside the file; read
+it when a check fails. A green result means "well-formed and conformant", not "the
+content is right": that is the owner's review in the next step.
 
-For all 42 BS-KI rules:
+## Step 4: Generate the review document
+
+Owners review a document, not YAML. Generate it and check that it shows everything:
 
 ```bash
-python3 tools/extract.py \
-  --pdf my-catalog/source/BS-KI_DE.pdf \
-  --matrix my-catalog/source/Matrix_BS-KI_DE.xlsx \
-  --output my-catalog/bs-ki-de.yaml
-
-python3 tools/validate.py my-catalog/bs-ki-de.yaml
-# ✅ my-catalog/bs-ki-de.yaml: Valid OSCAL4Rail Catalog (42 controls)
+python3 tools/generate_doc.py --verify -o my-catalog/review.md my-catalog/my-first-catalog.yaml
 ```
+
+```
+✅ my-catalog/my-first-catalog.yaml → my-catalog/review.md
+✅ Round-trip: every element is rendered; prose, titles and applicability found in their own sections
+```
+
+The tool first prints a note that no custom renderer is configured; that is expected.
+Open `my-catalog/review.md`: this is what the owner reads and approves.
+
+## Step 5: Change the catalog and see the change
+
+Keep the current version, then add a second requirement:
+
+```bash
+cp my-catalog/my-first-catalog.yaml my-catalog/my-first-catalog.v1.yaml
+```
+
+Append this control to `controls` (after `itg-1.1`, same indentation):
+
+```yaml
+        - id: itg-1.2
+          title: "Review of administrative accounts"
+          parts:
+            - name: statement
+              prose: |-
+                Administrative accounts must be reviewed at least once a year.
+                Accounts that are no longer needed must be removed.
+          props:
+            - name: source-chapter
+              value: "1.2"
+            - name: applicability
+              value: "mandatory"
+              class: "system.production"
+```
+
+Validate again, then compare the two versions:
+
+```bash
+python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
+```
+
+```
+1 change(s):
+  itg-1.2: added (changed: control-existence)
+```
+
+In a real repository the two versions are Git commits, and the comparison runs on every
+merge or pull request ([How-to: adopt OSCAL4Rail](../how-to/adopt-in-your-organisation.md)).
 
 ## Next Steps
 
-- [How-to: Migrate your existing governance](../how-to/migrate-existing-governance.md)
-- [How-to: Integrate into AI agents](../how-to/integrate-agents.md)
-- [Reference: OSCAL4Rail format](../reference/format.md)
+- [How-to: author and publish a catalog](../how-to/author-a-catalog.md): the full process
+  with roles, assistant support and approval
+- [How-to: make requirements machine-evaluable](../how-to/make-rules-machine-evaluable.md):
+  split prose into rules
+- [How-to: adopt OSCAL4Rail in your organisation](../how-to/adopt-in-your-organisation.md)
+- [How-to: start from existing documents](../how-to/migrate-existing-governance.md), if
+  your requirements exist as PDF or Word today
+- [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md), and a complete
+  catalog taken over verbatim from a real standard:
+  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)

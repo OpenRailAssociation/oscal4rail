@@ -1,0 +1,38 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Returns the language of a quoted text ("de", "en" from a catalog, or "" if
+unknown), see layouts/_markup/render-blockquote.html.
+Input: dict "text" <rendered HTML of the quote>.
+*/ -}}
+{{- $norm := .text | plainify | htmlUnescape | replaceRE `[„“”"«»]` "" | replaceRE `\s+` " " | strings.TrimSpace }}
+{{- $lang := "" }}
+
+{{- /* 1. part of a catalog statement */}}
+{{- $segments := slice }}
+{{- range split $norm "…" }}
+  {{- $s := strings.TrimSpace . }}
+  {{- if ge (len $s) 20 }}{{ $segments = $segments | append $s }}{{ end }}
+{{- end }}
+{{- if $segments }}
+  {{- range (partialCached "o4r-catalog-statements.html" "all") }}
+    {{- $statement := .text }}
+    {{- $all := true }}
+    {{- range $segments }}{{ if not (strings.Contains $statement .) }}{{ $all = false }}{{ end }}{{ end }}
+    {{- if and $all (not $lang) }}{{ $lang = .lang }}{{ end }}
+  {{- end }}
+{{- end }}
+
+{{- /* 2. function words */}}
+{{- if not $lang }}
+  {{- $words := split (lower $norm) " " }}
+  {{- $de := 0 }}{{ $en := 0 }}
+  {{- range $words }}
+    {{- $w := trim . ".,;:!?()" }}
+    {{- if in (slice "der" "die" "das" "und" "ist" "mit" "für" "nicht" "eine" "einer" "wird" "wurde" "von" "zur" "zum" "bei" "auf" "dem" "den" "des" "kann" "muss") $w }}{{ $de = add $de 1 }}{{ end }}
+    {{- if in (slice "the" "and" "is" "with" "for" "not" "a" "an" "of" "to" "be" "by" "on" "this" "that" "must" "may") $w }}{{ $en = add $en 1 }}{{ end }}
+  {{- end }}
+  {{- if and (ge $de 3) (gt $de (mul $en 2)) }}{{ $lang = "de" }}{{ end }}
+{{- end }}
+{{- return $lang }}

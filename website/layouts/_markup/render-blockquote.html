@@ -1,0 +1,52 @@
+{{- /*
+SPDX-FileCopyrightText: 2021 Sören Weber
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: MIT
+
+Blockquote render hook, adapted from hugo-theme-relearn
+(layouts/_default/_markup/render-blockquote.html, MIT).
+
+Change: a regular blockquote whose language differs from the page is marked with
+`lang`, so assistive technology reads it correctly (WCAG 2.2, 3.1.2 Language of
+Parts). The documentation sources stay plain Markdown (they are also read on
+GitHub), so the language is derived, deterministically:
+1. the quote (without quotation marks and "…") is part of a catalog statement
+   listed in data/docs-map.yaml -> the language of that catalog;
+2. otherwise, German function words clearly outnumber English ones -> "de".
+Alerts (`> [!NOTE]`) are rendered by the theme's callout, unchanged.
+*/ -}}
+{{- $alerttype := .AlertType }}
+{{- if eq $alerttype "details"}}
+  {{- $alerttype = "transparent" }}
+{{- end }}
+{{- $alerttitle := "" }}
+{{- $alertsign := "" }}
+{{- if $alerttype }}
+  {{- $alerttitle = .AlertTitle }}
+  {{- $alertsign = .AlertSign }}
+{{- end }}
+{{- $text := .Text }}
+{{- if $alerttype }}
+  {{- partial "shortcodes/callout.html" (dict
+    "page" .Page
+    "content"  $text
+    "color"    .Attributes.color
+    "expanded" (cond (eq $alertsign "+") true (cond (eq $alertsign "-") false ""))
+    "groupid"  .Attributes.groupid
+    "hint"     .Attributes.hint
+    "icon"     .Attributes.icon
+    "style"    $alerttype
+    "title"    $alerttitle
+  ) }}
+{{ else }}
+  {{- $lang := partial "o4r-quote-language.html" (dict "text" $text) }}
+  {{- if and $lang (ne $lang .Page.Language.Lang) }}<div lang="{{ $lang }}">{{ end }}
+  {{- partial "shortcodes/blockquote.html" (dict
+    "page"    .Page
+    "author"  .Attributes.author
+    "content" $text
+    "href"    .Attributes.href
+    "source"  .Attributes.source
+  ) }}
+  {{- if and $lang (ne $lang .Page.Language.Lang) }}</div>{{ end }}
+{{ end }}

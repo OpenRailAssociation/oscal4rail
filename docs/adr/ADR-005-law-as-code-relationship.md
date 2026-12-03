@@ -4,6 +4,8 @@
 
 **Date:** 2026-06-25
 
+**Deciders:** Jens Grote, Simon Freihart
+
 **Context:**
 
 The German Federal Agency for Disruptive Innovation (SPRIND) has launched a strategic initiative "Law as Code" with the goal of making all German legislation machine-readable and executable by 2028. The initiative defines five foundational elements: (1) definition of a legal code format, (2) open-source editing tools, (3) AI-powered translation processes, (4) a central repository of official legal code, and (5) training and capacity building.

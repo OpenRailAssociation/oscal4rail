@@ -1,0 +1,38 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+One OSCAL group (recursive for nested groups) with its controls.
+Input: dict "group" <group> "level" <heading level of the group>.
+*/ -}}
+{{- $g := .group }}
+{{- $lvl := .level }}
+{{- $lang := .lang }}
+{{- $clvl := math.Min 6 (add $lvl 1) | int }}
+<section class="o4r-group" id="{{ $g.id }}">
+<h{{ $lvl }} class="o4r-group-title"><code>{{ $g.id }}</code> <span lang="{{ $lang }}">{{ $g.title }}</span></h{{ $lvl }}>
+{{- range $g.controls }}
+<article class="o4r-control" id="{{ .id }}">
+<h{{ $clvl }} class="o4r-control-title"><code>{{ .id }}</code> <span lang="{{ $lang }}">{{ .title }}</span></h{{ $clvl }}>
+{{- range .parts }}
+<div class="o4r-part o4r-part-{{ .name }}">
+<p class="o4r-part-name"><code>{{ .name }}</code>{{ with .title }} <span lang="{{ $lang }}">{{ . }}</span>{{ end }}</p>
+{{- with .prose }}<div class="o4r-prose" lang="{{ $lang }}">{{ . }}</div>{{ end }}
+</div>
+{{- end }}
+{{- with .props }}
+<table class="o4r-props">
+<thead><tr><th scope="col">name</th><th scope="col">value</th><th scope="col">class</th><th scope="col">remarks</th></tr></thead>
+<tbody>
+{{- range . }}
+<tr><td><code>{{ .name }}</code></td><td lang="{{ $lang }}">{{ .value }}</td><td>{{ with .class }}<code>{{ . }}</code>{{ end }}</td><td lang="{{ $lang }}">{{ .remarks }}</td></tr>
+{{- end }}
+</tbody>
+</table>
+{{- end }}
+</article>
+{{- end }}
+{{- range $g.groups }}
+{{ partial "o4r-catalog-group.html" (dict "group" . "level" (math.Min 6 (add $lvl 1) | int) "lang" $lang) }}
+{{- end }}
+</section>

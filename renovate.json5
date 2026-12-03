@@ -1,0 +1,8 @@
+// SPDX-FileCopyrightText: 2026 DB Systel GmbH
+// SPDX-License-Identifier: Apache-2.0
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // Shared OpenRail preset. Activation needs a GitHub org owner (Renovate app,
+  // "Repository access"), see technical-committee docs/practices/security.md.
+  "extends": ["github>OpenRailAssociation/renovate-config"],
+}

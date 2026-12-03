@@ -1,0 +1,18 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Lists the files published unchanged under /<dir>/ (Hugo static mounts in
+hugo.toml), read from the same sources at build time; no list is maintained by
+hand. Usage: {{< o4r-files dir="schemas" >}}
+*/ -}}
+{{- $dir := .Get "dir" }}
+{{- $files := resources.Match (printf "o4r-%s/**" $dir) }}
+{{- if not $files }}{{ errorf "o4r-files: no files for %q" $dir }}{{ end }}
+<ul>
+{{- range $files }}
+{{- $rel := strings.TrimPrefix (printf "/o4r-%s/" $dir) .Name | strings.TrimPrefix (printf "o4r-%s/" $dir) }}
+<li><a href="{{ printf "%s/%s" $dir $rel | relURL }}"><code>{{ $dir }}/{{ $rel }}</code></a></li>
+{{- end }}
+</ul>
+{{- /**/ -}}

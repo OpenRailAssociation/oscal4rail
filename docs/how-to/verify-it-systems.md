@@ -1,5 +1,16 @@
 # How-To: Verify Your IT Systems Against OSCAL4Rail Catalogs
 
+> **Status: outdated.** Checked against `main` on 2026-12-02 (#86). Steps 2 and 5 and the
+> CI gate call tools that do not exist in the repository (`tools/filter.py`,
+> `tools/diff.py`, `tools/filter-diff.py`, `tools/verify.py`). The evidence file in step 4
+> is a free-form example, not the OSCAL Assessment Results format of Layer 4. The
+> "verification levels" L1 to L4 below are not the framework layers L1 to L4. Working
+> today: comparing two catalog versions with `tools/change.py` (see
+> [How-to: migrate existing governance](./migrate-existing-governance.md), step 7) and
+> filtering controls by applicability in Python (see
+> [How-to: integrate agents](./integrate-agents.md)). This guide will be rewritten on top
+> of the Assessment layer.
+
 This guide describes how to perform a structured compliance check of your IT systems against an OSCAL4Rail regulation catalog.
 
 ## What "verification" means in OSCAL4Rail
@@ -56,16 +67,15 @@ For each applicable control, the system generates a checklist:
 ## Compliance Checklist – BS-KI haltestelle × bahn
 
 ### bs-ki-2.1 – Aktuelle Uhrzeit
-**Rule:** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die
-Angabe der Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein
-zentrales Element zur Orientierung.»
+**Rule (excerpt, verbatim):** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
+Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. …»
 
 - [ ] System displays current time at this station
 - [ ] Exception applied if <800 daily passengers (document the threshold)
 
 ### bs-ki-2.2 – Name der Haltestelle
-**Rule:** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
-Grundelement der räumlichen Orientierung.»
+**Rule (excerpt, verbatim):** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
+Grundelement der räumlichen Orientierung (siehe auch Abschnitt 2.4). …»
 
 - [ ] Station name is displayed at station entrance
 - [ ] Station name is visible from the vehicle
@@ -81,7 +91,7 @@ assessment:
   system: "Zurich HB Departure Boards"
   date: "2026-06-24"
   catalog: "bs-ki-de v1.0"
-  assessor: "jens.grote@deutschebahn.com"
+  assessor: "assessor@example.org"
 
 controls:
   bs-ki-2.1:

@@ -1,0 +1,65 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Content adapter: turns the mounted documentation (../docs -> assets/o4r-docs)
+into pages, following data/docs-map.yaml. No file is copied or edited:
+- title = text of the first level-1 heading of the source file
+- body  = the source file with exactly that heading line removed
+The build fails if a documentation file is not mapped (collectively
+exhaustive); scripts/build_machine_readable.py checks the reverse direction
+and that every published .md is byte-identical to its source.
+*/ -}}
+{{- $map := index hugo.Data "docs-map" }}
+{{- if not $map }}{{ errorf "o4r: data/docs-map.yaml not found" }}{{ end }}
+
+{{- /* Intermediate sections */}}
+{{- range $map.sections }}
+  {{- $.AddPage (dict
+      "kind" "section"
+      "path" .path
+      "title" .title
+      "weight" .weight
+      "content" (dict "mediaType" "text/markdown" "value" "{{% pages display=\"tree\" levels=\"2\" %}}")
+      "params" (dict "o4rgenerated" true)
+  ) }}
+{{- end }}
+
+{{- /* Documentation pages */}}
+{{- range resources.Match "o4r-docs/**.md" }}
+  {{- $key := strings.TrimPrefix "/" .Name | strings.TrimPrefix "o4r-docs/" }}
+  {{- $entry := index $map.pages $key }}
+  {{- if not $entry }}
+    {{- errorf "o4r: docs/%s is not mapped in website/data/docs-map.yaml" $key }}
+  {{- else }}
+    {{- $raw := .Content }}
+    {{- $h1 := findRESubmatch `(?m)^# (.+?)\s*$` $raw 1 }}
+    {{- if not $h1 }}{{ errorf "o4r: docs/%s has no level-1 heading" $key }}{{ end }}
+    {{- $title := index (index $h1 0) 1 }}
+    {{- $body := replaceRE `(?m)^# .+?\s*$\n?` "" $raw 1 }}
+    {{- $.AddPage (dict
+        "kind" "page"
+        "path" $entry.path
+        "title" $title
+        "linkTitle" ($entry.menu | default $title)
+        "weight" $entry.weight
+        "content" (dict "mediaType" "text/markdown" "value" $body)
+        "params" (dict "o4rsource" (printf "docs/%s" $key))
+    ) }}
+  {{- end }}
+{{- end }}
+
+{{- /* Data-driven catalog pages */}}
+{{- range $map.catalogs }}
+  {{- $res := resources.Get (printf "o4r-catalogs/%s" .source) }}
+  {{- if not $res }}{{ errorf "o4r: catalogs/%s not found" .source }}{{ end }}
+  {{- $cat := ($res | transform.Unmarshal).catalog }}
+  {{- $.AddPage (dict
+      "kind" "page"
+      "path" .path
+      "title" (.menu | default $cat.metadata.title)
+      "weight" .weight
+      "content" (dict "mediaType" "text/markdown" "value" (printf "{{< o4r-catalog src=%q lang=%q >}}" .source .lang))
+      "params" (dict "o4rcatalog" (printf "catalogs/%s" .source))
+  ) }}
+{{- end }}

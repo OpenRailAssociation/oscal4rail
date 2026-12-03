@@ -110,10 +110,10 @@ Layers 2 (Rules) and 3 (Change Impact) are generic and reusable for other sector
 | ID | Constraint | Rationale |
 |----|-----------|-----------|
 | TC-1 | Output must be valid NIST OSCAL, pinned to a single version via `schemas/nist/manifest.json` (currently **v1.2.3**) | Interoperability with existing OSCAL tooling; version drift structurally excluded ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) |
-| TC-2 | Rule text must be verbatim from source document | Auditability, no paraphrasing |
+| TC-2 | Requirement text taken over from a source is verbatim; it is never paraphrased | Auditability; the owner recognises their own text |
 | TC-3 | Rule IDs derived from chapter numbers, not page numbers | Stability across document versions ([ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md)) |
-| TC-4 | No LLM required for extraction pipeline | Deterministic, reproducible results ([ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md)) |
-| TC-5 | Source files (PDF, Excel) remain canonical | OSCAL4Rail is derived, not authoritative |
+| TC-4 | The framework tools are deterministic and use no LLM | Same input, same result ([ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md), amendment 2026-12-03) |
+| TC-5 | The catalog in version control is the leading source; documents are generated from it; extraction from documents gives a draft only | Code first, document second ([ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md), amendment 2026-12-03) |
 | TC-6 | NIST base schemas fetched reproducibly as release assets + SHA256, never hand-copied | Reproducible, exactly versioned, no drift ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) |
 | TC-7 | YAML is the canonical serialization; JSON/XML are generated via official OSCAL tools, never hand-maintained | Single Source of Truth, owner/diff readability ([ADR-012](adr/ADR-012-canonical-serialization.md)) |
 
@@ -539,10 +539,10 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 
 | ADR | Title | Status | Date |
 |-----|-------|--------|------|
-| [ADR-001](adr/ADR-001-nist-oscal-base-standard.md) | Use NIST OSCAL as base standard | Accepted | not recorded |
-| [ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md) | Deterministic extraction without LLM | Accepted | not recorded |
-| [ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md) | Chapter number as stable identifier | Accepted | not recorded |
-| [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md) | One catalog file per regulation per language | Accepted | not recorded |
+| [ADR-001](adr/ADR-001-nist-oscal-base-standard.md) | Use NIST OSCAL as base standard | Accepted | 2026-06-24 |
+| [ADR-002](adr/ADR-002-deterministic-extraction-without-llm.md) | Deterministic extraction without LLM (amended 2026-12-03: code first, extraction only as a draft, framework tools without LLM) | Accepted | 2026-06-24; amended 2026-12-03 |
+| [ADR-003](adr/ADR-003-chapter-number-as-stable-identifier.md) | Chapter number as stable identifier | Accepted | 2026-06-24 |
+| [ADR-004](adr/ADR-004-one-catalog-file-per-regulation-per-language.md) | One catalog file per regulation per language | Accepted | 2026-06-24 |
 | [ADR-005](adr/ADR-005-law-as-code-relationship.md) | Relationship to Law-as-Code Initiatives (SPRIND/Rulemapping/OpenCode) | Accepted | 2026-06-25 |
 | [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted | 2026-06-25 |
 | [ADR-007](adr/ADR-007-tooling-foundation.md) | Tooling foundation and Framework ≠ Content: lightweight Python core; compliance-trestle as reference ecosystem; oscal-deep-diff superseded for L3 by ADR-019 (amended 2026-12-02) | Accepted | 2026-12-02 |

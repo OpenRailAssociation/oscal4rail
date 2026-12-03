@@ -1,5 +1,14 @@
 # OSS Project Structure
 
+> **Status: outdated, to be updated.** This page describes the structure of the project.
+> It still shows the structure planned for the OpenRail incubation, and the repository
+> differs (for example, there is no `tools/extract.py`, no `CHANGELOG.md` and no French or
+> Italian BS-KI catalog yet). It will be updated once the open change to profiles,
+> consistency and assessment is merged, because that change restructures `tools/`,
+> `schemas/`, `examples/` and CI. Until then the
+> [repository](https://github.com/OpenRailAssociation/oscal4rail) itself is the current
+> layout; governance and maintainers are defined in `GOVERNANCE.md` and `MAINTAINERS.md`.
+
 ## Repository Layout
 
 ```

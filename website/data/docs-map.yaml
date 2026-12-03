@@ -1,0 +1,113 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Navigation map: every Markdown file under docs/ appears here exactly once
+# (MECE). The content adapter fails the build for an unmapped file, and
+# scripts/build_machine_readable.py checks the reverse direction.
+#
+# Top-level sections (website/content/<section>/_index.en.md), following Diataxis:
+#   about     = explanation: what we are, project history
+#   guides    = tutorials, how-to guides, contributing (incl. documentation inventory), FAQ
+#   reference = specification by layer, architecture, examples, machine-readable files
+# Top-level pages outside the sections (website/content/): navigation.en.md
+# (navigation guide, weight 5) and accessibility.en.md (hidden, linked in the footer).
+#
+# The documentation is English only; all titles are English.
+# `path` is the page path below the language root; `weight` orders the menu.
+# The page title is the first level-1 heading of the source file; `menu` sets a
+# shorter menu label where the heading is long.
+
+# Intermediate sections that hold mapped pages (created by the adapter).
+sections:
+  - { path: about/history, weight: 90, title: "Project history" }
+  - { path: guides/how-to, weight: 20, title: "How-to guides" }
+  - { path: guides/contributing, weight: 80, title: "Contributing" }
+  - { path: reference/specification, weight: 10, title: "Specification by layer" }
+  - { path: reference/architecture, weight: 20, title: "Architecture" }
+  - { path: reference/architecture/adr, weight: 30, title: "Decisions (ADRs)" }
+  - { path: reference/examples, weight: 30, title: "Examples" }
+
+# Directory links inside the documentation (for example `](adr/)`).
+dirs:
+  adr: reference/architecture/adr
+  how-to: guides/how-to
+
+# Links that are broken in the source and cannot be fixed in the same change (the
+# file belongs to another open change). They are rendered as plain text with a
+# notice, never redirected to a guessed target. Remove an entry when the source
+# is fixed; the build fails for any other unresolvable link.
+knownBrokenLinks: []
+
+pages:
+  # about
+  motivation.md: { path: about/motivation, weight: 10 }
+  openrail-incubation-proposal.md: { path: about/history/openrail-incubation-proposal, weight: 20 }
+  experiments/rulemapping-pilot.md: { path: about/history/rulemapping-pilot, weight: 30 }
+  experiments/rulemapping/README.md: { path: about/history/rulemapping-export-format, weight: 40 }
+
+  # guides (website/content/guides/faq.en.md has weight 90)
+  tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }
+  how-to/adopt-in-your-organisation.md: { path: guides/how-to/adopt-in-your-organisation, weight: 5 }
+  how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
+  how-to/make-rules-machine-evaluable.md: { path: guides/how-to/make-rules-machine-evaluable, weight: 7 }
+  how-to/migrate-existing-governance.md: { path: guides/how-to/migrate-existing-governance, weight: 8 }
+  how-to/select-and-tailor-with-profiles.md: { path: guides/how-to/select-and-tailor-with-profiles, weight: 9, menu: "Select and tailor with profiles" }
+  how-to/validate-artifacts.md: { path: guides/how-to/validate-artifacts, weight: 10 }
+  how-to/generate-documents.md: { path: guides/how-to/generate-documents, weight: 20 }
+  how-to/integrate-agents.md: { path: guides/how-to/integrate-agents, weight: 30 }
+  how-to/verify-it-systems.md: { path: guides/how-to/verify-it-systems, weight: 40 }
+
+  documentation-map.md: { path: guides/contributing/documentation-inventory, weight: 20 }
+  oss-structure.md: { path: guides/contributing/project-structure, weight: 30 }
+
+  # reference: specification by layer
+  reference/catalog-format.md: { path: reference/specification/catalog-format, weight: 10, menu: "L1 Catalog format" }
+  reference/cascade-as-profiles.md: { path: reference/specification/cascade-as-profiles, weight: 20, menu: "L1 Regulatory cascade as profiles" }
+  reference/rules-layer.md: { path: reference/specification/rules-layer, weight: 30, menu: "L2 Rules layer" }
+  reference/change-format.md: { path: reference/specification/change-format, weight: 40, menu: "L3 Change Impact layer" }
+  reference/profile-projection.md: { path: reference/specification/profile-projection, weight: 25, menu: "L1 Profile projection and tailoring" }
+  reference/assessment-format.md: { path: reference/specification/assessment-format, weight: 50, menu: "L4 Assessment layer" }
+
+  # reference: architecture
+  arc42.md: { path: reference/architecture/arc42, weight: 10, menu: "Architecture documentation (arc42)" }
+  failure-modes.md: { path: reference/architecture/failure-modes, weight: 20 }
+  adr/README.md: { path: reference/architecture/adr/conventions, weight: 0, menu: "ADR conventions" }
+  adr/TEMPLATE.md: { path: reference/architecture/adr/template, weight: 1, menu: "ADR template" }
+  adr/ADR-001-nist-oscal-base-standard.md: { path: reference/architecture/adr/adr-001, weight: 2 }
+  adr/ADR-002-deterministic-extraction-without-llm.md: { path: reference/architecture/adr/adr-002, weight: 3 }
+  adr/ADR-003-chapter-number-as-stable-identifier.md: { path: reference/architecture/adr/adr-003, weight: 4 }
+  adr/ADR-004-one-catalog-file-per-regulation-per-language.md: { path: reference/architecture/adr/adr-004, weight: 4 }
+  adr/ADR-005-law-as-code-relationship.md: { path: reference/architecture/adr/adr-005, weight: 5 }
+  adr/ADR-006-oscal4rail-vs-rulemapping.md: { path: reference/architecture/adr/adr-006, weight: 6 }
+  adr/ADR-007-tooling-foundation.md: { path: reference/architecture/adr/adr-007, weight: 7 }
+  adr/ADR-008-reproducible-schema-acquisition.md: { path: reference/architecture/adr/adr-008, weight: 8 }
+  adr/ADR-009-adaptive-metadata-model.md: { path: reference/architecture/adr/adr-009, weight: 9 }
+  adr/ADR-010-configurable-authority-meta-model.md: { path: reference/architecture/adr/adr-010, weight: 10 }
+  adr/ADR-011-generated-catalog-index.md: { path: reference/architecture/adr/adr-011, weight: 11 }
+  adr/ADR-012-canonical-serialization.md: { path: reference/architecture/adr/adr-012, weight: 12 }
+  adr/ADR-013-validator-consolidation.md: { path: reference/architecture/adr/adr-013, weight: 13 }
+  adr/ADR-014-rules-layer-placement.md: { path: reference/architecture/adr/adr-014, weight: 14 }
+  adr/ADR-015-oscal-agent-tooling-landscape.md: { path: reference/architecture/adr/adr-015, weight: 15 }
+  adr/ADR-016-rules-format-decision-criteria.md: { path: reference/architecture/adr/adr-016, weight: 16 }
+  adr/ADR-017-multilingual-reference-language.md: { path: reference/architecture/adr/adr-017, weight: 17 }
+  adr/ADR-018-rules-format-oscal-native.md: { path: reference/architecture/adr/adr-018, weight: 18 }
+  adr/ADR-019-change-layer-vcs-native.md: { path: reference/architecture/adr/adr-019, weight: 19 }
+  adr/ADR-020-assessment-layer-nist-profile.md: { path: reference/architecture/adr/adr-020, weight: 20 }
+  adr/ADR-021-profile-projection-and-tailoring.md: { path: reference/architecture/adr/adr-021, weight: 21 }
+  adr/ADR-022-lifecycle-nist-status.md: { path: reference/architecture/adr/adr-022, weight: 22 }
+
+  # reference: examples
+  examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
+  examples/assessment-walkthrough.md: { path: reference/examples/assessment-walkthrough, weight: 15, menu: "Assessment walkthrough (BS-KI)" }
+
+  # about: project history (exploration records)
+  experiments/l4-assessment-exploration.md: { path: about/history/l4-assessment-exploration, weight: 50 }
+
+# Catalogs rendered data-driven (statement text verbatim from the YAML).
+# `lang` is the language of the catalog content (marked up for assistive technology).
+catalogs:
+  - source: bs-ki/de/bs-ki-de.yaml
+    path: reference/examples/bs-ki-de
+    weight: 10
+    lang: de
+    menu: "BS-KI example catalog"
