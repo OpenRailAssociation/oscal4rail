@@ -86,7 +86,7 @@ python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yam
 ```
 
 `--strict` adds the OSCAL4Rail constraint pass to the NIST schema pass. Without
-`--report none`, the validator writes a Markdown and a JSON report beside the file; read
+`--report none`, the validator writes a Markdown and a YAML report beside the file; read
 it when a check fails. A green result means "well-formed and conformant", not "the
 content is right": that is the owner's review in the next step.
 

@@ -141,15 +141,16 @@ rule `itg-1.3-test` changed from `recommended` to `mandatory`):
 ✅ catalogs/example-it-guideline/en/example-it-guideline.yaml  (nist=pass, o4r=pass)
 == change report: catalogs/example-it-guideline/en/example-it-guideline.yaml
 1 change(s):
-  itg-1.3: tightened (changed: modality.rank)
+  itg-1.3: tightened (changed: rule.modality.rank)
 ```
 
 - Step 1 fails the request on any validation error.
 - Step 2 tells reviewers what changed at rule level, for a changed catalog or a changed
-  rule-set. Without a rule-set it reports only
-  added, removed and changed statements; changes to titles, guidance or the applicability
-  matrix are not reported yet ([failure modes](../failure-modes.md), L3-1), so reviewers
-  also read the Git diff.
+  rule-set. It compares the statement, title, applicability and status of every control,
+  and with a rule-set also the rules. Other parts such as guidance are not compared
+  ([failure modes](../failure-modes.md), L3-1), so reviewers also read the Git diff. A
+  control that disappeared stops the script: controls are retired with a status, never
+  deleted (L3-6).
 - Step 3 produces the document the owner reads (`review/<name>.md`), checked to contain
   every element of the catalog. Publish it as a CI artifact of the request.
 

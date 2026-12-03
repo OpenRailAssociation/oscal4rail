@@ -202,10 +202,30 @@ that is not declared, a label that is not declared and a `catalog-uuid` or
 ## Step 5: Means of compliance
 
 "The second factor can be a hardware token or an authenticator app" names accepted ways
-to comply. It stays
-in the statement. How a recommended means of compliance is linked to a control and used in
-an assessment is specified with the Assessment layer; this guide will show it once that
-specification is published. Until then, do not encode such hints as rules.
+to comply. It stays in the statement and is not a rule: it does not decide whether the
+control applies.
+
+If the owner wants a means of compliance to carry a presumption of compliance (an AMC,
+EASA semantics), declare it on the control as a link with `rel: recommended-means`
+([assessment format §5](../reference/assessment-format.md#5-means-of-compliance-amc-and-alternative),
+[ADR-020](../adr/ADR-020-assessment-layer-nist-profile.md)):
+
+```yaml
+        - id: itg-1.3
+          title: "Multi-factor authentication"
+          # parts: ... unchanged
+          links:
+            - href: "example-it-guideline.rules.yaml"
+              rel: "decision-logic"
+            - href: "#amc-authenticator-app"
+              rel: "recommended-means"
+              text: "Authenticator app as second factor"
+          # props: ... unchanged
+```
+
+An assessment finding then states how compliance is claimed: `means-of-compliance: amc`
+names this link; `means-of-compliance: alternative` requires a demonstration. Which
+means the organisation recognises is the owner's decision.
 
 ## Step 6: Check how far the catalog is machine-evaluable
 

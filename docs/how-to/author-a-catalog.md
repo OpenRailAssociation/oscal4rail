@@ -90,7 +90,7 @@ python3 vendor/oscal4rail/tools/validate.py --strict catalogs/<regulation>/<lang
 ```
 
 The validator checks the NIST schema and the OSCAL4Rail constraints and writes a report
-(Markdown and JSON) beside the file; `--report none` suppresses it
+(Markdown and YAML) beside the file; `--report none` suppresses it
 ([How-to: validate artifacts](./validate-artifacts.md)).
 A green result means the catalog is well-formed and conformant. It says nothing about
 whether the content is right; that is the owner's review in step 6.
@@ -118,7 +118,7 @@ In the merge or pull request the owner reads:
 
 1. the **review document** (does it say what I mean?),
 2. the **change report** of CI (which rules changed, and how), and
-3. the **Git diff** (also for changes the change report does not show yet, see
+3. the **Git diff** (for parts the change report does not compare, such as guidance, see
    [failure modes](../failure-modes.md), L3-1).
 
 The owner then approves the request, and the commit that the owner approves carries a
@@ -149,6 +149,6 @@ The same eight steps apply. In addition:
 - keep IDs stable; a changed requirement keeps its ID;
 - retire a requirement through its rule status (`deprecated`, `superseded`, `withdrawn`)
   instead of deleting it, so that downstream owners keep a trace
-  ([change format §4.1](../reference/change-format.md#41-change-categories-per-control));
+  ([change format §4.2](../reference/change-format.md#42-change-categories-per-control));
 - if the catalog started from an existing document, see
   [How-to: start from existing documents](./migrate-existing-governance.md).
