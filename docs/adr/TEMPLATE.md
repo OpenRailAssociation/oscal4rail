@@ -6,9 +6,9 @@ SPDX-License-Identifier: Apache-2.0
 # ADR Template
 
 Copy this file to `docs/adr/ADR-NNN-<short-slug>.md` (next free number), replace every
-`<...>` and delete the guidance in italics. Format: [Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)
-with the consequence fields below. Introduced for
-[#87](https://github.com/OpenRailAssociation/oscal4rail/issues/87).
+`<...>` and delete the guidance in italics. Status values and relations follow the
+[ADR conventions](./README.md); `tools/check_arc42_adr_sync.py` checks them. Add a row for
+the new ADR to the table in `docs/arc42.md` §9.
 
 ```markdown
 <!--
@@ -18,7 +18,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-NNN: <Decision in one line>
 
-**Status:** Proposed | Accepted | Superseded by ADR-MMM | Rejected
+**Status:** Proposed
+
+**Status note:** <optional: what is still open, what was amended when>
+
+**Relations:** <optional, ;-separated: amends | supersedes | refines [ADR-MMM](./ADR-MMM-<slug>.md)>
 
 **Date:** <YYYY-MM-DD>
 
@@ -40,7 +44,8 @@ MAY only where the decision is normative._
 
 ### On specifications
 _Which reference documents (`docs/reference/*.md`) change, and which clauses. Every new
-MUST clause gets an entry in the contract register (#78) with its enforcement status._
+MUST clause gets an entry in the contract register (`docs/contract-register.yaml`) with its
+enforcement status._
 
 ### On tools and tests
 _Which tools enforce the decision, and which tests prove it. "Not enforced yet" is a valid
