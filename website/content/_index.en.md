@@ -18,10 +18,10 @@ confirm that the machine-readable version says what they meant.
 
 | Layer | Question it answers | Basis | Reference |
 |-------|---------------------|-------|-----------|
-| **(1) Catalog** | What is required? (verbatim rule text, stable IDs, applicability) | [NIST OSCAL Control Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/) | [Catalog format]({{% relref "/reference/specification/catalog-format" %}}), [cascade as profiles]({{% relref "/reference/specification/cascade-as-profiles" %}}) |
+| **(1) Catalog** | What is required? (verbatim rule text, stable IDs, applicability) | [NIST OSCAL Control Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/) | [Catalog format]({{% relref "/reference/specification/catalog-format" %}}), [cascade as profiles]({{% relref "/reference/specification/cascade-as-profiles" %}}), [profile projection]({{% relref "/reference/specification/profile-projection" %}}) |
 | **(2) Rules** | Under which conditions does a requirement apply? | New, OSCAL-native ([ADR-018]({{% relref "/reference/architecture/adr/adr-018" %}})) | [Rules layer]({{% relref "/reference/specification/rules-layer" %}}) |
 | **(3) Change Impact** | What changed between two versions, and what does it affect? | New, VCS-native ([ADR-019]({{% relref "/reference/architecture/adr/adr-019" %}})) | [Change Impact layer]({{% relref "/reference/specification/change-format" %}}) |
-| **(4) Assessment** | Is a requirement fulfilled by a given system? | [NIST OSCAL Assessment Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/) | in progress |
+| **(4) Assessment** | Is a requirement fulfilled by a given system? | [NIST OSCAL Assessment Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/) ([ADR-020]({{% relref "/reference/architecture/adr/adr-020" %}})) | [Assessment layer]({{% relref "/reference/specification/assessment-format" %}}) |
 
 Layers 1 and 4 are profiles over NIST OSCAL; layers 2 and 3 are not part of NIST
 OSCAL and are specified here. The status of each layer is stated in its reference

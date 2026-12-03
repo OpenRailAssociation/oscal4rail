@@ -215,7 +215,7 @@ but sharpens the order for the *first viable foundation*.
 **Updated facts (2026-09-29):**
 - `compliance-trestle` is now a **CNCF Sandbox Project** (no longer solely
   IBM-driven) — the governance risk from "Consequences/Negative" has decreased.
-- NIST provides schemas as versioned release assets (→ [ADR-008](./adr/ADR-008-reproducible-schema-acquisition.md)),
+- NIST provides schemas as versioned release assets (→ [ADR-008](./ADR-008-reproducible-schema-acquisition.md)),
   enabling the validation core **without** trestle.
 
 **Decision for the foundation phase (WP1–WP4):**
