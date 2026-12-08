@@ -1,0 +1,36 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Link from a page to a documentation page, in the language of the calling page if
+the page exists in that language, otherwise to the English page, marked as English
+for assistive technology (WCAG 2.2, 3.1.2 Language of Parts). Used on translated
+pages: the how-to guides are translated, the reference exists in English only.
+
+Usage:
+  {{< o4r-doc "/reference/specification/catalog-format" >}}
+      -> link text = title of the page found (marked lang="en" if English)
+  {{< o4r-doc "/reference/architecture/adr/adr-018" "ADR-018" >}}
+      -> link text as given (in the language of the calling page)
+  A "#fragment" may be appended to the path. The build fails if there is no
+  English page.
+*/ -}}
+{{- $arg := .Get 0 }}
+{{- $text := .Get 1 }}
+{{- $parts := split $arg "#" }}
+{{- $path := index $parts 0 }}
+{{- $frag := "" }}
+{{- if gt (len $parts) 1 }}{{ $frag = printf "#%s" (index $parts 1) }}{{ end }}
+{{- $own := .Page.Site.GetPage $path }}
+{{- $en := "" }}
+{{- range hugo.Sites }}
+  {{- if eq .Language.Lang "en" }}{{ $en = .GetPage $path }}{{ end }}
+{{- end }}
+{{- if not $en }}{{ errorf "o4r-doc: no English page %q (used in %s)" $path .Page.Path }}{{ end -}}
+{{- if and $own (ne .Page.Site.Language.Lang "en") -}}
+<a href="{{ $own.RelPermalink }}{{ $frag }}">{{ $text | default $own.LinkTitle }}</a>
+{{- else if $text -}}
+<a href="{{ $en.RelPermalink }}{{ $frag }}" hreflang="en">{{ $text }}</a>
+{{- else -}}
+<a href="{{ $en.RelPermalink }}{{ $frag }}" hreflang="en" lang="en">{{ $en.LinkTitle }}</a>
+{{- end -}}

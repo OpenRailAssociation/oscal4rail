@@ -1,0 +1,157 @@
+---
+title: "How-To: OSCAL4Rail-Artefakte validieren"
+weight: 10
+o4rlinkbase: docs/how-to/validate-artifacts.md
+o4rtranslationof: docs/how-to/validate-artifacts.md
+o4rsourcesha256: acded7fa087dc2f76bccfecc2bc839efcd82b39dd733bf946cec665066f38dbc
+---
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+
+Validieren Sie einen Catalog, ein Profile, ein Mapping oder ein Assessment mit einem einzigen
+Befehl, der ein CI-taugliches Bestanden/Nicht bestanden liefert. Die Designentscheidungen hinter
+dem Validator stehen in [ADR-013](../adr/ADR-013-validator-consolidation.md).
+
+## Was der Validator prüft {#what-the-validator-checks}
+
+Er führt **zwei Pässe** aus (siehe [`schemas/README.md`](../../schemas/README.md)):
+
+1. **NIST-Basisschema** (immer): strukturelle Gültigkeit gegen das gepinnte NIST-OSCAL-Schema
+   für das erkannte Modell (`schemas/nist/`, gepinnt über `manifest.json`,
+   [ADR-008](../adr/ADR-008-reproducible-schema-acquisition.md)).
+2. **OSCAL4Rail-Constraints** (mit `--strict`): die additiven Bahn-Konventionen
+   (`schemas/oscal4rail/`), **automatisch nach Artefakt-Subtyp zugeordnet**:
+   `catalog` → Catalog-Constraints, `profile` → Cascade-Constraints,
+   `rule-set` → Rules-Constraints, Change Report → Change-Constraints.
+
+Der Subtyp ist das erkannte Modell, verfeinert für `mapping-collection`, das zwei Arten von
+Artefakt enthält:
+
+- ein **Change Report** (ADR-019) wird am Marker-Prop auf Mapping-Ebene
+  `o4r-artifact: change-report` erkannt und gegen die Change-Constraints geprüft;
+- jedes andere Mapping ist ein gewöhnliches **Control Mapping** (z. B. Company-Subset →
+  ISO 27001). Es hat kein O4R-Constraint-Schema, daher gilt nur der NIST-Pass.
+
+Subtypen ohne O4R-Schema (z. B. `assessment-results`, `component-definition`,
+`control-mapping`) überspringen den zweiten Pass. Das Überspringen wird im Report festgehalten.
+Ein Skip lässt den Lauf nicht fehlschlagen.
+
+**Foreign OSCAL (`--foreign`).** Die Cascade referenziert Upstream-Catalogs, die gültiges OSCAL
+sind, aber keine OSCAL4Rail-Artefakte (sie folgen den Catalog-Konventionen nicht und sollen es
+auch nicht). Deklarieren Sie sie mit `--foreign`: Der NIST-Pass läuft, der O4R-Pass wird
+übersprungen, und der Report vermerkt, dass nur das NIST-Basisschema angewendet wurde.
+
+```bash
+python3 tools/validate.py --strict --foreign examples/upstream/bsi/_fetched/*-catalog.json
+```
+
+Der Validator vergleicht außerdem die `oscal-version` des Artefakts mit dem gepinnten Tag. Das
+wird berichtet, nicht erzwungen (ADR-013). Ein Mismatch ist ein Finding im Report, kein Fehlschlag.
+
+## Verwendung {#usage}
+
+```bash
+# NIST pass only
+python3 tools/validate.py catalogs/bs-ki/de/bs-ki-de.yaml
+
+# both passes (NIST + OSCAL4Rail constraints)
+python3 tools/validate.py --strict catalogs/bs-ki/de/bs-ki-de.yaml
+
+# validate several files; suppress the per-file stdout summary
+python3 tools/validate.py --strict --quiet catalogs/**/*.yaml
+
+# do not write report files (stdout summary only)
+python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
+
+# publication check (ADR-022): no control id of the previous published version is missing
+python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+```
+
+**Exit-Code:** `0`, wenn jede Datei besteht; ungleich null, wenn ein NIST-Pass fehlschlägt oder
+ein O4R-Pass fehlschlägt, während `--strict` gesetzt ist. Skips und `oscal-version`-Mismatches
+ändern den Exit-Code nicht.
+
+## Der Validation Report {#the-validation-report}
+
+Standardmäßig schreibt der Validator einen vollständigen Lauf-Report neben die validierte
+Datei, in zwei Formaten aus einem Lauf:
+
+- `<name>.validation.md` — menschenlesbar
+- `<name>.validation.yaml` — maschinen-/agentenlesbar
+
+> Diese Report-Dateien werden generiert, nicht versioniert. Die Source of Truth ist der
+> Catalog plus der Validator. Sie sind über `.gitignore` ausgeschlossen
+> (`*.validation.md`, `*.validation.yaml`) und werden bei Bedarf und in der CI neu erzeugt.
+
+### Report-Struktur (Beispiel) {#report-structure-example}
+
+Markdown (`bs-ki-de.validation.md`, gekürzt):
+
+```markdown
+# Validation report — `bs-ki-de.yaml`
+
+- **Generated:** 2026-10-20T13:08:25Z
+- **Mode:** strict=True · require-o4r=False (deferred, #42)
+- **Model:** `catalog`
+- **Overall:** ✅ PASS
+
+## NIST base schema (pass 1)
+- Schema: `oscal-catalog.json`
+- Status: ✅ pass
+
+## OSCAL4Rail constraints (pass 2)
+- Schema: `oscal4rail-catalog-constraints.schema.json`
+- Status: ✅ pass
+
+## oscal-version (reported, not enforced — ADR-013)
+- Artifact: `1.1.3`
+- Pinned: `1.2.3`
+- Match: False
+- Note: oscal-version mismatch: artifact 1.1.3 != pinned 1.2.3 (reported, not enforced — ADR-013)
+```
+
+YAML (`bs-ki-de.validation.yaml`, derselbe Lauf):
+
+```yaml
+generated: '2026-10-20T13:08:25Z'
+validator: tools/validate.py
+mode:
+  strict: true
+  require_o4r: false
+result:
+  file: catalogs/bs-ki/de/bs-ki-de.yaml
+  model: catalog
+  nist_pass:
+    status: pass
+    schema: oscal-catalog.json
+    errors: []
+  o4r_pass:
+    status: pass
+    schema: oscal4rail-catalog-constraints.schema.json
+    errors: []
+    reason: null
+  oscal_version:
+    artifact: '1.1.3'
+    pinned: '1.2.3'
+    match: false
+    note: '...'
+  ok: true
+```
+
+### Status-Werte {#status-values}
+
+| Feld | Werte | Bedeutung |
+|-------|--------|---------|
+| `nist_pass.status` | `pass` / `fail` / `error` | strukturelle Gültigkeit gegen das NIST-Schema |
+| `o4r_pass.status` | `pass` / `fail` / `skipped` / `not-run` | `skipped` = kein O4R-Schema für dieses Modell; `not-run` = `--strict` nicht gesetzt |
+| `oscal_version.match` | `true` / `false` / `null` | `null` = Artefakt deklariert keine `oscal-version`; `false` wird berichtet, nicht erzwungen |
+| `ok` | `true` / `false` | Gesamtergebnis (bestimmt den Exit-Code) |
+
+## Verwandtes {#related}
+
+- [ADR-013](../adr/ADR-013-validator-consolidation.md) — Validator-Konsolidierung
+- [ADR-008](../adr/ADR-008-reproducible-schema-acquisition.md) — gepinnte OSCAL-Version
+- [`schemas/README.md`](../../schemas/README.md) — Zwei-Pässe-Mechanismus, Constraint-Layer
+- Issue #42 — `--require-o4r` Strict-Coverage-Modus (künftiges Release)

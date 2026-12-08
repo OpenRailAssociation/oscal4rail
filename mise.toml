@@ -32,6 +32,7 @@ usage = '''
 flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://openrailassociation.github.io/oscal4rail/"
 '''
 run = [
+  "python3 {{vars.source_dir}}/scripts/check_translations.py --repo .",
   "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --panicOnWarning -b {{ usage.baseurl }}",
   "python3 {{vars.source_dir}}/scripts/build_machine_readable.py --repo . --public {{vars.source_dir}}/{{vars.build_dir}}",
 ]

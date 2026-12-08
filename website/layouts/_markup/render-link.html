@@ -16,7 +16,9 @@ page paths, e.g. those emitted by the `pages` shortcode).
 */ -}}
 {{- $dest := .Destination }}
 {{- $u := urls.Parse $dest }}
-{{- $src := .Page.Params.o4rsource }}
+{{- /* A translation of a docs file sets o4rlinkbase (the English source path): its relative
+       links are the source's links, unchanged, and resolve exactly like in the source. */}}
+{{- $src := .Page.Params.o4rsource | default .Page.Params.o4rlinkbase }}
 {{- $own := and $src (not $u.IsAbs) (not (hasPrefix $dest "#")) (not (hasPrefix $dest "mailto:")) $u.Path }}
 {{- if not $own }}
   {{- /* Relearn default (layouts/_default/_markup/render-link.html of the theme) */}}
@@ -35,6 +37,7 @@ page paths, e.g. those emitted by the `pages` shortcode).
   {{- $frag := "" }}
   {{- with $u.Fragment }}{{ $frag = printf "#%s" . }}{{ end }}
   {{- $href := "" }}
+  {{- $hreflang := "" }}
   {{- if $broken }}
   {{- else if hasPrefix $target "../" }}
     {{- errorf "o4r: link %q in %s points outside the repository" $dest $src }}
@@ -49,8 +52,17 @@ page paths, e.g. those emitted by the `pages` shortcode).
     {{- with and $pagePath (site.GetPage (printf "/%s" $pagePath)) }}
       {{- $href = printf "%s%s" .RelPermalink $frag }}
     {{- else }}
+      {{- /* a translated page links to a page that exists in English only: the English page */}}
+      {{- if and $pagePath (ne site.Language.Lang "en") }}
+        {{- range hugo.Sites }}
+          {{- if eq .Language.Lang "en" }}
+            {{- with .GetPage (printf "/%s" $pagePath) }}{{ $href = printf "%s%s" .RelPermalink $frag }}{{ $hreflang = "en" }}{{ end }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
       {{- /* not a page: an existing repository file (e.g. an XML export) links to GitHub */}}
-      {{- if and (not $pagePath) (resources.Get (printf "o4r-docs/%s" $key)) }}
+      {{- if $href }}
+      {{- else if and (not $pagePath) (resources.Get (printf "o4r-docs/%s" $key)) }}
         {{- $href = printf "%s%s%s" site.Params.repoBlobURL $target $frag }}
       {{- else }}
         {{- errorf "o4r: link %q in %s cannot be resolved (target %s)" $dest $src $target }}
@@ -62,6 +74,6 @@ page paths, e.g. those emitted by the `pages` shortcode).
   {{- if $broken -}}
 <span class="o4r-broken-link" title="Broken link in the source ({{ $dest }}), listed in website/data/docs-map.yaml">{{ .Text }}</span>
   {{- else -}}
-<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+<a href="{{ $href | safeURL }}"{{ with $hreflang }} hreflang="{{ . }}"{{ end }}{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
   {{- end -}}
 {{- end -}}
