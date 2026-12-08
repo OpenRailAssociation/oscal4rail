@@ -4,7 +4,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Maintainers table, verbatim from the section "## Project Maintainers" of
 MAINTAINERS.md (single source). Stops the build if the section or its table
-is missing, so that the page never shows a stale or empty list.
+is missing, so that the page never shows a stale or empty list. MAINTAINERS.md
+is English; on pages of other languages the table is marked lang="en".
 */ -}}
 {{- $r := resources.Get "o4r-maintainers.md" }}
 {{- if not $r }}{{ errorf "o4r-maintainers: MAINTAINERS.md is not mounted" }}{{ end }}
@@ -13,4 +14,5 @@ is missing, so that the page never shows a stale or empty list.
 {{- $section := index (split (index $parts 1) "\n## ") 0 }}
 {{- $table := trim $section " \n" }}
 {{- if not (hasPrefix $table "|") }}{{ errorf "o4r-maintainers: no table below '## Project Maintainers' in MAINTAINERS.md" }}{{ end }}
-{{- $table | .Page.RenderString (dict "display" "block") -}}
+{{- $html := $table | .Page.RenderString (dict "display" "block") }}
+{{- if ne site.Language.Lang "en" }}<div lang="en">{{ $html }}</div>{{ else }}{{ $html }}{{ end -}}

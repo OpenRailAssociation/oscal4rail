@@ -36,8 +36,12 @@ publishes the reference documentation. Three constraints shape the choice:
 1. **Generator: Hugo**, pinned with `mise` (`mise.toml`), as in the OpenRail website repository.
 2. **Theme: [hugo-theme-relearn](https://github.com/McShelby/hugo-theme-relearn)** (MIT),
    imported as a Hugo module pinned to a release commit. It supports several languages
-   natively. The documentation is English only; the German version of the site exists,
-   with a language switcher on every page, and states that its content follows. Further
+   natively. English is the primary source. German is provided (today the pages under
+   `website/content/`, with a language switcher on every page; the German pages link to the
+   English documentation, marked as English). French and Italian are planned, at least for
+   the core documentation, the FAQ and the how-to guides (active with a placeholder home
+   page that says the translation is in preparation), not for the content in Git
+   (catalogs, schemas, examples). Further
    languages are added without moving existing URLs.
 3. **Design:** only design tokens (colours, font) aligned with the OpenRail look, in one
    own variant file (`website/assets/css/theme-oscal4rail.css`). No code or assets are taken
@@ -60,9 +64,11 @@ publishes the reference documentation. Three constraints shape the choice:
 - The build is a verification step: unmapped documents, broken links and modified artifacts
   stop the deployment.
 - Relearn has no Go-module version tags; the pin is a commit and updates are reviewed by hand.
-- The documentation is English only; the German home page states that and links to the
-  English sections. The language switcher (adapted from Relearn) offers every language
-  on every page and leads to the home page of a language without a translation.
+- English is the primary source; translations are derived and may lag. Today the
+  documentation under `docs/` is English only, and the German pages link to the English
+  sections and mark them as English. The language switcher (adapted from Relearn) offers
+  every language on every page and leads to the home page of a language without a
+  translation.
 - Accessibility target is WCAG 2.2 level AA: contrast of the colour variant checked per
   colour pair, links underlined, high-contrast syntax colours, wrapped code blocks, no
   inline copy buttons below the minimum target size, language of quoted catalog text

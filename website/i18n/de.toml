@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Eigene Oberflächentexte (Fußbereich der Seitenleiste), siehe en.toml.
+
+[o4r-footer-label]
+other = "Informationen zur Website"
+
+[o4r-footer-accessibility]
+other = "Barrierefreiheit"
+
+[o4r-footer-source]
+other = "Quellcode auf GitHub"
+
+[o4r-footer-licence]
+other = "Lizenz: Apache-2.0"
+
+[o4r-footer-built-with]
+other = "Erstellt mit"
+
+[o4r-footer-and]
+other = "und"

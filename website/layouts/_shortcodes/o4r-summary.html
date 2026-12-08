@@ -4,7 +4,9 @@ SPDX-License-Identifier: Apache-2.0
 
 Project summary, verbatim from publiccode.yml (description.<lang>.shortDescription,
 falling back to en). Single source for the site, llms.txt and the registry entry.
+A fallback text is marked with its language (WCAG 2.2, 3.1.2).
 */ -}}
 {{- $d := hugo.Data.publiccode.description }}
-{{- $s := index $d site.Language.Lang | default (index $d "en") }}
-{{- trim $s.shortDescription " \n" -}}
+{{- $own := index $d site.Language.Lang }}
+{{- $s := $own | default (index $d "en") }}
+{{- if $own }}{{ trim $s.shortDescription " \n" }}{{ else }}<span lang="en">{{ trim $s.shortDescription " \n" }}</span>{{ end -}}

@@ -32,8 +32,18 @@ through a pull request like any other change.
   `content/_content.gotmpl` renders them. A file that is not placed stops the build.
 - **Hosting:** GitHub Pages, deployed from the `main` branch by
   `.github/workflows/gh-pages.yml`.
-- **Languages:** the documentation is written in English. The German version of the
-  site is prepared; its content follows.
+- **Languages:** English is the primary source. German is provided: today the pages under
+  `website/content/` (landing page, navigation, FAQ, accessibility, section pages,
+  machine-readable files); the documentation under `docs/` is still English and is linked
+  from the German pages, marked as English. French and Italian are planned, at least for
+  the core documentation, the FAQ and the how-to guides; their home pages are online as
+  placeholders that say the translation is in preparation and link to the English site
+  (see "Add a language"). The content in Git itself (catalogs, schemas,
+  examples) is not translated: a catalog exists in the language of its source
+  ([ADR-017](../docs/adr/ADR-017-multilingual-reference-language.md)). Further languages
+  are not planned; volunteers who want another language, or want to help with French and
+  Italian, are welcome to open an
+  [issue](https://github.com/OpenRailAssociation/oscal4rail/issues).
 - **Decision record:** `ADR-DRAFT-website-toolchain.md` (to be numbered among the ADRs).
 
 ## Build and check locally
@@ -58,3 +68,35 @@ Every build, also for every pull request, fails if one of these checks fails:
 
 Catalog text is shown verbatim, in its source language. Generated pages never
 translate, shorten or rephrase it.
+
+## Add a language
+
+Translations cover the website pages and, as planned, the core documentation, the FAQ
+and the how-to guides; never the content in Git (catalogs, schemas, examples). Today only
+the pages under `website/content/` are translated; `docs/` stays English until translated
+documentation is built into the site. A translation is a draft until the governance owner
+has read and approved it.
+
+1. **Switch on the language.** French and Italian are already active in `hugo.toml`
+   with a placeholder home page; `disabled = true` takes a language offline again. For
+   another language, add a `[languages.xx]` block (`label`, `locale`, `weight`) and a
+   placeholder `_index.xx.md` after the pattern of `_index.fr.md`.
+2. **Translate the pages.** For every `website/content/**/*.en.md` add a `*.xx.md` with
+   the same path and `weight`. The placeholder `_index.xx.md` is replaced by the
+   translation of `_index.en.md`.
+3. **Link to the English documentation with `o4r-en`,** not with `relref`: the pages
+   generated from `docs/` exist in English only.
+   `{{< o4r-en "/guides/getting-started" >}}` uses the English page title and marks it
+   `lang="en"`; a second argument sets the link text.
+4. **List the children of a section with `o4r-reference-children`.** It lists pages in
+   your language where they exist and the English ones otherwise.
+5. **Add the footer strings** in `i18n/xx.toml` (copy `i18n/en.toml`). Without that
+   file the footer is English, marked as English. The theme's own strings (menu, search)
+   come with Relearn.
+6. **Check:** `mise run build -b /` (fails on broken `o4r-en` targets) and an axe-core
+   check of the new pages, because the accessibility page states that pages were checked.
+
+Catalog pages for another language (for example BS-KI in French or Italian) are separate
+from this: they need a catalog extracted from the source in that language
+([ADR-017](../docs/adr/ADR-017-multilingual-reference-language.md)), never a translation
+of the German one.

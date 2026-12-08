@@ -12,9 +12,12 @@
 baseURL = "https://openrailassociation.github.io/oscal4rail/"
 title = "OSCAL4Rail"
 
-# English is the reference language; German is derived (the same principle as
-# ADR-017 for catalogs). New languages (fr, it, ...) are added as one more
-# [languages.xx] block plus content; URLs of existing languages do not move.
+# English is the primary source. German is provided; French and Italian are planned,
+# at least for the core documentation, the FAQ and the how-to guides, never for the
+# content in Git (catalogs, schemas, examples). Today only the pages under
+# website/content/ are translated; the documentation under docs/ stays English. New
+# languages are added as one more [languages.xx] block plus content; URLs of
+# existing languages do not move (see README, "Add a language").
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = true
 
@@ -33,6 +36,20 @@ disableKinds = ["taxonomy", "term"]
     locale = "de"
     title = "OSCAL4Rail"
     weight = 2
+  # Active with a placeholder home page each ("in preparation", links to the English
+  # site): content/_index.fr.md, content/_index.it.md. Replace the placeholder with
+  # the translated pages as they become ready. A language can be taken offline again
+  # with `disabled = true`.
+  [languages.fr]
+    label = "Français"
+    locale = "fr"
+    title = "OSCAL4Rail"
+    weight = 3
+  [languages.it]
+    label = "Italiano"
+    locale = "it"
+    title = "OSCAL4Rail"
+    weight = 4
 
 [module]
   [[module.imports]]
