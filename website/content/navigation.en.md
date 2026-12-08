@@ -35,6 +35,16 @@ is the single source, and a correction is a pull request to the source file.
 The sections follow [Diátaxis](https://diataxis.fr/): learning (tutorial), tasks
 (how-to guides), description (reference) and background (explanation).
 
+## Languages
+
+English is the primary source. German is provided (the pages of this site, the tutorial
+and the how-to guides); French and Italian are planned, at
+least for the core documentation, the FAQ and the how-to guides. Further languages are
+not planned. If you would like the documentation in another language, or want to help
+with the French and Italian translations or with another language, please open an
+[issue](https://github.com/OpenRailAssociation/oscal4rail/issues). The content in Git
+itself (catalogs, schemas, examples) is not translated.
+
 ## For agents and tools
 
 Start at {{< o4r-llms-link >}}. Every page is also available as Markdown at its URL

@@ -2,22 +2,28 @@
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
 SPDX-License-Identifier: Apache-2.0
 
-Sidebar footer (replaces the theme's menu-footer.html). The accessibility page
-exists in English only; other languages link to the English page.
+Sidebar footer (replaces the theme's menu-footer.html). Strings come from
+i18n/<lang>.toml; a language without such a file shows the English strings,
+marked lang="en". The accessibility page of the current language is linked if
+it exists, otherwise the English one.
 */ -}}
+{{- $ui := "en" }}
+{{- if fileExists (printf "i18n/%s.toml" site.Language.Lang) }}{{ $ui = site.Language.Lang }}{{ end }}
 {{- $a11y := site.GetPage "/accessibility" }}
+{{- $a11yLang := site.Language.Lang }}
 {{- if not $a11y }}
+  {{- $a11yLang = "en" }}
   {{- range hugo.Sites }}
-    {{- if eq .Language.Name "en" }}{{ $a11y = .GetPage "/accessibility" }}{{ end }}
+    {{- if eq .Language.Lang "en" }}{{ $a11y = .GetPage "/accessibility" }}{{ end }}
   {{- end }}
 {{- end }}
-<nav aria-label="Site information" lang="en">
+<nav aria-label="{{ i18n "o4r-footer-label" }}" lang="{{ $ui }}">
   <ul class="o4r-footer-links">
     {{- with $a11y }}
-    <li><a href="{{ .RelPermalink }}" hreflang="en">Accessibility</a></li>
+    <li><a href="{{ .RelPermalink }}" hreflang="{{ $a11yLang }}">{{ i18n "o4r-footer-accessibility" }}</a></li>
     {{- end }}
-    <li><a href="https://github.com/OpenRailAssociation/oscal4rail" hreflang="en">Source on GitHub</a></li>
-    <li><a href="https://github.com/OpenRailAssociation/oscal4rail/blob/main/LICENSE" hreflang="en">Licence: Apache-2.0</a></li>
+    <li><a href="https://github.com/OpenRailAssociation/oscal4rail" hreflang="en">{{ i18n "o4r-footer-source" }}</a></li>
+    <li><a href="https://github.com/OpenRailAssociation/oscal4rail/blob/main/LICENSE" hreflang="en">{{ i18n "o4r-footer-licence" }}</a></li>
   </ul>
-  <p>Built with <a href="https://gohugo.io/">Hugo</a> and <a href="https://github.com/McShelby/hugo-theme-relearn">Relearn</a></p>
+  <p>{{ i18n "o4r-footer-built-with" }} <a href="https://gohugo.io/">Hugo</a> {{ i18n "o4r-footer-and" }} <a href="https://github.com/McShelby/hugo-theme-relearn">Relearn</a></p>
 </nav>

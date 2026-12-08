@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Own interface strings (sidebar footer). The theme's strings (menu, search, ...)
+# come with Relearn in every language it supports. A language without a file
+# here shows the English footer, marked as English (layouts/partials/menu-footer.html).
+
+[o4r-footer-label]
+other = "Site information"
+
+[o4r-footer-accessibility]
+other = "Accessibility"
+
+[o4r-footer-source]
+other = "Source on GitHub"
+
+[o4r-footer-licence]
+other = "Licence: Apache-2.0"
+
+[o4r-footer-built-with]
+other = "Built with"
+
+[o4r-footer-and]
+other = "and"
