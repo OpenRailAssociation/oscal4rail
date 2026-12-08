@@ -105,4 +105,4 @@ ever unavailable or a from-source verification is needed.
 - [OSCAL build/README](https://github.com/usnistgov/OSCAL/blob/main/build/README.md) — artifacts generated as release, `make schemas`
 - [NIST/CSRC OSCAL Tools & Metaschemas](https://csrc.nist.gov/Projects/open-security-controls-assessment-language/oscal-tools-and-metaschemas)
 - [oscal-cli](https://github.com/usnistgov/oscal-cli) — can generate schemas from metaschema (Alternative B, reference)
-- Related: Issue #32 (OSCAL Version Upgrade Strategy), [ADR-007](./adr/ADR-007-tooling-foundation.md)
+- Related: Issue #32 (OSCAL Version Upgrade Strategy), [ADR-007](./ADR-007-tooling-foundation.md)

@@ -1,0 +1,119 @@
+/*
+ * SPDX-FileCopyrightText: 2026 DB Systel GmbH
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Relearn color variant "oscal4rail" ("import and change" as documented by
+ * hugo-theme-relearn, MIT): it builds on the shipped "relearn-light" variant and
+ * only overrides the design tokens below.
+ *
+ * The values are aligned with the look of openrailassociation.org (accent
+ * #6c6f9e, light accent #afb1da, dark #30363d, Source Sans 3). Only design tokens
+ * are used; no code or assets from the OpenRail website theme (CC BY 3.0) are
+ * copied.
+ *
+ * Contrast (WCAG 2.2 AA, 4.5:1 for text), computed per pair:
+ *   primary #6c6f9e on white 4.77; white on primary (menu header, home link) 4.77;
+ *   secondary #4b65a6 (links) on white 5.66; menu links #cdd0e0 on #30363d 7.96;
+ *   inline code #3c3e64 on #eeeef6 8.81; text #101010 on accent #db8992 7.25;
+ *   code blocks use Relearn's contrast-light syntax colours (>= 6.9:1 on white).
+ * The OpenRail light blue #7794ce reaches only 3.04 on white and is therefore
+ * not used for text.
+ */
+@import "theme-relearn-light.css";
+
+/* Source Sans 3 (SIL OFL 1.1), self-hosted, latin subset (covers German umlauts). */
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 300;
+  src: url('../webfonts/source-sans-3-v15-latin-300.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../webfonts/source-sans-3-v15-latin-regular.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  src: url('../webfonts/source-sans-3-v15-latin-700.woff2') format('woff2');
+}
+
+:root {
+  --PRIMARY-color: rgba( 108, 111, 158, 1 ); /* #6c6f9e, OpenRail accent */
+  --PRIMARY-HOVER-color: rgba( 80, 83, 128, 1 );
+  --SECONDARY-color: rgba( 75, 101, 166, 1 ); /* #4b65a6, darker than OpenRail #7794ce for contrast */
+  --SECONDARY-HOVER-color: rgba( 58, 80, 137, 1 ); /* #3a5089 */
+  --ACCENT-color: rgba( 219, 137, 146, 1 ); /* #db8992, search highlights */
+  --ACCENT-HOVER-color: rgba( 190, 108, 117, 1 );
+  --MENU-HEADER-color: rgba( 255, 255, 255, 1 ); /* on the primary header background */
+  --MENU-HOME-LINK-color: rgba( 255, 255, 255, 1 );
+  --MENU-HOME-LINK-HOVER-color: rgba( 240, 240, 255, 1 );
+  --MENU-SEARCH-BG-color: rgba( 30, 34, 39, 1 );
+  --MENU-SECTIONS-BG-color: rgba( 48, 54, 61, 1 );
+  --MENU-SECTIONS-ACTIVE-BG-color: rgba( 38, 43, 49, 1 );
+  --MENU-SECTIONS-LINK-color: rgba( 205, 208, 224, 1 );
+  --MENU-SECTION-SEPARATOR-color: rgba( 96, 100, 110, 1 );
+  --CODE-theme: contrast-light; /* Relearn's high-contrast syntax colours: all >= 6.9:1 */
+  --CODE-BLOCK-color: rgba( 0, 0, 0, 1 );
+  --CODE-BLOCK-BG-color: rgba( 255, 255, 255, 1 );
+  --CODE-INLINE-color: rgba( 60, 62, 100, 1 );
+  --CODE-INLINE-BG-color: rgba( 238, 238, 246, 1 );
+  --CODE-INLINE-BORDER-color: rgba( 175, 177, 218, 1 ); /* #afb1da */
+}
+
+body,
+input,
+button,
+select,
+textarea {
+  font-family: 'Source Sans 3', Helvetica, Arial, sans-serif;
+}
+
+.o4r-catalog .o4r-control {
+  border-top: 1px solid rgba( 0, 0, 0, .2 );
+  margin-top: 1.5rem;
+  padding-top: .5rem;
+}
+.o4r-catalog .o4r-part-name {
+  margin-bottom: .25rem;
+}
+.o4r-catalog-note {
+  border-inline-start: 4px solid var(--PRIMARY-color);
+  padding-inline-start: 1rem;
+}
+
+/* Catalog pages: every catalog text keeps its whitespace exactly (line breaks,
+   blank lines, double spaces), so the page shows the text verbatim. */
+.o4r-catalog [lang] {
+  white-space: pre-wrap;
+}
+
+/* Code blocks: visible frame, since the background is white like the page. */
+div.highlight pre,
+pre {
+  border: 1px solid rgba( 175, 177, 218, 1 ); /* #afb1da */
+}
+
+/* Long code lines wrap instead of scrolling, so no code block is a scrollable
+   region that keyboard users cannot reach (WCAG 2.2, 2.1.1). */
+div.highlight pre,
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Sidebar footer links (layouts/partials/menu-footer.html) */
+#R-footer .o4r-footer-links {
+  list-style: none;
+  margin: 0 0 0.5rem 0;
+  padding: 0;
+}
+#R-footer .o4r-footer-links li {
+  margin: 0.25rem 0;
+}

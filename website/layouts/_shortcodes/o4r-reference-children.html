@@ -1,0 +1,31 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Lists the pages below the counterpart of this page in the reference language
+(English), in menu order, marked as English for assistive technology. Used on
+pages of other languages while the documentation exists in English only.
+Usage: {{< o4r-reference-children depth="1" >}} (default: all levels)
+*/ -}}
+{{- $depth := int (.Get "depth" | default "99") }}
+{{- $en := "" }}
+{{- range .Page.AllTranslations }}{{ if eq .Language.Lang "en" }}{{ $en = . }}{{ end }}{{ end }}
+{{- with $en }}
+{{- partial "inline/o4r-children-list" (dict "page" . "depth" $depth) }}
+{{- else }}
+{{- errorf "o4r-reference-children: %s has no English counterpart" .Page.Path }}
+{{- end }}
+
+{{- define "_partials/inline/o4r-children-list" }}
+{{- if gt .depth 0 }}
+{{- with .page.Pages.ByWeight }}
+<ul lang="en">
+{{- range . }}
+{{- if not (hasPrefix .Section "_") }}
+<li><a href="{{ .RelPermalink }}" hreflang="en">{{ .LinkTitle }}</a>{{ partial "inline/o4r-children-list" (dict "page" . "depth" (sub $.depth 1)) }}</li>
+{{- end }}
+{{- end }}
+</ul>
+{{- end }}
+{{- end }}
+{{- end }}

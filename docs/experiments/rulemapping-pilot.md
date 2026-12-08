@@ -1,7 +1,7 @@
 # Experiment: Rulemapping Builder Pilot – BS-KI 2.1
 
 > **Date:** 2026-06-25
-> **Status:** Planned
+> **Status:** Completed 2026-06-25; historical record. The rules layer later chose an OSCAL-native format ([ADR-018](../adr/ADR-018-rules-format-oscal-native.md)).
 > **Goal:** Evaluate whether the Rulemapping methodology and Builder tool can complement OSCAL4Rail's applicability model with decision logic.
 
 ---
@@ -18,9 +18,11 @@ See [ADR-005](../adr/ADR-005-law-as-code-relationship.md) for the strategic rela
 
 ## Test Subject: BS-KI 2.1 – Aktuelle Uhrzeit
 
-### Source Text (verbatim from BS-KI v1.0, Chapter 2.1)
+### Source Text (verbatim excerpt from BS-KI v1.0, Chapter 2.1)
 
-> „Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung."
+> „Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. …"
+
+The complete statement is in the [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) (`bs-ki-2.1`).
 
 ### Applicability (from OSCAL4Rail catalog)
 
@@ -32,6 +34,8 @@ See [ADR-005](../adr/ADR-005-law-as-code-relationship.md) for the strategic rela
 | Fahrzeug außen | alle | nicht relevant |
 | Daten (Einlieferung) | alle | nicht relevant |
 
+As recorded on 2026-06-25. The current catalog differs: `fahrzeug-innen` is `verbindlich` for `bahn`, `bus-tram-metro` and `schiff`, and `haltestelle` also lists `schiff` and `seilbahn` (`empfohlen`). Values are catalog vocabulary and stay in German.
+
 ### Decision Logic (not yet captured in OSCAL4Rail)
 
 The rule contains an explicit threshold condition: stations with fewer than 800 daily passengers may waive the requirement. This is decision logic that goes beyond the simple applicability matrix.
@@ -39,6 +43,8 @@ The rule contains an explicit threshold condition: stations with fewer than 800 
 ---
 
 ## Expected Decision Tree
+
+Node labels are in German, as in the exported rulemap ([`BS-KI_2.1_Aktuelle_Uhrzeit_import.xml`](rulemapping/BS-KI_2.1_Aktuelle_Uhrzeit_import.xml)).
 
 ```
 [Muss die aktuelle Uhrzeit angezeigt werden?]
@@ -91,7 +97,7 @@ The rule contains an explicit threshold condition: stations with fewer than 800 
 
 ### Export Format
 
-XML. Kein RUML/JSON-Export verfügbar (RUML-Spec noch nicht publiziert).
+XML. No RUML/JSON export available (RUML specification not yet published).
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -102,61 +108,61 @@ XML. Kein RUML/JSON-Export verfügbar (RUML-Spec noch nicht publiziert).
 </rulemap>
 ```
 
-Vollständige Format-Analyse: siehe [`docs/experiments/rulemapping/README.md`](rulemapping/README.md)
+Full format analysis: see [`docs/experiments/rulemapping/README.md`](rulemapping/README.md)
 
 ### Findings
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Threshold/quantitative conditions? | ⚠️ Nur als Freitext im `title`, kein Datentyp |
-| 2 | Multi-dimensional branching? | ✅ Ja, via verschachtelte AND/OR-Knoten |
-| 3 | Source text attachable? | ⚠️ Nur über `alttext`-Feld (Freitext) |
-| 4 | Export format? | XML (proprietär, kein publiziertes Schema) |
-| 5 | Referenceable from OSCAL4Rail? | ✅ Ja, als `link` oder `back-matter` Ressource |
-| 6 | Stable identifiers? | ❌ Numerisch (auto-increment), nicht semantisch |
-| 7 | Schema-validated? | ❌ Kein publiziertes XML Schema / XSD |
-| 8 | Agent-traversable? | ✅ Ja, boolesche Logik ist maschinenauswertbar |
-| 9 | "Kann verzichtet werden" modellierbar? | ✅ Via `invertlogic="yes"` (rot = gilt nicht) |
-| 10 | RUML format documented? | ❌ Noch nicht publiziert (nur angekündigt) |
+| 1 | Threshold/quantitative conditions? | ⚠️ Only as free text in `title`, no data type |
+| 2 | Multi-dimensional branching? | ✅ Yes, via nested AND/OR nodes |
+| 3 | Source text attachable? | ⚠️ Only via the `alttext` field (free text) |
+| 4 | Export format? | XML (proprietary, no published schema) |
+| 5 | Referenceable from OSCAL4Rail? | ✅ Yes, as a `link` or `back-matter` resource |
+| 6 | Stable identifiers? | ❌ Numeric (auto-increment), not semantic |
+| 7 | Schema-validated? | ❌ No published XML Schema / XSD |
+| 8 | Agent-traversable? | ✅ Yes, Boolean logic can be evaluated by machine |
+| 9 | "Kann verzichtet werden" (may be waived) expressible? | ✅ Via `invertlogic="yes"` (red = does not apply) |
+| 10 | RUML format documented? | ❌ Not yet published (only announced) |
 
-### Import-Test
+### Import test
 
-- Import der selbst erstellten XML-Datei: **erfolgreich** ✅
-- Baumstruktur korrekt dargestellt ✅
-- `invertlogic="yes"` korrekt als rot dargestellt ✅
-- Grüne Färbung wird **nicht** über XML gesteuert (nur UI-Ableitung, nicht persistiert)
-- Logik-Operatoren (or, and) korrekt übernommen ✅
+- Import of the self-made XML file: **successful** ✅
+- Tree structure displayed correctly ✅
+- `invertlogic="yes"` displayed correctly as red ✅
+- Green colouring is **not** controlled by the XML (derived by the UI only, not persisted)
+- Logic operators (or, and) taken over correctly ✅
 
 ---
 
 ## Conclusion
 
-**Ergebnis: Positiv.** Der Rulemapping Builder kann die Entscheidungslogik von Eisenbahnregulierung abbilden. Das XML-Exportformat ist leichtgewichtig und maschinenlesbar genug für eine Integration mit OSCAL4Rail.
+**Result: positive.** The Rulemapping Builder can express the decision logic of railway regulation. The XML export format is lightweight and machine-readable enough for an integration with OSCAL4Rail.
 
-### Integrationsmuster
+### Integration pattern
 
 ```yaml
-# OSCAL4Rail Catalog – Control mit Rulemapping-Referenz
+# OSCAL4Rail catalog – control with a Rulemapping reference
 controls:
   - id: bs-ki-2.1
     title: "Aktuelle Uhrzeit"
     links:
       - href: "rulemaps/bs-ki-2.1.xml"
         rel: "decision-logic"
-        text: "Entscheidungsbaum: Wann gilt diese Regel?"
+        text: "Decision tree: when does this rule apply?"
 ```
 
-### Limitierungen
+### Limitations
 
-- Schwellenwerte nicht als Werte modellierbar (nur Text)
-- IDs nicht stabil/semantisch
-- Kein publiziertes Schema → kein CI-validierter Import
-- RUML-Format (JSON, angekündigt als offener Standard) noch nicht verfügbar
+- Thresholds cannot be modelled as values (text only)
+- IDs are not stable or semantic
+- No published schema → no CI-validated import
+- RUML format (JSON, announced as an open standard) not yet available
 
 ### Next Steps
 
-1. ~~Test im Builder~~ ✅ erledigt
-2. Kontakt zu SPRIND/Rulemapping aufnehmen mit diesem konkreten Ergebnis
-3. Prüfen ob RUML-Spec veröffentlicht wird (Monitoring)
-4. Ggf. eigenes minimales Schema für Rulemap-XML definieren (XSD)
-5. Einen zweiten, komplexeren Control testen (z.B. BS-KI 3.6 mit Kontext-Abhängigkeiten)
+1. ~~Test in the Builder~~ ✅ done
+2. Contact SPRIND/Rulemapping with this concrete result
+3. Check whether the RUML specification is published (monitoring)
+4. If needed, define a minimal schema of our own for the rulemap XML (XSD)
+5. Test a second, more complex control (e.g. BS-KI 3.6 with context dependencies)

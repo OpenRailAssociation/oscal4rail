@@ -1,5 +1,11 @@
 # OSCAL4Rail Use Case Scenarios
 
+> **Status: illustrative.** Checked against `main` on 2026-12-02 (#86). The scenarios show
+> intended uses; the commands call tools that do not exist in the repository
+> (`tools/filter.py`, `tools/diff.py`, `tools/impact-analysis.py`). Available today:
+> `tools/validate.py`, `tools/change.py` and `tools/generate_doc.py`, see the
+> [how-to guides](../how-to/).
+
 ## Scenario 1: New passenger information system procurement
 
 **Who:** IT architect at a railway company (SBB, DB, ÖBB)

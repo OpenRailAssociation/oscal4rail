@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+
+# Pinned tools for building the website (same Hugo version as the OpenRail
+# website and technical-committee repositories).
+[tools]
+hugo = "0.170.1"
+go = "1.27.3"
+python = "3.12"
+lychee = "0.24.2"
+
+[vars]
+source_dir = "website"
+build_dir = "public"
+default_baseurl = "https://openrailassociation.github.io/oscal4rail/"
+
+[tasks.cleanup]
+description = "Clean up the build destination directory"
+run = "rm -rf {{vars.source_dir}}/{{vars.build_dir}} || true"
+
+[tasks.test]
+description = "Unit tests of the website build script"
+run = "python3 -m unittest discover -s {{vars.source_dir}}/scripts -p 'test_*.py'"
+
+# No --minify: the HTML minifier collapses whitespace, and catalog text must keep
+# its line breaks, blank lines and double spaces (verbatim, see
+# website/layouts/_shortcodes/o4r-catalog.html).
+[tasks.build]
+depends = ["cleanup"]
+description = "Build the site (Hugo) and publish and verify the machine-readable files"
+usage = '''
+flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://openrailassociation.github.io/oscal4rail/"
+'''
+run = [
+  "hugo -s {{vars.source_dir}} -d {{vars.build_dir}} --panicOnWarning -b {{ usage.baseurl }}",
+  "python3 {{vars.source_dir}}/scripts/build_machine_readable.py --repo . --public {{vars.source_dir}}/{{vars.build_dir}}",
+]
+
+[tasks.preview]
+depends = ["cleanup"]
+description = "Preview the site locally using Hugo's built-in server"
+run = "hugo -s {{vars.source_dir}} server"
+
+[tasks.linkcheck]
+description = "Check local links of a site built with baseURL / (run after: mise run build -b /). Markdown variants and llms.txt are verified by the build script instead: their links are repository-relative by design."
+run = '''
+lychee --offline --include-fragments --index-files 'index.html' \
+  --exclude-path '\.md$' --exclude-path 'llms(-full)?\.txt$' \
+  --root-dir "$PWD/{{vars.source_dir}}/{{vars.build_dir}}/" \
+  {{vars.source_dir}}/{{vars.build_dir}}/
+'''

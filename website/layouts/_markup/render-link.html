@@ -1,0 +1,67 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Link render hook.
+
+For pages generated from docs/ (param o4rsource), relative links are resolved
+against the source file, exactly as they work on GitHub:
+- target is a mapped docs file or directory -> link to the generated page
+- target is another repository file       -> link to the file on GitHub
+- link is listed in knownBrokenLinks         -> plain text with a notice
+- target cannot be resolved                 -> the build fails
+
+All other links are handed to the Relearn link handling unchanged (it resolves
+page paths, e.g. those emitted by the `pages` shortcode).
+*/ -}}
+{{- $dest := .Destination }}
+{{- $u := urls.Parse $dest }}
+{{- $src := .Page.Params.o4rsource }}
+{{- $own := and $src (not $u.IsAbs) (not (hasPrefix $dest "#")) (not (hasPrefix $dest "mailto:")) $u.Path }}
+{{- if not $own }}
+  {{- /* Relearn default (layouts/_default/_markup/render-link.html of the theme) */}}
+  {{- $path := $dest }}
+  {{- range $k, $v := dict "&#34;" `"` "&#39;" `'` "&#43;" `+` "&amp;" `&` }}
+    {{- $path = replace $path $k $v }}
+  {{- end }}
+  {{- partial "shortcodes/link.html" (dict "page" .Page "url" $path "title" .Title "content" .Text) }}
+{{- else }}
+  {{- $map := index hugo.Data "docs-map" }}
+  {{- $broken := false }}
+  {{- range $map.knownBrokenLinks }}
+    {{- if and (eq .source $src) (eq .link $dest) }}{{ $broken = true }}{{ end }}
+  {{- end }}
+  {{- $target := path.Join (path.Dir $src) $u.Path }}
+  {{- $frag := "" }}
+  {{- with $u.Fragment }}{{ $frag = printf "#%s" . }}{{ end }}
+  {{- $href := "" }}
+  {{- if $broken }}
+  {{- else if hasPrefix $target "../" }}
+    {{- errorf "o4r: link %q in %s points outside the repository" $dest $src }}
+  {{- else if hasPrefix $target "docs/" }}
+    {{- $key := strings.TrimPrefix "docs/" $target }}
+    {{- $pagePath := "" }}
+    {{- with index $map.pages $key }}
+      {{- $pagePath = .path }}
+    {{- else }}
+      {{- with index $map.dirs (strings.TrimSuffix "/" $key) }}{{ $pagePath = . }}{{ end }}
+    {{- end }}
+    {{- with and $pagePath (site.GetPage (printf "/%s" $pagePath)) }}
+      {{- $href = printf "%s%s" .RelPermalink $frag }}
+    {{- else }}
+      {{- /* not a page: an existing repository file (e.g. an XML export) links to GitHub */}}
+      {{- if and (not $pagePath) (resources.Get (printf "o4r-docs/%s" $key)) }}
+        {{- $href = printf "%s%s%s" site.Params.repoBlobURL $target $frag }}
+      {{- else }}
+        {{- errorf "o4r: link %q in %s cannot be resolved (target %s)" $dest $src $target }}
+      {{- end }}
+    {{- end }}
+  {{- else }}
+    {{- $href = printf "%s%s%s" site.Params.repoBlobURL $target $frag }}
+  {{- end }}
+  {{- if $broken -}}
+<span class="o4r-broken-link" title="Broken link in the source ({{ $dest }}), listed in website/data/docs-map.yaml">{{ .Text }}</span>
+  {{- else -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+  {{- end -}}
+{{- end -}}

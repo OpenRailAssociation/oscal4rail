@@ -57,3 +57,37 @@ path = "examples/upstream/**/manifest.json"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 DB Systel GmbH"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Website (Hugo): first-party config, content and styles are Apache-2.0.
+# Content pages carry their own SPDX comment; these globs cover files that cannot.
+[[annotations]]
+path = [
+  "website/go.mod",
+  "website/go.sum",
+  "website/**/*.toml",
+  "website/**/*.css",
+  "mise.toml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 DB Systel GmbH"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Source Sans 3, self-hosted web fonts (SIL Open Font License 1.1).
+# Copyright holder per the upstream font license: Adobe, with Reserved Font Name "Source".
+# Not verified against the font's own license file; check before the first release.
+[[annotations]]
+path = "website/static/webfonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Theme templates adapted from hugo-theme-relearn (MIT). Each file names the
+# original and the change in its header comment.
+[[annotations]]
+path = [
+  "website/layouts/partials/sidebar/element/languageswitcher.html",
+  "website/layouts/_markup/render-blockquote.html",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["2021 Sören Weber", "2026 DB Systel GmbH"]
+SPDX-License-Identifier = "MIT"

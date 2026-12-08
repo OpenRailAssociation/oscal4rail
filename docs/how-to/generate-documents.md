@@ -46,9 +46,18 @@ python3 tools/generate_doc.py -o out.md path/to/catalog.yaml
 `_rendered/<name>.md` inside the catalog directory. This directory is
 git-ignored (generated, not versioned; same pattern as `_fetched/`).
 
-**Round-trip verification (`--verify`):** checks that every `prose` value from
-the YAML appears 1:1 in the generated Markdown. A mismatch is an error
-(non-zero exit).
+**Round-trip verification (`--verify`):** checks that every element of the
+catalog is rendered (or named as not rendered, see below), and that each prose
+value, title and applicability row appears 1:1 in its own section of the
+generated Markdown. A mismatch is an error (non-zero exit). On success it
+prints:
+
+```
+✅ Round-trip: every element is rendered; prose, titles and applicability found in their own sections
+```
+
+Without `tools/custom_renderer.py`, every run first prints a note that the
+neutral default renderer is used; this is expected (see below).
 
 What a green `--verify` means, and what it does not:
 
