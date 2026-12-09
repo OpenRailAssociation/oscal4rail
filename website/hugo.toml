@@ -9,7 +9,7 @@
 # turned into pages by content/_content.gotmpl, following data/docs-map.yaml.
 
 # Overridden in CI with the GitHub Pages base URL (`hugo --baseURL ...`).
-baseURL = "https://openrailassociation.github.io/oscal4rail/"
+baseURL = "https://oscal4rail.openrailassociation.org/"
 title = "OSCAL4Rail"
 
 # English is the primary source. German is provided; French and Italian are planned,
