@@ -9,7 +9,7 @@ generated from it, and every change is reviewed and visible rule by rule. It com
 the railway sector and is built for its deep regulatory cascade, but works for any
 organisation that has to turn regulation and its own rules into checkable requirements.
 
-**Documentation:** <https://openrailassociation.github.io/oscal4rail/>
+**Documentation:** <https://oscal4rail.openrailassociation.org/>
 
 ## The four layers and the profile
 

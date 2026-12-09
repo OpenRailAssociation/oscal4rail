@@ -12,7 +12,7 @@ lychee = "0.24.2"
 [vars]
 source_dir = "website"
 build_dir = "public"
-default_baseurl = "https://openrailassociation.github.io/oscal4rail/"
+default_baseurl = "https://oscal4rail.openrailassociation.org/"
 
 [tasks.cleanup]
 description = "Clean up the build destination directory"
@@ -29,7 +29,7 @@ run = "python3 -m unittest discover -s {{vars.source_dir}}/scripts -p 'test_*.py
 depends = ["cleanup"]
 description = "Build the site (Hugo) and publish and verify the machine-readable files"
 usage = '''
-flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://openrailassociation.github.io/oscal4rail/"
+flag "-b --baseurl <baseurl>" help="Hugo baseURL" default="https://oscal4rail.openrailassociation.org/"
 '''
 run = [
   "python3 {{vars.source_dir}}/scripts/check_translations.py --repo .",
