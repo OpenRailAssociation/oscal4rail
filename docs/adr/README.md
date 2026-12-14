@@ -46,5 +46,5 @@ decision, consequences) in the order of the DB enterprise-architecture decision 
 
 The sync check reads `Status` and `Relations` from the header table as well as from the
 earlier form (`**Status:** Accepted` lines). ADR-001 to ADR-022 still use the earlier form;
-bringing them to the structure above is part of the documentation review
-([#88](https://github.com/OpenRailAssociation/oscal4rail/issues/88)).
+bringing them to the structure above is tracked in
+[#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131).
