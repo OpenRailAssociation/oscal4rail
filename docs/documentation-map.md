@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Every document of the project, with its type, audience, purpose and status. Inventory
 for [#86](https://github.com/OpenRailAssociation/oscal4rail/issues/86), last checked
-against `main` on 2026-12-03 (`7f6d6bb`, after v0.9). Readers looking for where to start: the website has a
+against the v0.9 close-out on 2026-12-14. Readers looking for where to start: the website has a
 navigation guide ("Find your way").
 
 ## Structure
@@ -62,7 +62,7 @@ example catalogs belongs to the respective governance owner.
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
 | `../catalogs/bs-ki/README.md` | explanation | maintainers, contributors | BS-KI is a historical proof of concept from Hack4Rail: not a reference catalog, not a conformance subject, not maintained here; known deviations | new (2026-12-14) |
-| `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-03, `main@7f6d6bb`) |
+| `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-14: the catalog of the tutorial passes `validate.py --strict --nist-names`) |
 | `how-to/write-good-governance.md` | how-to | governance owners, editors | what makes a requirement clear and checkable: one obligation, defined words, explicit conditions, cascade, change | new (2026-12-09); content to be checked by the maintainers; no German translation yet |
 | `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-03) |
 | `how-to/author-a-catalog.md` | how-to | governance owners, editors | code-first authoring, assistant limits, review and approval, publication | current (run 2026-12-02; tools used are unchanged in behaviour by v0.9) |
@@ -83,8 +83,8 @@ example catalogs belongs to the respective governance owner.
 | `arc42.md` | explanation | architects, maintainers | architecture documentation | outdated ([#79](https://github.com/OpenRailAssociation/oscal4rail/issues/79), [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85)) |
 | `failure-modes.md` | reference | maintainers, reviewers | how layers can fail and what protects | current for L3 (re-observed 2026-12-03); L4 not yet written |
 | `adr/README.md` | reference | ADR authors | ADR conventions: status values, relations | current |
-| `adr/TEMPLATE.md` | reference | ADR authors | ADR template with consequence fields, following the conventions | current |
-| `adr/ADR-001` … `adr/ADR-022` | explanation | maintainers | architecture decisions | as declared in each ADR |
+| `adr/TEMPLATE.md` | reference | ADR authors | ADR template: header table with the summary of the decision first, decision, context, criteria, alternatives with a Pugh matrix, consequences | current |
+| `adr/ADR-001` … `adr/ADR-024` | explanation | maintainers | architecture decisions; ADR-021, ADR-023 and ADR-024 follow the structure of the template, the others are brought to it in [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) | as declared in each ADR |
 | `examples/scenarios.md` | explanation | decision makers | use cases | illustrative |
 | `examples/assessment-walkthrough.md` | tutorial | assessors, tool builders | an assessment against BS-KI, end to end | as declared in the document |
 | `experiments/rulemapping-pilot.md` | explanation | maintainers | Rulemapping builder pilot (BS-KI 2.1) | historical |
