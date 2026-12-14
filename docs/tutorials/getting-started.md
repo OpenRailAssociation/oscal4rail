@@ -42,6 +42,12 @@ catalog:
       - name: source-document
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "scope"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "environment"
   groups:
     - id: itg-1
       title: "Access and logging"
@@ -80,6 +86,11 @@ What the parts mean:
 - **`applicability`** states the obligation per context. The words (`mandatory`,
   `recommended`) and the contexts (`system.production`, `system.test`) are your own
   vocabulary; the framework does not prescribe them.
+- **`applicability-dimension`** names the dimensions of that context, in the order of the
+  path: `system.production` is the value `system` of `scope` and the value `production` of
+  `environment`. A catalog that uses `applicability` classes of the same length declares its
+  dimensions; the validator fails without them
+  ([catalog format §6.3](../reference/catalog-format.md)).
 - **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
   every control are mandatory OSCAL4Rail props. For a catalog written as code,
   `source-document` names the guideline the catalog publishes.

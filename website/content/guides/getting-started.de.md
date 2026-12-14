@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: 2f26029b3896e0ca7600b731c1659b6af32438d64d408ffb07846608308d8cab
+o4rsourcesha256: ded2c096fb9cfe598d2b28005531185feb4c4ce6fd1ffb1c33d2fe88e1852ed2
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -52,6 +52,12 @@ catalog:
       - name: source-document
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "scope"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "environment"
   groups:
     - id: itg-1
       title: "Access and logging"
@@ -91,6 +97,11 @@ Was die Teile bedeuten:
 - **`applicability`** gibt die Obligation je Kontext an. Die Wörter (`mandatory`,
   `recommended`) und die Kontexte (`system.production`, `system.test`) sind Ihr eigenes
   Vokabular; das Framework schreibt sie nicht vor.
+- **`applicability-dimension`** benennt die Dimensionen dieses Kontexts, in der Reihenfolge des
+  Pfads: `system.production` ist der Wert `system` von `scope` und der Wert `production` von
+  `environment`. Ein Catalog, der `applicability`-Klassen gleicher Länge nutzt, deklariert seine
+  Dimensionen; ohne sie schlägt der Validator fehl
+  ([catalog format §6.3](../reference/catalog-format.md)).
 - **`country`, `language`, `source-document`** in den Metadaten und **`source-chapter`** an
   jedem Control sind Pflicht-Props von OSCAL4Rail. Bei einem als Code geschriebenen Catalog
   nennt `source-document` die Guideline, die der Catalog veröffentlicht.
