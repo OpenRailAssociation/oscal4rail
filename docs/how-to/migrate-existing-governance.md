@@ -100,7 +100,7 @@ value by value:
 ```yaml
 props:
   - name: applicability
-    ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+    ns: https://oscal4rail.openrailassociation.org/ns
     value: mandatory   # the obligation word used by the source
     class: "<context>"
     remarks: "optional: distinction between mandatory/recommended contexts"

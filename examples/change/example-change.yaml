@@ -1,5 +1,5 @@
 mapping-collection:
-  uuid: 7dd36058-3ba0-55de-855b-88a4b1a94b18
+  uuid: f3484b79-b0c0-5355-86a6-19d6aec36d25
   metadata:
     title: 'Change report: examples/rules/example-catalog.yaml -> examples/change/v1.1/example-catalog.yaml'
     last-modified: '2026-12-02T12:00:00Z'
@@ -13,7 +13,7 @@ mapping-collection:
       deterministically from the OSCAL4Rail L2 semantics axis (ADR-019). Derived artifact;
       the catalog is the source of truth.
   mappings:
-  - uuid: 3ff0c246-1ede-5838-8ce6-eae7c1d00efa
+  - uuid: d9cca1aa-db45-5570-9738-bdbc31760467
     source-resource:
       type: catalog
       href: examples/rules/example-catalog.yaml
@@ -30,8 +30,8 @@ mapping-collection:
     - name: o4r-artifact
       value: change-report
     maps:
-    - uuid: 976284ee-56b1-5e3d-bc81-cc934d729f6b
-      ns: https://oscal4rail.openrail.org/ns/change
+    - uuid: c26d9a04-61b3-577b-9ac5-1c88278a79a6
+      ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: content-changed
       sources:
       - type: control
@@ -48,8 +48,8 @@ mapping-collection:
         value: stop.bus
       - name: also-changed
         value: rule.applies-when
-    - uuid: e1ec9eef-e67e-5199-943c-9112c8c76ed6
-      ns: https://oscal4rail.openrail.org/ns/change
+    - uuid: 7c0ce2e2-b696-55db-9658-b6c8a2708227
+      ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: tightened
       sources:
       - type: control
@@ -68,8 +68,8 @@ mapping-collection:
         value: '2'
       - name: new-rank
         value: '1'
-    - uuid: 330c30ce-77e8-5ff6-8bf2-e7c32b08d4a4
-      ns: https://oscal4rail.openrail.org/ns/change
+    - uuid: c5246935-baf5-5ab4-ac05-026e3e18d17a
+      ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: withdrawn
       sources:
       - type: control
@@ -87,7 +87,7 @@ mapping-collection:
       - name: new-lifecycle
         value: withdrawn
     target-gap-summary:
-      uuid: c4eb4fe2-5bea-5a1f-a4fa-50eeb6e69d3f
+      uuid: 41a2f066-4bf1-58ce-99a1-3ef2da14534a
       unmapped-controls:
       - with-ids:
         - ex-1.4

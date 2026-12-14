@@ -1,5 +1,5 @@
 profile:
-  uuid: b4c6b283-986d-5681-baa9-5d2ae6c23d5e
+  uuid: 15e52c77-5c84-5321-bff7-e41ccb72bbf5
   metadata:
     title: 'Generated profile A: OSCAL4Rail projection example — illustrative rule-set,
       context location=stop, protection=normal, transport=rail'
@@ -8,30 +8,30 @@ profile:
     oscal-version: 1.2.3
     props:
     - name: profile-kind
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: generated
     - name: rule-set-href
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: rules.yaml
     - name: rule-set-version
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '1.0'
     - name: evaluation-date
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '2026-12-02'
     - name: risk-class
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: standard
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: location
       value: stop
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: protection
       value: normal
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: transport
       value: rail
     links:
@@ -53,20 +53,20 @@ profile:
       - position: ending
         props:
         - name: rule-id
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: ex-1.1
         - name: modality
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: binding
         - name: binding
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'true'
         - name: rank
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: '1'
         - name: polarity
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: required
         - name: tailorable
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'false'

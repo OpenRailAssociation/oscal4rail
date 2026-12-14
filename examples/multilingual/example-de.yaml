@@ -21,16 +21,16 @@ catalog:
     oscal-version: 1.2.3
     props:
     - name: country
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: XX
     - name: language
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: de
     - name: reference-language
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: de
     - name: source-document
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: EXAMPLE_DE.pdf
     links:
     - rel: alternate
@@ -47,5 +47,5 @@ catalog:
         prose: Die aktuelle Uhrzeit ist an der Haltestelle darzustellen. (Synthetischer Platzhaltertext.)
       props:
       - name: source-chapter
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: '1.1'

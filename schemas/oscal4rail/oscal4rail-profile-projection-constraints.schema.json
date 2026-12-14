@@ -88,7 +88,7 @@
   "$defs": {
     "o4r-ns": {
       "description": "The OSCAL4Rail extension namespace (catalog-format.md section 5).",
-      "const": "https://github.com/OpenRailAssociation/oscal4rail/ns"
+      "const": "https://oscal4rail.openrailassociation.org/ns"
     },
     "o4r-prop-named": {
       "description": "Helper: an O4R prop with a given name (used through allOf with a name const).",

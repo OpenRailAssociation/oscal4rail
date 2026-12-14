@@ -21,6 +21,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 NIST_DIR = REPO_ROOT / "schemas" / "nist"
 MANIFEST = NIST_DIR / "manifest.json"
 
+# The OSCAL4Rail extension namespace and its change-report sub-namespace (ADR-024). The one
+# definition for every tool; the schemas and the artifacts spell the same value out, which
+# tests/test_namespace.py checks.
+O4R_NS = "https://oscal4rail.openrailassociation.org/ns"
+O4R_CHANGE_NS = f"{O4R_NS}/change"
+
 
 class AmbiguousScalarError(ValueError):
     """An unquoted YAML scalar would silently lose information when loaded."""

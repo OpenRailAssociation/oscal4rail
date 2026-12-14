@@ -52,7 +52,7 @@ from jsonschema import Draft7Validator
 import metapath_subset
 import nist_names
 
-from o4r_common import NIST_DIR, REPO_ROOT, iter_controls, pinned_oscal_version
+from o4r_common import NIST_DIR, O4R_NS, REPO_ROOT, iter_controls, pinned_oscal_version
 from o4r_common import load_document as load_data
 
 O4R_DIR = REPO_ROOT / "schemas" / "oscal4rail"
@@ -92,8 +92,7 @@ CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 # The default OSCAL namespace of a prop without `ns`.
 NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
 
-# The OSCAL4Rail extension namespace (catalog-format.md section 5).
-O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+# The OSCAL4Rail extension namespace (catalog-format.md section 5, ADR-024): o4r_common.O4R_NS.
 
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.

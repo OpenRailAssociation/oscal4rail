@@ -3,7 +3,7 @@ title: "How-To: Von bestehenden Dokumenten ausgehen"
 weight: 8
 o4rlinkbase: docs/how-to/migrate-existing-governance.md
 o4rtranslationof: docs/how-to/migrate-existing-governance.md
-o4rsourcesha256: 850bc381a60b6a89c31e05c6ca11c0b735cb264468caaa887f295b4de83302a6
+o4rsourcesha256: e015ed0db2013f7f1c5b55eb54214ff7c82b8efa5cf4af478a2bbe7d985521ac
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -112,7 +112,7 @@ Wert für Wert:
 ```yaml
 props:
   - name: applicability
-    ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+    ns: https://oscal4rail.openrailassociation.org/ns
     value: mandatory   # the obligation word used by the source
     class: "<context>"
     remarks: "optional: distinction between mandatory/recommended contexts"

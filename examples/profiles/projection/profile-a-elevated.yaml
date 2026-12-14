@@ -1,5 +1,5 @@
 profile:
-  uuid: 6e5c831e-4fc2-5781-9019-b6da14f24cb5
+  uuid: 7f4cfd4b-5adc-5950-8555-a24bc3032cbe
   metadata:
     title: 'Generated profile A: OSCAL4Rail projection example — illustrative rule-set,
       context location=stop, protection=high, transport=rail'
@@ -8,30 +8,30 @@ profile:
     oscal-version: 1.2.3
     props:
     - name: profile-kind
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: generated
     - name: rule-set-href
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: rules.yaml
     - name: rule-set-version
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '1.0'
     - name: evaluation-date
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '2026-12-02'
     - name: risk-class
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: elevated
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: location
       value: stop
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: protection
       value: high
     - name: context
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       class: transport
       value: rail
     links:
@@ -55,64 +55,64 @@ profile:
       - position: ending
         props:
         - name: rule-id
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: ex-1.1
         - name: modality
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: binding
         - name: binding
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'true'
         - name: rank
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: '1'
         - name: polarity
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: required
         - name: tailorable
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'false'
     - control-id: ex-1.2
       adds:
       - position: ending
         props:
         - name: rule-id
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: ex-1.2
         - name: modality
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: recommended
         - name: binding
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'false'
         - name: rank
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: '2'
         - name: polarity
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: required
         - name: tailorable
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'true'
     - control-id: ex-1.3
       adds:
       - position: ending
         props:
         - name: rule-id
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: ex-1.3
         - name: modality
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: binding
         - name: binding
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'true'
         - name: rank
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: '1'
         - name: polarity
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: required
         - name: tailorable
-          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+          ns: https://oscal4rail.openrailassociation.org/ns
           value: 'false'

@@ -133,7 +133,7 @@ Source: BSI *Stand-der-Technik-Bibliothek*,
 ## 4. Railway extension props (defined here)
 
 Carried on `profile/metadata/props`, under `ns =
-https://github.com/OpenRailAssociation/oscal4rail/ns`. Enforced by
+https://oscal4rail.openrailassociation.org/ns`. Enforced by
 [`schemas/oscal4rail/oscal4rail-profile-cascade-constraints.schema.json`](../../schemas/oscal4rail/oscal4rail-profile-cascade-constraints.schema.json).
 
 | prop `name` | Required | Meaning | Vocabulary |
@@ -147,13 +147,13 @@ https://github.com/OpenRailAssociation/oscal4rail/ns`. Enforced by
 ```yaml
 props:
 - name: cascade-level
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: company
 - name: parent-catalog-ref
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: bsi:grundschutz-plusplus-resolved-catalog
 - name: conformance-constraint
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: specializes
 ```
 

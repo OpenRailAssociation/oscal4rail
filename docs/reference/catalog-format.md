@@ -92,7 +92,7 @@ a tool cross-check that IDs were derived from chapters, not reassigned by hand.
   - id: bs-ki-2.1
     props:
     - name: source-chapter
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '2.1'            # equals the chapter part of the ID
 ```
 
@@ -141,7 +141,7 @@ These props are not NIST names. NIST allows only a short, closed list of prop na
 namespace (for example `keywords` in the metadata, `label`, `sort-id` and `alt-identifier` on
 controls); the lists are generated from the pinned metaschema in `schemas/nist/name-lists.json`
 ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)). Every prop of this section
-therefore carries the OSCAL4Rail namespace `https://github.com/OpenRailAssociation/oscal4rail/ns`
+therefore carries the OSCAL4Rail namespace `https://oscal4rail.openrailassociation.org/ns`
 in its `ns` field (§5).
 
 ### 4.1 Catalog metadata props (`catalog/metadata/props`)
@@ -164,13 +164,13 @@ requires, with the `ns` that the BS-KI file predates):
     title: Nationaler Branchenstandard Kundeninformation (BS-KI)
     props:
     - name: country
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: CH
     - name: language
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: de
     - name: source-document
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: BS-KI_DE.pdf
     - name: source-version
       value: '1.0'
@@ -210,7 +210,7 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
 The mandatory props of §4 and the applicability props of §6 are in the core namespace
-(`…/ns` is `https://github.com/OpenRailAssociation/oscal4rail/ns`).
+(`…/ns` is `https://oscal4rail.openrailassociation.org/ns`, [ADR-024](../adr/ADR-024-oscal4rail-namespace.md)).
 
 **The organization-specific block.** The `org/<org-id>` layer is where a specific
 undertaking, infrastructure manager, or vendor places its own fields. Per ADR-009:
@@ -266,24 +266,24 @@ contexts):
 ```yaml
     props:
     - name: applicability
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: verbindlich
       class: haltestelle.bahn
       remarks: v e – verbindlich (abgeltungsberechtigt), empfohlen (eigenwirtschaftlich)
     - name: applicability
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.bus-tram-metro
     - name: applicability
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.schiff
     - name: applicability
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.seilbahn
     - name: applicability
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: verbindlich
       class: fahrzeug-innen.bahn
 ```
@@ -343,10 +343,10 @@ class path:
   metadata:
     props:
     - name: applicability-dimension
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: location
     - name: applicability-dimension
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: transport
 ```
 
@@ -433,7 +433,7 @@ objects; neither is derived from the other, and no tool checks whether they fit 
     title: Example of a retired requirement
     props:
     - name: source-chapter
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '1.3'
     - name: status
       value: withdrawn
@@ -606,7 +606,7 @@ Sibling language files reference each other through NIST `metadata/links`. The
   metadata:
     props:
     - name: language
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: fr
     links:
     - rel: alternate

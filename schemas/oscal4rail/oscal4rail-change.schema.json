@@ -110,7 +110,7 @@
         "ns": {
           "type": "string",
           "description": "MUST be the OSCAL4Rail change namespace, so @relationship is read as an O4R change category, not a generic NIST relationship.",
-          "const": "https://oscal4rail.openrail.org/ns/change"
+          "const": "https://oscal4rail.openrailassociation.org/ns/change"
         },
         "relationship": {
           "type": "string",

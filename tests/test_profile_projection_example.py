@@ -18,7 +18,7 @@ import validate
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "examples" / "profiles" / "projection"
 CATALOG = REPO / "examples" / "rules" / "example-catalog.yaml"
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 
 
 @pytest.mark.parametrize("name", sorted(p.name for p in EXAMPLE.glob("*.yaml")))

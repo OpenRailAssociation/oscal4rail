@@ -21,13 +21,13 @@ catalog:
     last-modified: '2026-11-10T12:00:00Z'
     props:
     - name: country
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: XX
     - name: language
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: en
     - name: source-document
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: illustrative — not a real regulation
     remarks: >-
       Illustrative, self-contained example catalog for the Assessment Layer (L4) walking
@@ -43,14 +43,14 @@ catalog:
       - name: statement
         prose: Data in transit must be encrypted with a current, non-deprecated protocol.
       - name: assessment-criteria
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         prose: >-
           Verify that all external connections negotiate TLS 1.2 or higher and that
           deprecated protocol versions are disabled. Full satisfaction requires every
           endpoint to comply; partial satisfaction is any remaining deprecated endpoint.
       props:
       - name: source-chapter
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: '1.1'
       links:
       - rel: recommended-means

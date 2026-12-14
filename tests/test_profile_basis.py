@@ -97,7 +97,7 @@ def test_form_errors_are_reported(check, mutate, expected):
 
 # --- authorities (ADR-021 D5, D9; #111) -------------------------------------------------
 
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 
 
 def _authority(**overrides):

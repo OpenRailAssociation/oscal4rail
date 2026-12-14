@@ -37,7 +37,7 @@ Layer (<https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/>), pinned 
 
 An OSCAL4Rail assessment result **is** a valid NIST `assessment-results` document. It
 MUST validate against the pinned NIST schema. Railway specifics ride only on `props` in
-the OSCAL4Rail namespace `https://github.com/OpenRailAssociation/oscal4rail/ns`, plus the
+the OSCAL4Rail namespace `https://oscal4rail.openrailassociation.org/ns`, plus the
 NIST-native `attestations` and `links` of a result.
 
 | Need | NIST mechanism |

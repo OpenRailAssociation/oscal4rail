@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: da96597c82dad0bf3369b198a5578d45a084739e6c237a712421c432fa5b061a
+o4rsourcesha256: 2f26029b3896e0ca7600b731c1659b6af32438d64d408ffb07846608308d8cab
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -44,13 +44,13 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "DE"
       - name: language
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "en"
       - name: source-document
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
   groups:
     - id: itg-1
@@ -65,14 +65,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.1"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -147,10 +147,10 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.2"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
 ```

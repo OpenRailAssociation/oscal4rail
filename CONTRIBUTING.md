@@ -71,13 +71,13 @@ catalog:
   metadata:
     props:
       - name: country
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "CH"
       - name: language
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "de"
       - name: source-document
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "source-file.pdf"
   groups:
     - id: bs-ki-2
@@ -91,7 +91,7 @@ catalog:
                 without added quotation marks.
           props:
             - name: source-chapter
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "2.1"
 ```
 

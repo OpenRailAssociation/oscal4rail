@@ -134,7 +134,7 @@ links:
     href: "#parent"
     props:
       - name: conformance-status
-        ns: https://oscal4rail.openrail.org/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: unverified          # unverified | conformant | specializes | conflicts | unknown
 ```
 

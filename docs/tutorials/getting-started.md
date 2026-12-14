@@ -34,13 +34,13 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "DE"
       - name: language
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "en"
       - name: source-document
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
   groups:
     - id: itg-1
@@ -55,14 +55,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.1"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -136,10 +136,10 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.2"
             - name: applicability
-              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
 ```

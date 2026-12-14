@@ -55,7 +55,7 @@
     }
   },
   "$defs": {
-    "o4r-ns": { "const": "https://github.com/OpenRailAssociation/oscal4rail/ns" },
+    "o4r-ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
     "risk-class": {
       "type": "object",
       "required": ["id", "label", "binds-to"],

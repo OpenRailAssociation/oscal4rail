@@ -37,9 +37,8 @@ from pathlib import Path
 import yaml
 
 import metapath_subset
-from o4r_common import AmbiguousScalarError, iter_controls, load_document, pinned_oscal_version
+from o4r_common import O4R_NS, AmbiguousScalarError, iter_controls, load_document, pinned_oscal_version
 
-O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
 IN_FORCE = ("active", "deprecated")
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _UUID_NS = _uuid.uuid5(_uuid.NAMESPACE_URL, O4R_NS + "/evaluate")

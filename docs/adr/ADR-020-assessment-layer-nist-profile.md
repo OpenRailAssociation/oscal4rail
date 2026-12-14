@@ -120,7 +120,7 @@ before the options were weighed.
 
 **Realize Layer 4 as a thin additive Railway Profile over the NIST `assessment-results`
 model.** No bespoke assessment format; NIST stays the base, OSCAL4Rail specifics ride on
-`props` under `ns=https://github.com/OpenRailAssociation/oscal4rail/ns`, hardened by a new
+`props` under `ns=https://oscal4rail.openrailassociation.org/ns`, hardened by a new
 additive constraints schema `schemas/oscal4rail/oscal4rail-assessment.schema.json` (same
 pattern as `oscal4rail-catalog-constraints.schema.json`).
 
