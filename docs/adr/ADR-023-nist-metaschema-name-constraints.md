@@ -104,11 +104,14 @@ the schemas.
 channel and the same hash check as in ADR-008 apply. They parse with the Python standard
 library.
 
-**C5. The measured effect.** In the framework artifacts (without `catalogs/bs-ki`, a historical
-proof of concept and not a conformance subject) 59 props in 21 files and 1 part name
-(`assessment-criteria`) lie outside these lists. The tools and specifications define such names
-themselves (`catalog-format.md` §4). Whether they move under the OSCAL4Rail `ns` is decided in
-#122, not here.
+**C5. The measured effect.** With the extractor and the check of this ADR, 43 names lie outside
+the lists in the framework artifacts (without `catalogs/bs-ki`, a historical proof of concept and
+not a conformance subject): 42 props and 1 part name (`assessment-criteria`), in 6 example
+catalogs (`country`, `language`, `source-document`, `source-chapter`, `applicability`,
+`reference-language`). The props of the change report (`mapping-collection`) are not affected:
+the pinned mapping modules contain no name list for props. The tools and specifications define
+such names themselves (`catalog-format.md` §4). Whether they move under the OSCAL4Rail `ns` is
+decided in #122, not here.
 
 **C6. The reference processor is NIST's.** NIST's `oscal-cli` evaluates the metaschema
 constraints. Its last NIST release (1.0.3, 2024-02-02) predates OSCAL 1.2.x (not verified

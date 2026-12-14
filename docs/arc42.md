@@ -269,6 +269,8 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | `trestle-mcp` | MCP Server for AI agent integration | Python | 🔜 To evaluate |
 | `trestle-oscal4rail` | Railway-specific plugin (cascade, semantic diff, assessment) | Python | 🔜 To build |
 | `tools/fetch_oscal_schemas.py` | Fetch pinned NIST schemas as release assets + SHA256 verify ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) | Python | ✅ Exists |
+| `tools/extract_nist_names.py` | Generate the closed NIST name lists (`schemas/nist/name-lists.json`) from the pinned resolved metaschema modules; `--check` fails if the table is outdated ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
+| `tools/nist_names.py` | Check the names of props and parts without an `ns` against those lists (`validate.py --nist-names`) ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
 | `tools/validate.py` | Consolidated two-pass validator: NIST base + auto-mapped O4R constraints, report beside file (MD+YAML) ([ADR-013](adr/ADR-013-validator-consolidation.md)) | Python (`jsonschema`) | ✅ Exists |
 | `tools/generate_doc.py` | Round-trip generator: OSCAL YAML → human-readable document for owner verification | Python | ✅ Exists |
 | `parse_matrix` | Parse Excel Bewertungsmatrix → applicability per rule | openpyxl | ✅ Exists (extraction) |

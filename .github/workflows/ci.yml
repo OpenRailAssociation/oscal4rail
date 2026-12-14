@@ -36,8 +36,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install the declared dependencies
         run: python -m pip install -e ".[test]"
-      - name: Verify the pinned NIST schemas (SHA-256, offline)
+      - name: Verify the pinned NIST schemas and metaschema modules (SHA-256, offline)
         run: python tools/fetch_oscal_schemas.py --verify-only
+      - name: The NIST name-list table matches the pinned metaschema modules (ADR-023)
+        run: python tools/extract_nist_names.py --check
       # catalogs/bs-ki is a historical proof of concept and not a conformance subject
       # (catalogs/bs-ki/README.md); it stays versioned but is not held to --strict.
       # The same exclusion is in tests/test_versioned_artifacts.py.

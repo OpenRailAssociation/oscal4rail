@@ -38,6 +38,24 @@ python3 tools/fetch_oscal_schemas.py --update-manifest
 
 Current pinned version: see `nist/manifest.json`.
 
+### Metaschema modules and the NIST name lists (ADR-023)
+
+The manifest also pins the resolved NIST metaschema modules (`*_metaschema_RESOLVED.xml`,
+release assets, SHA-256), fetched into `nist/metaschema/`. NIST restricts the names of props
+and parts without an `ns` by closed lists in these modules; a JSON schema cannot express them.
+`tools/extract_nist_names.py` generates `nist/name-lists.json` from the modules; the table is
+checked in so that a version bump shows what changed, and `--check` fails if it is outdated.
+
+```bash
+python3 tools/extract_nist_names.py            # regenerate after a version bump, review the diff
+python3 tools/extract_nist_names.py --check    # CI: the checked-in table matches the modules
+python3 tools/validate.py --nist-names FILE    # also check the names against the lists
+```
+
+`--nist-names` checks **only** the closed name lists; the report states how many of the metaschema
+constraints that covers. It is off by default until the namespace question of
+[#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122) is decided.
+
 ## `oscal4rail/` — additive constraint schemas
 
 ### `oscal4rail-catalog-constraints.schema.json`

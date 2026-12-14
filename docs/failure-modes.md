@@ -14,6 +14,16 @@ Definition of Done). Introduced for [#87](https://github.com/OpenRailAssociation
 Each row cites the specification it follows from. "Observed" means the behaviour was
 reproduced with the reference tool on `main` (date and commit given).
 
+## Layer 1: Catalog and the NIST pass
+
+Reference: [catalog-format.md §5](reference/catalog-format.md),
+[ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md). Reference tool: `tools/validate.py`.
+
+| # | Failure mode | Effect | How it shows | Protection | Source |
+|---|--------------|--------|--------------|------------|--------|
+| L1-1 | A prop or part name that NIST does not allow without an `ns`; the JSON schema does not carry the metaschema constraints | The artifact passes the NIST pass, a processor that evaluates the metaschema constraints rejects it | Observed 2026-12-14: 43 names in 6 example catalogs pass `validate.py` without `--nist-names` | `validate.py --nist-names` checks the closed lists generated from the pinned metaschema; off by default until the namespace question of #122 is decided | ADR-023 D3, D4, D7 |
+| L1-2 | A green result of `--nist-names` is read as "valid against the NIST metaschema" | False assurance | The report says "NIST name lists: pass" | The report states the scope: the closed name lists are checked, the other metaschema constraints are not evaluated; agreement with a conforming processor is not verified | ADR-023 D4, D6 |
+
 ## Layer 3: Change Impact
 
 Reference: [Change Impact layer](reference/change-format.md),

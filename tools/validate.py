@@ -50,6 +50,7 @@ import yaml
 from jsonschema import Draft7Validator
 
 import metapath_subset
+import nist_names
 
 from o4r_common import NIST_DIR, REPO_ROOT, iter_controls, pinned_oscal_version
 from o4r_common import load_document as load_data
@@ -830,7 +831,8 @@ def projection_profile_consistency(data: dict, path: Path) -> list[str]:
     return []
 
 
-def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
+def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None,
+                  names: bool = False) -> dict:
     """Validate one file, return a structured result (the report record).
 
     `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
@@ -840,6 +842,9 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
 
     `previous` is the previous published version of a catalog. With `strict`, the
     O4R pass then also fails if a control id of that version is missing (ADR-022).
+
+    `names` also checks the names of props and parts without an `ns` against the closed name lists
+    of the NIST metaschema (ADR-023). Only these lists are checked, and the report says so.
     """
     result: dict = {
         "file": str(path),
@@ -850,6 +855,7 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None,
                      "skipped_constraints": {}, "notes": []},
         "oscal_version": {"artifact": None, "pinned": pinned_oscal_version(), "match": None, "note": None},
+        "nist_names": {"status": "not-run", "errors": [], "scope": None, "reason": None},
         "ok": False,
     }
 
@@ -902,6 +908,18 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         nist_errors, result["nist_pass"]["skipped_constraints"] = _run_schema(nist_schema, data)
         result["nist_pass"]["status"] = "pass" if not nist_errors else "fail"
         result["nist_pass"]["errors"] = nist_errors
+
+    # --- NIST name lists (only with names=True, ADR-023) ---
+    if names:
+        if model in O4R_NATIVE_ROOTS:
+            result["nist_names"]["status"] = "skipped"
+            result["nist_names"]["reason"] = f"'{model}' is OSCAL4Rail-native; no NIST metaschema (ADR-018)"
+        else:
+            table = nist_names.load_table()
+            findings = nist_names.check(data, table)
+            result["nist_names"]["status"] = "pass" if not findings else "fail"
+            result["nist_names"]["errors"] = findings
+            result["nist_names"]["scope"] = nist_names.scope_statement(table)
 
     # --- oscal-version (report-only, ADR-013) ---
     av = artifact_oscal_version(data, model)
@@ -990,6 +1008,8 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
     ok = result["nist_pass"]["status"] in ("pass", "skipped")
     if strict and result["o4r_pass"]["status"] == "fail":
         ok = False
+    if result["nist_names"]["status"] == "fail":
+        ok = False
     # An O4R-native root that was NOT validated against its O4R schema (no --strict)
     # is inconclusive, not a pass: require --strict to assert a rule-set is valid.
     if model in O4R_NATIVE_ROOTS and result["o4r_pass"]["status"] != "pass":
@@ -1052,6 +1072,17 @@ def render_markdown(report: dict) -> str:
         lines += [f"  - `{e}`" for e in nist["errors"][:50]]
     lines += _skipped(nist)
 
+    names = r.get("nist_names") or {}
+    if names.get("status", "not-run") != "not-run":
+        lines += ["", "## NIST name lists (ADR-023)", f"- Status: {_status(names['status'])}"]
+        if names.get("scope"):
+            lines.append(f"- Scope: {names['scope']}")
+        if names.get("reason"):
+            lines.append(f"- Reason: {names['reason']}")
+        if names.get("errors"):
+            lines.append("- Errors:")
+            lines += [f"  - `{e}`" for e in names["errors"][:50]]
+
     lines += [
         "",
         "## OSCAL4Rail constraints (pass 2)",
@@ -1113,6 +1144,8 @@ def _print_summary(result: dict, quiet: bool) -> None:
         extra.append("oscal-version mismatch (reported)")
     if o4r == "skipped":
         extra.append(f"O4R skipped: {result['o4r_pass']['reason']}")
+    if result["nist_names"]["status"] == "fail":
+        extra.append(f"{len(result['nist_names']['errors'])} name(s) outside the NIST lists (see report)")
     not_evaluated = sum(
         sum((result[p].get("skipped_constraints") or {}).values()) for p in ("nist_pass", "o4r_pass"))
     if not_evaluated:
@@ -1131,6 +1164,9 @@ def main(argv: list[str]) -> int:
                          "catalog): NIST pass only; the O4R pass is skipped and the skip reported")
     ap.add_argument("--strict", action="store_true",
                     help="also run the additive OSCAL4Rail constraint pass (auto-mapped by model)")
+    ap.add_argument("--nist-names", action="store_true",
+                    help="also check the names of props and parts without an ns against the closed "
+                         "NIST name lists (ADR-023); only these lists are checked")
     ap.add_argument("--report", choices=["none", "file"], default="file",
                     help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
@@ -1153,7 +1189,8 @@ def main(argv: list[str]) -> int:
             print(f"⚠️  {fp}: file not found", file=sys.stderr)
             all_ok = False
             continue
-        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous)
+        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous,
+                               names=args.nist_names)
         if args.report == "file":
             md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:
