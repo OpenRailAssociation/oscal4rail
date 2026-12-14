@@ -42,6 +42,10 @@ Recorded so that nobody mistakes them for defects to be fixed here. Both are
 
 ## Consequences for the tooling
 
+- BS-KI stays a versioned artifact but is **not part of the strict gate**: the CI step
+  "Validate every versioned catalog and example" and
+  `tests/test_versioned_artifacts.py` (`NOT_CONFORMANCE_SUBJECTS`) exclude it, with this
+  README as the stated reason.
 - A catalog is validated against the specification only if it claims to follow it. BS-KI
   does not claim that; a rule that the validator enforces for conforming catalogs does
   not turn BS-KI into a defect.
