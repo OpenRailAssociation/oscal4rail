@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 **Status note:** Amended 2026-11-10: the machine-readable report is YAML, not JSON — see Decision point 4.
 
-**Relations:** amended-by [ADR-012](./ADR-012-canonical-serialization.md)
+**Relations:** amended-by [ADR-012](./ADR-012-canonical-serialization.md); refined-by [ADR-023](./ADR-023-nist-metaschema-name-constraints.md)
 
 **Date:** 2026-10-20 (amended 2026-11-10)
 

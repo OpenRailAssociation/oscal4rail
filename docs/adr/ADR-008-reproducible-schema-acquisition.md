@@ -2,6 +2,8 @@
 
 **Status:** Accepted
 
+**Relations:** refined-by [ADR-023](./ADR-023-nist-metaschema-name-constraints.md)
+
 **Date:** 2026-09-29
 
 **Deciders:** Jens Grote
