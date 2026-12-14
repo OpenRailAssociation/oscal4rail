@@ -1,0 +1,25 @@
+{{- /*
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+
+Image render hook.
+
+For pages generated from docs/ (param o4rsource), a relative image such as
+`images/cascade-it.svg` is a file of docs/images, as it is on GitHub. It is
+published unchanged under /images/ (see the mount in hugo.toml). The alt text
+of the Markdown image is kept; a title becomes the figure caption.
+All other images are written as given.
+*/ -}}
+{{- $dest := .Destination }}
+{{- $src := .Page.Params.o4rsource }}
+{{- if and $src (not (urls.Parse $dest).IsAbs) (hasPrefix $dest "images/") }}
+  {{- $file := strings.TrimPrefix "images/" $dest }}
+<figure class="o4r-figure">
+  <img src="{{ printf "images/%s" $file | relURL }}" alt="{{ .Text }}" loading="lazy" style="max-width:100%;height:auto">
+  {{- with .Title }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>
+{{- else }}
+<img src="{{ $dest | safeURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- end -}}

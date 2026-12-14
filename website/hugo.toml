@@ -78,6 +78,12 @@ disableKinds = ["taxonomy", "term"]
     source = "../docs"
     target = "assets/o4r-docs"
     files = ["! .DS_Store", "! **/.DS_Store"]
+  # Figures of the documentation (docs/images), published unchanged; the image
+  # render hook points the documentation pages to them.
+  [[module.mounts]]
+    source = "../docs/images"
+    target = "static/images"
+    files = ["*.svg", "**/*.svg"]
   # Catalogs, read by the catalog shortcode (data-driven rendering) and listed,
   # with schemas and examples, on the machine-readable files page.
   [[module.mounts]]

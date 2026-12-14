@@ -47,6 +47,7 @@ pages:
 
   # guides (website/content/guides/faq.en.md has weight 90)
   tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }
+  how-to/write-good-governance.md: { path: guides/how-to/write-good-governance, weight: 4 }
   how-to/adopt-in-your-organisation.md: { path: guides/how-to/adopt-in-your-organisation, weight: 5 }
   how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
   how-to/make-rules-machine-evaluable.md: { path: guides/how-to/make-rules-machine-evaluable, weight: 7 }
