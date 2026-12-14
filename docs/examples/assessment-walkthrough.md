@@ -13,6 +13,8 @@ Reference: [assessment-format.md](../reference/assessment-format.md); decision:
 > **Illustrative.** The assessed system is a fictional rail stop. Observations, verdicts,
 > roles and parties are placeholders. The requirement text is not repeated in the result;
 > it is the verbatim BS-KI text in [`catalogs/bs-ki/de/bs-ki-de.yaml`](../../catalogs/bs-ki/de/bs-ki-de.yaml).
+> BS-KI serves here only as the assessed catalog; it is a historical proof of concept,
+> not a reference catalog ([README](../../catalogs/bs-ki/README.md)).
 
 ## 1. What is assessed
 

@@ -3,6 +3,15 @@
 
 > **Status:** Draft – for review in meeting with Max Mehl and Cornelius Schumacher (end of July 2026)
 > **Submitted by:** Jens Grote (jens.grote@deutschebahn.com)
+>
+> **Note of 2026-12-14 (the questionnaire text below is unchanged).** The catalog BS-KI
+> named below as the public example is a historical proof of concept of the Hack4Rail
+> challenge. It is not a reference catalog and not a conformance subject of the framework;
+> the project does not own the standard and does not maintain the catalog
+> ([catalogs/bs-ki/README.md](../catalogs/bs-ki/README.md)). Which public example fulfils
+> the Stage 2 criterion "one public example catalog demonstrating all 4 layers" is open
+> and a maintainer decision. The synthetic examples under `examples/` cover the four
+> layers.
 
 ---
 

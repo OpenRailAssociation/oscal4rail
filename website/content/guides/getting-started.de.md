@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: 0647c11ee3fe7a207d26fda8e56c97341cad71a7f1941a2c46a8535ef6c72714
+o4rsourcesha256: 5b78c150ec4c2a637f2e8296503fd380afcc282eeb275a4eb8565ae7cb59742a
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -169,5 +169,7 @@ jedem Merge oder Pull Request
 - [How-to: start from existing documents](../how-to/migrate-existing-governance.md), wenn Ihre
   Requirements heute als PDF oder Word vorliegen
 - [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md) und ein vollständiger
-  Catalog, der verbatim aus einem echten Standard übernommen wurde:
-  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)
+  Catalog, der verbatim aus einem echten Standard übernommen wurde und als historischer
+  Proof of Concept erhalten bleibt (kein Referenz-Catalog, siehe dessen
+  [README](../../catalogs/bs-ki/README.md)):
+  [BS-KI](../../catalogs/bs-ki/de/bs-ki-de.yaml)

@@ -157,5 +157,6 @@ merge or pull request ([How-to: adopt OSCAL4Rail](../how-to/adopt-in-your-organi
 - [How-to: start from existing documents](../how-to/migrate-existing-governance.md), if
   your requirements exist as PDF or Word today
 - [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md), and a complete
-  catalog taken over verbatim from a real standard:
-  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)
+  catalog taken over verbatim from a real standard, kept as a historical proof of concept
+  (not a reference catalog, see its [README](../../catalogs/bs-ki/README.md)):
+  [BS-KI](../../catalogs/bs-ki/de/bs-ki-de.yaml)

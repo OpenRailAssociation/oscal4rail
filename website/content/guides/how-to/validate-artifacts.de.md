@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: acded7fa087dc2f76bccfecc2bc839efcd82b39dd733bf946cec665066f38dbc
+o4rsourcesha256: 043d10614e686a713cbc40dab877a71155cca3f8c2b30440035b93617e9167c6
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -13,6 +13,11 @@ SPDX-License-Identifier: Apache-2.0
 Validieren Sie einen Catalog, ein Profile, ein Mapping oder ein Assessment mit einem einzigen
 Befehl, der ein CI-taugliches Bestanden/Nicht bestanden liefert. Die Designentscheidungen hinter
 dem Validator stehen in [ADR-013](../adr/ADR-013-validator-consolidation.md).
+
+Die Befehle unten nutzen den BS-KI-Catalog dieses Repositorys als Beispieleingabe. Er ist ein
+historischer Proof of Concept, kein Referenz-Catalog und kein Prüfling des Frameworks
+([README](../../catalogs/bs-ki/README.md)); verstehen Sie ihn nicht als Vorbild eines
+konformen Catalogs.
 
 ## Was der Validator prüft {#what-the-validator-checks}
 

@@ -67,7 +67,7 @@ example catalogs belongs to the respective governance owner.
 | `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-03) |
 | `how-to/author-a-catalog.md` | how-to | governance owners, editors | code-first authoring, assistant limits, review and approval, publication | current (run 2026-12-02; tools used are unchanged in behaviour by v0.9) |
 | `how-to/make-rules-machine-evaluable.md` | how-to | governance owners, editors | split prose into rules; means of compliance (AMC link); self-check of machine-evaluability | current (run 2026-12-03) |
-| `how-to/validate-artifacts.md` | how-to | catalog authors | run the validator | current (commands run 2026-12-03); examples use the BS-KI catalog of this repository |
+| `how-to/validate-artifacts.md` | how-to | catalog authors | run the validator | current (commands run 2026-12-03); examples use the BS-KI catalog of this repository as sample input (historical PoC, not a reference) |
 | `how-to/generate-documents.md` | how-to | governance owners, tool builders | render a catalog for owner review | current (run 2026-12-03) |
 | `how-to/integrate-agents.md` | how-to | agent builders | load and query catalogs in agents | current (run 2026-12-02; uses no framework tool) |
 | `how-to/migrate-existing-governance.md` | how-to | governance owners | start from existing documents: extraction gives a draft, never a publication | current (run 2026-12-02; `change.py` file mode unchanged by v0.9) |

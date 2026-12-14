@@ -4,6 +4,11 @@ Validate a catalog, profile, mapping or assessment with a single command that
 gives one CI-usable pass/fail. See [ADR-013](../adr/ADR-013-validator-consolidation.md)
 for the design decisions behind the validator.
 
+The commands below use the BS-KI catalog of this repository as sample input. It is a
+historical proof of concept, not a reference catalog and not a conformance subject
+([README](../../catalogs/bs-ki/README.md)); do not take it as the model of a
+conforming catalog.
+
 ## What the validator checks
 
 It runs **two passes** (see [`schemas/README.md`](../../schemas/README.md)):

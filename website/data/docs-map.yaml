@@ -111,4 +111,4 @@ catalogs:
     path: reference/examples/bs-ki-de
     weight: 10
     lang: de
-    menu: "BS-KI example catalog"
+    menu: "BS-KI (historical proof of concept)"

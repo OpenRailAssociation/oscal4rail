@@ -21,7 +21,7 @@ gekennzeichnet.
 | neu bei OSCAL4Rail | {{< o4r-doc "/about/motivation" >}} | {{< o4r-doc "/guides/getting-started" >}}, [FAQ]({{% relref "/guides/faq" %}}) |
 | eine Organisation, die OSCAL4Rail einführt | {{< o4r-doc "/guides/how-to/adopt-in-your-organisation" >}} | {{< o4r-doc "/reference/specification/cascade-as-profiles" >}} |
 | Governance Owner oder Editor | {{< o4r-doc "/guides/how-to/author-a-catalog" >}} | {{< o4r-doc "/guides/how-to/make-rules-machine-evaluable" >}}, {{< o4r-doc "/guides/how-to/migrate-existing-governance" >}}, {{< o4r-doc "/guides/how-to/generate-documents" >}} |
-| Catalog-Autor oder Tool-Builder | {{< o4r-doc "/reference/specification" >}} | {{< o4r-doc "/guides/how-to/validate-artifacts" >}}, {{< o4r-doc "/reference/examples/bs-ki-de" "Example Catalog BS-KI" >}} |
+| Catalog-Autor oder Tool-Builder | {{< o4r-doc "/reference/specification" >}} | {{< o4r-doc "/guides/how-to/validate-artifacts" >}}, {{< o4r-doc "/reference/examples/bs-ki-de" "historischer Proof of Concept BS-KI" >}} |
 | für ein System verantwortlich | {{< o4r-doc "/guides/how-to/select-and-tailor-with-profiles" >}} | {{< o4r-doc "/reference/specification/profile-projection" >}}, {{< o4r-doc "/reference/specification/assessment-format" >}} |
 | dabei, einen Agent zu bauen | {{< o4r-doc "/guides/how-to/integrate-agents" >}} | [Maschinenlesbare Dateien]({{% relref "/reference/machine-readable" %}}) |
 | Contributor oder Maintainer | [CONTRIBUTING.md](https://github.com/OpenRailAssociation/oscal4rail/blob/main/CONTRIBUTING.md) | {{< o4r-doc "/reference/architecture" >}}, {{< o4r-doc "/guides/contributing/documentation-inventory" >}} |
