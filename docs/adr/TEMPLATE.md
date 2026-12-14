@@ -24,8 +24,7 @@ SPDX-License-Identifier: Apache-2.0
 | Field | Entry |
 |---|---|
 | **ADR number** | NNN |
-| **Status** | Proposed |
-| **Status note** | <optional: what is still open, what was amended when> |
+| **Status** | Accepted |
 | **Summary of the decision** | <two to four sentences: what is decided, for what, and what it does not decide. Someone who reads only this row knows the decision.> |
 | **Relations** | <optional, ;-separated: amends \| supersedes \| refines [ADR-MMM](./ADR-MMM-<slug>.md)> |
 | **Affected** | <layers, tools, specifications or processes> |

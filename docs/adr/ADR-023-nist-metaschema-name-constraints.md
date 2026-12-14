@@ -8,9 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 | Field | Entry |
 |---|---|
 | **ADR number** | 023 |
-| **Status** | Proposed |
-| **Status note** | Proposed on 2026-12-14. It decides how the framework checks the closed name lists of the NIST metaschema and where it relies on NIST. It does not decide which OSCAL4Rail props live under the OSCAL4Rail `ns` ([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)). |
-| **Summary of the decision** | The closed lists of names that the NIST metaschema allows for props and parts without an `ns` are derived from the metaschema modules of the pinned OSCAL release (release assets, SHA-256, ADR-008), never typed in. A deterministic extractor writes them to a checked-in table, and the NIST pass of the validator enforces it; the report says that only this constraint class is checked. The framework does not depend on third-party tooling, and it uses and re-evaluates an official NIST way to evaluate the constraints as soon as NIST provides one. |
+| **Status** | Accepted |
+| **Summary of the decision** | The closed lists of names that the NIST metaschema allows for props and parts without an `ns` are derived from the metaschema modules of the pinned OSCAL release (release assets, SHA-256, ADR-008), never typed in. A deterministic extractor writes them to a checked-in table, and the NIST pass of the validator enforces it; the report says that only this constraint class is checked. The framework does not depend on third-party tooling, and it uses and re-evaluates an official NIST way to evaluate the constraints as soon as NIST provides one. It does not decide which OSCAL4Rail props live under the OSCAL4Rail `ns` ([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)). |
 | **Relations** | refines [ADR-008](./ADR-008-reproducible-schema-acquisition.md); refines [ADR-013](./ADR-013-validator-consolidation.md) |
 | **Affected** | `tools/validate.py` (NIST pass), `tools/fetch_oscal_schemas.py`, `schemas/nist/`, `docs/reference/catalog-format.md` §5 |
 | **Deciders** | Jens Grote |
