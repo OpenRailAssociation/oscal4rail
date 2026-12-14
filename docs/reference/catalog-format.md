@@ -217,12 +217,12 @@ all extensions live under an `ns`.
 > **Status: the core-props clause is not yet in force**
 > ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
 > [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is still *Proposed (Draft)*.
-> Neither the constraints schema nor the validator enforces it, and the reference catalog
+> Neither the constraints schema nor the validator enforces it, and the PoC catalog
 > BS-KI does not carry the core props. Enforcing it would require values such as the
 > `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
 > framework (ADR-007). The clause takes effect when ADR-009 is accepted, together with a
-> constraints-schema rule, a validator test and the owner's values in the reference
-> catalog. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
+> constraints-schema rule, a validator test and the owner's values in the catalogs that
+> are to carry them. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
 > lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
 > layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
 > The rule "no extension may collide with a NIST field name; all extensions live under an
