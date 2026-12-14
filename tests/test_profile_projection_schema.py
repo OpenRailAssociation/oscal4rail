@@ -11,7 +11,7 @@ import pytest
 
 import validate
 
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 SCHEMA = validate.O4R_DIR / "oscal4rail-profile-projection-constraints.schema.json"
 NIST = validate.NIST_DIR / "oscal-profile.json"
 PARTY = "5a3f6c1e-2b4d-4e8f-9a1b-3c5d7e9f1a2b"

@@ -49,7 +49,7 @@ The [navigation guide]({{% relref "/navigation" %}}) lists the entry points by r
 
 - **New to OSCAL4Rail:** [Motivation]({{% relref "/about/motivation" %}}), then the [getting-started tutorial]({{% relref "/guides/getting-started" %}}).
 - **Introducing OSCAL4Rail in your organisation:** [adopt OSCAL4Rail]({{% relref "/guides/how-to/adopt-in-your-organisation" %}}) and [author and publish a catalog]({{% relref "/guides/how-to/author-a-catalog" %}}).
-- **Publishing or checking a catalog:** [How-to guides]({{% relref "/guides/how-to" %}}) and the [example catalog BS-KI]({{% relref "/reference/examples/bs-ki-de" %}}).
+- **Publishing or checking a catalog:** [How-to guides]({{% relref "/guides/how-to" %}}) and the [historical proof of concept BS-KI]({{% relref "/reference/examples/bs-ki-de" %}}).
 - **Contributing:** read [CONTRIBUTING.md](https://github.com/OpenRailAssociation/oscal4rail/blob/main/CONTRIBUTING.md), [GOVERNANCE.md](https://github.com/OpenRailAssociation/oscal4rail/blob/main/GOVERNANCE.md) and the [open issues](https://github.com/OpenRailAssociation/oscal4rail/issues). Every commit carries a DCO sign-off.
 - **Agents and tools:** start at {{< o4r-llms-link >}}. Every page is also available as Markdown (`index.md` at the page URL, unchanged from the repository), and the schemas, catalogs and examples are published as files.
 

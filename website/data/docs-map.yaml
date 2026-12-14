@@ -47,6 +47,7 @@ pages:
 
   # guides (website/content/guides/faq.en.md has weight 90)
   tutorials/getting-started.md: { path: guides/getting-started, weight: 10 }
+  how-to/write-good-governance.md: { path: guides/how-to/write-good-governance, weight: 4 }
   how-to/adopt-in-your-organisation.md: { path: guides/how-to/adopt-in-your-organisation, weight: 5 }
   how-to/author-a-catalog.md: { path: guides/how-to/author-a-catalog, weight: 6 }
   how-to/make-rules-machine-evaluable.md: { path: guides/how-to/make-rules-machine-evaluable, weight: 7 }
@@ -95,6 +96,8 @@ pages:
   adr/ADR-020-assessment-layer-nist-profile.md: { path: reference/architecture/adr/adr-020, weight: 20 }
   adr/ADR-021-profile-projection-and-tailoring.md: { path: reference/architecture/adr/adr-021, weight: 21 }
   adr/ADR-022-lifecycle-nist-status.md: { path: reference/architecture/adr/adr-022, weight: 22 }
+  adr/ADR-023-nist-metaschema-name-constraints.md: { path: reference/architecture/adr/adr-023, weight: 23 }
+  adr/ADR-024-oscal4rail-namespace.md: { path: reference/architecture/adr/adr-024, weight: 24 }
 
   # reference: examples
   examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
@@ -110,4 +113,4 @@ catalogs:
     path: reference/examples/bs-ki-de
     weight: 10
     lang: de
-    menu: "BS-KI example catalog"
+    menu: "BS-KI (historical proof of concept)"

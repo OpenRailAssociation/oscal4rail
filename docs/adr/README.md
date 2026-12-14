@@ -30,3 +30,21 @@ line, as a `;`-separated list of `<relation> [ADR-NNN](./ADR-NNN-<slug>.md)`:
 | `refines` | `refined-by` | specifies a part the other decision left open, without changing it |
 
 A relation without its inverse in the other ADR is an error of the sync check.
+
+## Structure
+
+New ADRs follow the [template](./TEMPLATE.md): Michael Nygard's decision record (context,
+decision, consequences) in the order of the DB enterprise-architecture decision records.
+
+1. **Header table** with the ADR number, the status, the **summary of the decision**, the
+   relations, what is affected, the deciders, the date and the last review.
+2. **Decision and rationale**: the decision first, as numbered statements with their reasons.
+3. **Context and problem**, **purpose**, **constraints and decision criteria** (weighted).
+4. **Alternatives** as a table (advantages, disadvantages, assessment) and a **Pugh matrix**
+   against a datum, with the sensitivity of the ranking.
+5. **Consequences**, ending with the review trigger, and **links**.
+
+The sync check reads `Status` and `Relations` from the header table as well as from the
+earlier form (`**Status:** Accepted` lines). ADR-001 to ADR-022 still use the earlier form;
+bringing them to the structure above is tracked in
+[#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131).

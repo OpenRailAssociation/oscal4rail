@@ -9,7 +9,7 @@ import validate
 
 REPO = Path(__file__).resolve().parent.parent
 EXAMPLE = REPO / "examples" / "assessment" / "bs-ki" / "assessment-result.yaml"
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 
 
 def _findings():

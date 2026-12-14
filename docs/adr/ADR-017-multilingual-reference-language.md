@@ -7,7 +7,7 @@
 > **Relation note (2026-12-02, [#84](https://github.com/OpenRailAssociation/oscal4rail/issues/84)).**
 > The multilingual model recorded here (`catalog-format.md` §8) amends
 > [ADR-004](./ADR-004-one-catalog-file-per-regulation-per-language.md): one file per
-> language is Pattern A; Pattern B (one file, language-tagged parts) is equally conformant.
+> language is the model (§8.4); a file with language-tagged parts is not adopted.
 
 **Date:** 2026-10-27
 
@@ -103,7 +103,7 @@ language governs; that remains the owner's declaration.
 
 ### Alternative A: Infer the primary language implicitly (e.g. "first language listed")
 - (+) No new field.
-- (−) Breaks under Pattern A (one file per language, so there is no single "first"
+- (−) Breaks under one file per language (so there is no single "first"
   across sibling files).
 - (−) Implicit, unverifiable; the owner cannot see or sign off the intent. Rejected.
 

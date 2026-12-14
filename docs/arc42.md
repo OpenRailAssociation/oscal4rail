@@ -86,9 +86,10 @@ Layers 2 (Rules) and 3 (Change Impact) are generic and reusable for other sector
 | G-7 | Applicability logic (Rules Layer): determine which controls apply in which context |
 | G-8 | Change Impact: structured notifications when regulations are updated, with impact propagation across cascade levels |
 | G-9 | Assessment: compliance verification by AI agents and human reviewers |
-| G-10 | Extensibility across domains: vehicles, infrastructure, procurement, maintenance, passenger information |
+| G-10 | Extensibility across domains: vehicles, infrastructure, procurement, maintenance, passenger information. IT governance is the first step; the other domains follow, see [motivation](motivation.md) |
 | G-11 | Multimodal: rail, bus, tram, cable cars, ships |
 | G-12 | Multilingual support (DE/FR/IT/EN) |
+| G-13 | Framework, not content: the machine-readable catalogs are provided by the owners who issue the rules, not by the project ([ADR-007](adr/ADR-007-tooling-foundation.md)) |
 
 ### 1.3 Stakeholders
 
@@ -189,7 +190,7 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | Cascade model | OSCAL Profile chain (not custom schema) | Each cascade level = one Profile selecting from upstream Catalog |
 | Cross-framework linking | OSCAL Control Mapping (v1.2.0+) | Built-in coverage + gap-summary, solves multilingual |
 | Change detection | VCS-native (Git refs) + OSCAL Mapping output | L3 interprets a Git change; the report is an OSCAL `mapping-collection`, classification from the L2 semantics axis ([ADR-019](adr/ADR-019-change-layer-vcs-native.md)) |
-| Railway extensions | OSCAL props with `ns="https://github.com/OpenRailAssociation/oscal4rail/ns"` | Standard extension mechanism, no schema fork |
+| Railway extensions | OSCAL props with `ns="https://oscal4rail.openrailassociation.org/ns"` | Standard extension mechanism, no schema fork |
 | Extraction method | Deterministic (markitdown + openpyxl) | Reproducible, auditable, no LLM required |
 | Rule identifier | Chapter number (e.g. `bs-ki-2.1`) | Stable across document versions |
 | Applicability model | OSCAL `props` with `class` attribute | Schema-compliant, extensible |
@@ -268,6 +269,8 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | `trestle-mcp` | MCP Server for AI agent integration | Python | 🔜 To evaluate |
 | `trestle-oscal4rail` | Railway-specific plugin (cascade, semantic diff, assessment) | Python | 🔜 To build |
 | `tools/fetch_oscal_schemas.py` | Fetch pinned NIST schemas as release assets + SHA256 verify ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) | Python | ✅ Exists |
+| `tools/extract_nist_names.py` | Generate the closed NIST name lists (`schemas/nist/name-lists.json`) from the pinned resolved metaschema modules; `--check` fails if the table is outdated ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
+| `tools/nist_names.py` | Check the names of props and parts without an `ns` against those lists (`validate.py --nist-names`) ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
 | `tools/validate.py` | Consolidated two-pass validator: NIST base + auto-mapped O4R constraints, report beside file (MD+YAML) ([ADR-013](adr/ADR-013-validator-consolidation.md)) | Python (`jsonschema`) | ✅ Exists |
 | `tools/generate_doc.py` | Round-trip generator: OSCAL YAML → human-readable document for owner verification | Python | ✅ Exists |
 | `parse_matrix` | Parse Excel Bewertungsmatrix → applicability per rule | openpyxl | ✅ Exists (extraction) |
@@ -275,7 +278,7 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | `build_catalog` | Merge matrix + PDF texts into OSCAL Catalog YAML | PyYAML | ✅ Exists (extraction) |
 
 > **Note.** The PoC extraction scripts (`parse_matrix`, `extract_pdf`, `build_catalog`)
-> live in the DB-internal PoC repository; the framework repo ships the version-controlled
+> are not part of this repository; the framework repo ships the version-controlled
 > tooling above. A standalone `oscal4rail` CLI (`validate|diff|assess|rules`) is the
 > consolidation target for v1.0.0.
 
@@ -462,6 +465,7 @@ Every rule specifies its obligation per channel × transport mode as OSCAL `prop
 
 ```yaml
 - name: applicability
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: verbindlich | empfohlen | nicht-relevant
   class: <channel>.<transport-mode>
   remarks: "optional: v e distinction abgeltungsberechtigt vs. eigenwirtschaftlich"
@@ -559,8 +563,10 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | [ADR-018](adr/ADR-018-rules-format-oscal-native.md) | Rules-Layer Format — OSCAL-native via `parameter/constraint/test` + Control Mapping; fields convention, Metapath Subset v1, status lifecycle axis | Accepted | 2026-11-05 |
 | [ADR-019](adr/ADR-019-change-layer-vcs-native.md) | Change Impact Layer (L3) — VCS-native interpretation; the report is an OSCAL artifact (NIST Mapping Model) under the OSCAL4Rail schema; tools validate form not content | Accepted | 2026-11-05 |
 | [ADR-020](adr/ADR-020-assessment-layer-nist-profile.md) | Assessment Layer (L4) — a Railway Profile over the NIST assessment-results model (not a fork): 4-level verdict dual-encoded with binary NIST state; human-control level declared and referenceable; AMC via recommended-means | Accepted | 2026-11-10 |
-| [ADR-021](adr/ADR-021-profile-projection-and-tailoring.md) | Profile projection and tailoring: generated profile A from rules + complete context, organisational profile B with decision records; profile basis (risk classes, authorities); verbatim never touched; authority floor checked in L4 | Proposed | 2026-12-02 |
+| [ADR-021](adr/ADR-021-profile-projection-and-tailoring.md) | Profile projection and tailoring: generated profile A from rules + complete context, organisational profile B with decision records; profile basis (risk classes, authorities); verbatim never touched; authority floor checked in L4 | Accepted | 2026-12-14 |
 | [ADR-022](adr/ADR-022-lifecycle-nist-status.md) | Lifecycle: retire controls with the NIST `status` values, never delete them; control status and rule status are separate | Accepted | 2026-12-02 |
+| [ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md) | NIST metaschema name constraints: closed name lists derived from the pinned release (resolved metaschema modules, SHA-256), enforced in the NIST pass; NIST tooling is revisited when NIST provides it; no third-party dependency | Accepted | 2026-12-14 |
+| [ADR-024](adr/ADR-024-oscal4rail-namespace.md) | One OSCAL4Rail namespace, `https://oscal4rail.openrailassociation.org/ns`, on a domain of the OpenRail Association; sub-paths for the change report and the ADR-009 blocks; unversioned; defined once in the tools; retired forms not recognised | Accepted | 2026-12-14 |
 
 > **Note.** The Rules-Layer (Layer 2) format decision is settled: [ADR-016](adr/ADR-016-rules-format-decision-criteria.md)
 > fixed the evaluation grid and concluded "build the own format, do not adopt";
@@ -595,7 +601,6 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | TD-1 | No automated cross-language consistency | – | Medium | Future: OSCAL Control Mapping |
 | TD-2 | No artifact-validation CI pipeline yet | – | Low | Planned GitHub Actions workflow (issue #14); consolidated validator ready ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
 | TD-3 | `oscal-cli convert` YAML↔JSON↔XML roundtrip not yet verified end-to-end in this repo | – | Low | Verify and wire into CI ([ADR-012](adr/ADR-012-canonical-serialization.md), #5/#14) |
-| TD-4 | Hard `oscal-version` enforcement deferred; currently reported, not enforced | – | Low | BS-KI (`1.1.3`) to be revised against final Catalog Railway Profile, then enforce ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
 | TD-5 | Version-equality check across layers not yet implemented in the validator | – | Medium | Implement in `oscal4rail validate`, enforce in CI as hard failure ([ADR-014](adr/ADR-014-rules-layer-placement.md), #5/#14) |
 | TD-6 | Rules-Layer format | – | Resolved | Format selected and specified OSCAL-native ([ADR-016](adr/ADR-016-rules-format-decision-criteria.md) grid, [ADR-018](adr/ADR-018-rules-format-oscal-native.md) spec) |
 | TD-7 | ADR-009/010/011 still in Draft (Proposed) | – | Low | Elaborate and move to Accepted as the metadata/authority/index work matures |

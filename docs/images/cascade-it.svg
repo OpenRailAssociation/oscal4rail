@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 0 662 368" role="img"
+       aria-label="Regulatory cascade: standards and law merge into company standards and reach the system">
+  <title>Regulatory cascade in IT governance</title>
+  <desc>Standards bodies and law with authorities merge n:m into industry and company standards and reach the application or system. Examples: ISO 27001, NIS2, IT-SiG, BSI IT-Grundschutz.</desc>
+  <style>
+text { font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.axis { color: #d9dae6; }
+.axis-label { font-size: 11px; fill: #54565a; letter-spacing: .06em; }
+.head.std { fill: #afb1da; }
+.head.law { fill: #db8992; }
+.head-t { font-size: 13px; font-weight: 700; fill: #012351; }
+.box text { font-size: 13px; font-weight: 700; fill: #012351; }
+.box rect { stroke-width: 1.6; }
+.box.std rect { fill: #eeeef8; stroke: #afb1da; }
+.box.law rect { fill: #fbeaec; stroke: #db8992; }
+.box.org rect { fill: #f1f2f6; stroke: #54565a; }
+.box.target rect { fill: #e8f1e2; stroke: #549833; }
+.a-std { color: #6c6f9e; }
+.a-law { color: #c0626f; }
+.a-org { color: #54565a; }
+.a-dash { color: #549833; }
+.nm { fill: #fff3d1; stroke: #d9a928; stroke-width: 1.6; }
+.nm-t { font-size: 13px; font-weight: 700; fill: #012351; }
+.note { font-size: 11px; fill: #54565a; font-style: italic; }
+</style>
+    <defs><marker id="cs-head-a-dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#549833" /></marker><marker id="cs-head-a-law" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0626f" /></marker><marker id="cs-head-a-org" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#54565a" /></marker><marker id="cs-head-a-std" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c6f9e" /></marker><marker id="cs-head-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d9dae6" /></marker></defs>
+
+    <!-- axes -->
+    <g class="axis" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M14 40 V344" marker-end="url(#cs-head-axis)" />
+      <path d="M626 344 V40" marker-end="url(#cs-head-axis)" />
+    </g>
+    <text class="axis-label" transform="translate(5 192) rotate(-90)" text-anchor="middle">Conformance</text>
+    <text class="axis-label" transform="translate(637 192) rotate(-90)" text-anchor="middle">Impact</text>
+
+    <!-- headers -->
+    <rect class="head std" x="50" y="0" width="240" height="28" rx="4" />
+    <text class="head-t" x="170" y="19" text-anchor="middle">Standards bodies</text>
+    <rect class="head law" x="350" y="0" width="240" height="28" rx="4" />
+    <text class="head-t" x="470" y="19" text-anchor="middle">Law and authority</text>
+
+    <!-- arrows (drawn first, boxes on top) -->
+    <g class="a-std" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M170 74 V88" marker-end="url(#cs-head-a-std)" />
+      <path d="M170 118 V132" marker-end="url(#cs-head-a-std)" />
+    </g>
+    <g class="a-law" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M470 74 V88" marker-end="url(#cs-head-a-law)" />
+      <path d="M470 118 V132" marker-end="url(#cs-head-a-law)" />
+    </g>
+    <g class="a-org" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M170 260 V274" marker-end="url(#cs-head-a-org)" />
+      <path d="M170 304 V318" marker-end="url(#cs-head-a-org)" />
+    </g>
+    <g class="a-dash" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4">
+      <path d="M170 162 L294 184" marker-end="url(#cs-head-a-dash)" />
+      <path d="M470 162 L346 184" marker-end="url(#cs-head-a-dash)" />
+      <path d="M294 197 L170 228" marker-end="url(#cs-head-a-dash)" />
+      <path d="M346 197 L470 228" marker-end="url(#cs-head-a-dash)" />
+      <path d="M470 260 V335 H294" marker-end="url(#cs-head-a-dash)" />
+    </g>
+
+    <!-- standards stream -->
+    <g class="box std">
+      <rect x="50" y="44" width="240" height="30" rx="4" /><text x="170" y="64" text-anchor="middle">ISO 27001 · international</text>
+      <rect x="50" y="88" width="240" height="30" rx="4" /><text x="170" y="108" text-anchor="middle">EN ISO 27001 · European</text>
+      <rect x="50" y="132" width="240" height="30" rx="4" /><text x="170" y="152" text-anchor="middle">DIN EN ISO 27001 · national</text>
+    </g>
+    <!-- law stream -->
+    <g class="box law">
+      <rect x="350" y="44" width="240" height="30" rx="4" /><text x="470" y="64" text-anchor="middle">EU directive (NIS2) · European</text>
+      <rect x="350" y="88" width="240" height="30" rx="4" /><text x="470" y="108" text-anchor="middle">IT-SiG, KRITIS · national</text>
+      <rect x="350" y="132" width="240" height="30" rx="4" /><text x="470" y="152" text-anchor="middle">BSI IT-Grundschutz · agency</text>
+    </g>
+
+    <!-- n:m -->
+    <ellipse class="nm" cx="320" cy="190" rx="28" ry="14" />
+    <text class="nm-t" x="320" y="195" text-anchor="middle">n:m</text>
+
+    <!-- organisation chain -->
+    <g class="box org">
+      <rect x="50" y="230" width="240" height="30" rx="4" /><text x="170" y="250" text-anchor="middle">Industry standards</text>
+      <rect x="50" y="274" width="240" height="30" rx="4" /><text x="170" y="294" text-anchor="middle">Company standards</text>
+    </g>
+    <g class="box target">
+      <rect x="350" y="230" width="240" height="30" rx="4" /><text x="470" y="250" text-anchor="middle">Vendor specification</text>
+      <rect x="50" y="318" width="240" height="30" rx="4" /><text x="170" y="338" text-anchor="middle">Application / system</text>
+    </g>
+    <text class="note" x="630" y="364" text-anchor="end">Illustrative examples, not complete</text>
+</svg>

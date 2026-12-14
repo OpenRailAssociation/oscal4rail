@@ -204,3 +204,60 @@ def test_rule_tailorable_is_a_boolean(example_catalog, example_rules, write_yaml
     result = _ruleset_result(example_catalog, example_rules, write_yaml)
     assert _o4r(result)["status"] == "fail"
     assert any("'yes' is not of type 'boolean'" in e for e in _o4r(result)["errors"])
+
+
+# --- publication of a rule-set: no rule-id disappears or moves (RUL-02, ADR-018) -------
+
+def _rules(rules):
+    return rules["rule-set"]["rules"]
+
+
+def _validate_rules(rules, catalog, write_yaml, previous):
+    write_yaml("example-catalog.yaml", catalog)  # the rule-set refers to it by a relative href
+    return validate.validate_file(write_yaml("rules.yaml", rules), strict=True, previous=previous)
+
+
+def test_rule_publication_passes_when_every_previous_rule_id_is_present(example_rules, example_catalog, write_yaml):
+    previous = write_yaml("previous-rules.yaml", example_rules)
+    new = copy.deepcopy(example_rules)
+    _rules(new)[0]["status"] = "retired"  # retired with its lifecycle status, not deleted
+    result = _validate_rules(new, example_catalog, write_yaml, previous)
+    assert _o4r(result)["status"] == "pass", _o4r(result)["errors"]
+    assert result["previous"] == str(previous)
+
+
+def test_rule_publication_fails_when_a_previous_rule_id_is_missing(example_rules, example_catalog, write_yaml):
+    previous = write_yaml("previous-rules.yaml", example_rules)
+    new = copy.deepcopy(example_rules)
+    gone = _rules(new).pop()["rule-id"]
+    result = _validate_rules(new, example_catalog, write_yaml, previous)
+    assert _o4r(result)["status"] == "fail"
+    assert any(f"[rule {gone}]" in e and "never deleted" in e for e in _o4r(result)["errors"])
+
+
+def test_rule_publication_fails_when_a_rule_id_moves_to_another_control(example_rules, example_catalog, write_yaml):
+    previous = write_yaml("previous-rules.yaml", example_rules)
+    new = copy.deepcopy(example_rules)
+    moved = _rules(new)[0]
+    old_control = moved["control-id"]
+    moved["control-id"] = next(r["control-id"] for r in _rules(new) if r["control-id"] != old_control)
+    result = _validate_rules(new, example_catalog, write_yaml, previous)
+    assert _o4r(result)["status"] == "fail"
+    assert any(f"[rule {moved['rule-id']}]" in e and f"'{old_control}'" in e and "never reused for another control" in e
+               for e in _o4r(result)["errors"])
+
+
+def test_a_new_rule_id_is_not_a_finding(example_rules, example_catalog, write_yaml):
+    previous = write_yaml("previous-rules.yaml", example_rules)
+    new = copy.deepcopy(example_rules)
+    added = copy.deepcopy(_rules(new)[0])
+    added["rule-id"] = "ex-1.1-extra"
+    _rules(new).append(added)
+    result = _validate_rules(new, example_catalog, write_yaml, previous)
+    assert _o4r(result)["status"] == "pass", _o4r(result)["errors"]
+
+
+def test_a_previous_that_is_not_a_rule_set_is_an_error(example_rules, example_catalog, write_yaml):
+    previous = write_yaml("previous.yaml", example_catalog)
+    result = _validate_rules(copy.deepcopy(example_rules), example_catalog, write_yaml, previous)
+    assert any("is not a rule-set" in e for e in _o4r(result)["errors"])

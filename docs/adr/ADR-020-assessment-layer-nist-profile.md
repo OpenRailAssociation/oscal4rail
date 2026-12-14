@@ -16,7 +16,8 @@ SPDX-License-Identifier: Apache-2.0
 **Deciders:** Jens Grote
 
 > **Amendment (2026-12-02, [#26](https://github.com/OpenRailAssociation/oscal4rail/issues/26));
-> proposed in the v0.9 pull request, takes effect with the maintainer's merge.** It fixes
+> in force with the merge of the v0.9 pull request
+> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** It fixes
 > what this ADR left open, as specified in `docs/reference/assessment-format.md`:
 > - **One spelling of the scale, NIST words where NIST has them** (#104): `compliance-level`
 >   ∈ `satisfied | partially-satisfied | not-satisfied | not-applicable` (the walking
@@ -119,7 +120,7 @@ before the options were weighed.
 
 **Realize Layer 4 as a thin additive Railway Profile over the NIST `assessment-results`
 model.** No bespoke assessment format; NIST stays the base, OSCAL4Rail specifics ride on
-`props` under `ns=https://github.com/OpenRailAssociation/oscal4rail/ns`, hardened by a new
+`props` under `ns=https://oscal4rail.openrailassociation.org/ns`, hardened by a new
 additive constraints schema `schemas/oscal4rail/oscal4rail-assessment.schema.json` (same
 pattern as `oscal4rail-catalog-constraints.schema.json`).
 

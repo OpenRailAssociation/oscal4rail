@@ -13,7 +13,7 @@ import yaml
 
 import validate
 
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 
 
 @pytest.fixture

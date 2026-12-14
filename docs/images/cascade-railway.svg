@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 300" role="img"
+       aria-label="Railway regulatory cascade: international standard, EU directive and TSI, national rules in three countries, infrastructure manager rules, train control system">
+  <title>Regulatory cascade in railway regulation</title>
+  <desc>From an international standard through the EU directive and TSI to national rules in Germany, Switzerland and Austria, the rules of the infrastructure managers, and the system that must meet all of them. Illustrative examples.</desc>
+  <style>
+text { font-family: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.lvl text { font-size: 11px; font-weight: 700; fill: #54565a; letter-spacing: .04em; text-transform: uppercase; }
+.box text { font-size: 14px; font-weight: 700; fill: #012351; }
+.box rect { stroke-width: 1.6; }
+.box.std rect { fill: #eeeef8; stroke: #afb1da; }
+.box.law rect { fill: #fbeaec; stroke: #db8992; }
+.box.org rect { fill: #f1f2f6; stroke: #54565a; }
+.box.target rect { fill: #e8f1e2; stroke: #549833; }
+.arr { color: #6c6f9e; }
+.note { font-size: 11px; fill: #54565a; font-style: italic; }
+</style>
+    <defs><marker id="rc-head-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c6f9e" /></marker></defs>
+
+    <!-- level labels -->
+    <g class="lvl">
+      <text x="0" y="24">International</text>
+      <text x="0" y="82">EU</text>
+      <text x="0" y="140">National</text>
+      <text x="0" y="198">Infrastructure</text>
+      <text x="0" y="212">manager</text>
+      <text x="0" y="256">System</text>
+    </g>
+
+    <!-- arrows -->
+    <g class="arr" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path d="M380 38 V56" marker-end="url(#rc-head-arr)" />
+      <path d="M380 96 V108 H202 V114" marker-end="url(#rc-head-arr)" />
+      <path d="M380 96 V114" marker-end="url(#rc-head-arr)" />
+      <path d="M380 96 V108 H558 V114" marker-end="url(#rc-head-arr)" />
+      <path d="M202 154 V172" marker-end="url(#rc-head-arr)" />
+      <path d="M380 154 V172" marker-end="url(#rc-head-arr)" />
+      <path d="M558 154 V172" marker-end="url(#rc-head-arr)" />
+      <path d="M202 212 V224 H380 V230" marker-end="url(#rc-head-arr)" />
+      <path d="M380 212 V230" marker-end="url(#rc-head-arr)" />
+      <path d="M558 212 V224 H380 V230" marker-end="url(#rc-head-arr)" />
+    </g>
+
+    <!-- international / EU -->
+    <g class="box std">
+      <rect x="120" y="0" width="520" height="38" rx="4" /><text x="380" y="24" text-anchor="middle">EN 50126 · RAMS standard</text>
+    </g>
+    <g class="box law">
+      <rect x="120" y="58" width="520" height="38" rx="4" /><text x="380" y="82" text-anchor="middle">Railway Safety Directive · TSI (for example OPE)</text>
+    </g>
+
+    <!-- national -->
+    <g class="box law">
+      <rect x="120" y="116" width="164" height="38" rx="4" /><text x="202" y="140" text-anchor="middle">Germany · EBO</text>
+      <rect x="298" y="116" width="164" height="38" rx="4" /><text x="380" y="140" text-anchor="middle">Switzerland · EBV</text>
+      <rect x="476" y="116" width="164" height="38" rx="4" /><text x="558" y="140" text-anchor="middle">Austria · EisbG</text>
+    </g>
+
+    <!-- infrastructure managers -->
+    <g class="box org">
+      <rect x="120" y="174" width="164" height="38" rx="4" /><text x="202" y="198" text-anchor="middle">DB InfraGO rules</text>
+      <rect x="298" y="174" width="164" height="38" rx="4" /><text x="380" y="198" text-anchor="middle">SBB Infrastructure rules</text>
+      <rect x="476" y="174" width="164" height="38" rx="4" /><text x="558" y="198" text-anchor="middle">ÖBB-Infrastruktur rules</text>
+    </g>
+
+    <!-- system -->
+    <g class="box target">
+      <rect x="120" y="232" width="520" height="38" rx="4" /><text x="380" y="256" text-anchor="middle">One cross-border system or vehicle must meet all of them</text>
+    </g>
+
+    <text class="note" x="640" y="292" text-anchor="end">Illustrative examples, not complete</text>
+  </svg>

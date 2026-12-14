@@ -50,10 +50,10 @@ assessment-results:
     end: '2026-12-01T11:00:00Z'
     props:
     - name: assessor-type
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: human
     - name: human-release-level
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: attestation
     reviewed-controls:
       control-selections:
@@ -84,10 +84,10 @@ assessment-results:
       description: The current time is shown on every platform.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: bs-ki-2.1
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
@@ -101,10 +101,10 @@ assessment-results:
       description: The name of the stop is shown at the platforms and at the entrance.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: bs-ki-2.2
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
@@ -118,10 +118,10 @@ assessment-results:
       description: Every stopping edge is labelled.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: bs-ki-2.3
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
@@ -137,7 +137,7 @@ assessment-results:
         - beccd7dd-dd40-474b-bbb3-dcfd225f566b
       parts:
       - name: sign-off
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         prose: Reviewed and confirmed by the named approver on 2026-12-01 (illustrative).
   - uuid: fcac3291-ca7e-4ed2-9baa-a53713fadb47
     title: Dynamic and ticketing information (agent assessment)
@@ -147,10 +147,10 @@ assessment-results:
     end: '2026-12-02T08:05:00Z'
     props:
     - name: assessor-type
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: agent
     - name: human-release-level
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: guardrail
       remarks: The agent acts within an approved agent definition; that approval is the
         human release (ADR-020 Decision point 3, level C2).
@@ -182,10 +182,10 @@ assessment-results:
         platform.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: bs-ki-2.5
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: partially-satisfied
       target:
         type: statement-id
@@ -203,10 +203,10 @@ assessment-results:
       description: No information on obtaining a ticket is available at the stop.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: bs-ki-2.7
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: not-satisfied
       target:
         type: statement-id

@@ -41,7 +41,7 @@
   "$defs": {
     "o4r-ns": {
       "description": "The OSCAL4Rail extension namespace. All railway extension props live under this ns so every artifact stays valid NIST OSCAL. See catalog-format.md §5.",
-      "const": "https://github.com/OpenRailAssociation/oscal4rail/ns"
+      "const": "https://oscal4rail.openrailassociation.org/ns"
     },
     "cascade-level-enum": {
       "description": "The cascade levels from the Regulatory Cascade Model (arc42 §1 / docs/reference/cascade-as-profiles.md). Most-significant first.",

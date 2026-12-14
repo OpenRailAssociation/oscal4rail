@@ -28,8 +28,9 @@ The NIST OSCAL schemas (pinned, CC0-1.0) and the OSCAL4Rail constraint schemas.
 
 ## Catalogs
 
-Example catalogs in their canonical YAML form. The text is verbatim in the language of
-the source.
+Catalogs in their canonical YAML form. The text is verbatim in the language of
+the source. `bs-ki` is a historical proof of concept, not a reference catalog
+([README](https://github.com/OpenRailAssociation/oscal4rail/blob/main/catalogs/bs-ki/README.md)).
 
 {{< o4r-files dir="catalogs" >}}
 

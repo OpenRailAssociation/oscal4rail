@@ -28,8 +28,9 @@ Die NIST-OSCAL-Schemas (fixiert, CC0-1.0) und die OSCAL4Rail-Constraint Schemas.
 
 ## Catalogs
 
-Example Catalogs in ihrer kanonischen YAML-Form. Der Text ist verbatim in der Sprache der
-Quelle.
+Catalogs in ihrer kanonischen YAML-Form. Der Text ist verbatim in der Sprache der
+Quelle. `bs-ki` ist ein historischer Proof of Concept und kein Referenz-Catalog
+([README](https://github.com/OpenRailAssociation/oscal4rail/blob/main/catalogs/bs-ki/README.md)).
 
 {{< o4r-files dir="catalogs" >}}
 

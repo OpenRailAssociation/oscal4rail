@@ -34,11 +34,20 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "DE"
       - name: language
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "en"
       - name: source-document
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "scope"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "environment"
   groups:
     - id: itg-1
       title: "Access and logging"
@@ -52,11 +61,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.1"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -74,14 +86,23 @@ What the parts mean:
 - **`applicability`** states the obligation per context. The words (`mandatory`,
   `recommended`) and the contexts (`system.production`, `system.test`) are your own
   vocabulary; the framework does not prescribe them.
+- **`applicability-dimension`** names the dimensions of that context, in the order of the
+  path: `system.production` is the value `system` of `scope` and the value `production` of
+  `environment`. A catalog that uses `applicability` classes of the same length declares its
+  dimensions; the validator fails without them
+  ([catalog format §6.3](../reference/catalog-format.md)).
 - **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
   every control are mandatory OSCAL4Rail props. For a catalog written as code,
   `source-document` names the guideline the catalog publishes.
+- **`ns`** on each of these props is the OSCAL4Rail namespace. NIST allows only a short,
+  closed list of prop names without a namespace (`label`, `sort-id`, `alt-identifier` and a
+  few more); every other name needs an `ns`. `validate.py --nist-names` checks it
+  ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)).
 
 ## Step 3: Validate
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 # ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
 ```
 
@@ -126,8 +147,10 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.2"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
 ```
@@ -135,7 +158,7 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
 Validate again, then compare the two versions:
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 
@@ -157,5 +180,6 @@ merge or pull request ([How-to: adopt OSCAL4Rail](../how-to/adopt-in-your-organi
 - [How-to: start from existing documents](../how-to/migrate-existing-governance.md), if
   your requirements exist as PDF or Word today
 - [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md), and a complete
-  catalog taken over verbatim from a real standard:
-  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)
+  catalog taken over verbatim from a real standard, kept as a historical proof of concept
+  (not a reference catalog, see its [README](../../catalogs/bs-ki/README.md)):
+  [BS-KI](../../catalogs/bs-ki/de/bs-ki-de.yaml)

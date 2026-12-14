@@ -100,6 +100,7 @@ value by value:
 ```yaml
 props:
   - name: applicability
+    ns: https://oscal4rail.openrailassociation.org/ns
     value: mandatory   # the obligation word used by the source
     class: "<context>"
     remarks: "optional: distinction between mandatory/recommended contexts"
@@ -152,7 +153,7 @@ sys.exit(1 if missing else 0)
 ```
 
 Expect misses. In a test with a catalog taken over from a published standard (the
-[example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) of this project, text extracted
+[BS-KI proof-of-concept catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) of this project, text extracted
 with markitdown 0.1.9), the script found 25 of 42 statements. Most of the 17 misses are
 caused by page headers and table fragments that interrupt the sentence in the extracted
 text. Some point to real deviations in the catalog: a statement that runs on into the

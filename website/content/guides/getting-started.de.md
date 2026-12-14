@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: 0647c11ee3fe7a207d26fda8e56c97341cad71a7f1941a2c46a8535ef6c72714
+o4rsourcesha256: ded2c096fb9cfe598d2b28005531185feb4c4ce6fd1ffb1c33d2fe88e1852ed2
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -44,11 +44,20 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "DE"
       - name: language
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "en"
       - name: source-document
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "scope"
+      - name: applicability-dimension
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "environment"
   groups:
     - id: itg-1
       title: "Access and logging"
@@ -62,11 +71,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.1"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -85,14 +97,23 @@ Was die Teile bedeuten:
 - **`applicability`** gibt die Obligation je Kontext an. Die Wörter (`mandatory`,
   `recommended`) und die Kontexte (`system.production`, `system.test`) sind Ihr eigenes
   Vokabular; das Framework schreibt sie nicht vor.
+- **`applicability-dimension`** benennt die Dimensionen dieses Kontexts, in der Reihenfolge des
+  Pfads: `system.production` ist der Wert `system` von `scope` und der Wert `production` von
+  `environment`. Ein Catalog, der `applicability`-Klassen gleicher Länge nutzt, deklariert seine
+  Dimensionen; ohne sie schlägt der Validator fehl
+  ([catalog format §6.3](../reference/catalog-format.md)).
 - **`country`, `language`, `source-document`** in den Metadaten und **`source-chapter`** an
   jedem Control sind Pflicht-Props von OSCAL4Rail. Bei einem als Code geschriebenen Catalog
   nennt `source-document` die Guideline, die der Catalog veröffentlicht.
+- **`ns`** an jedem dieser Props ist der OSCAL4Rail-Namespace. NIST erlaubt ohne Namespace nur
+  eine kurze, geschlossene Liste von Prop-Namen (`label`, `sort-id`, `alt-identifier` und
+  wenige weitere); jeder andere Name braucht einen `ns`. `validate.py --nist-names` prüft das
+  ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)).
 
 ## Schritt 3: Validieren {#step-3-validate}
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 # ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
 ```
 
@@ -137,8 +158,10 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "1.2"
             - name: applicability
+              ns: https://oscal4rail.openrailassociation.org/ns
               value: "mandatory"
               class: "system.production"
 ```
@@ -146,7 +169,7 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
 Validieren Sie erneut und vergleichen Sie dann die beiden Versionen:
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 
@@ -169,5 +192,7 @@ jedem Merge oder Pull Request
 - [How-to: start from existing documents](../how-to/migrate-existing-governance.md), wenn Ihre
   Requirements heute als PDF oder Word vorliegen
 - [Reference: OSCAL4Rail catalog format](../reference/catalog-format.md) und ein vollständiger
-  Catalog, der verbatim aus einem echten Standard übernommen wurde:
-  [BS-KI example catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml)
+  Catalog, der verbatim aus einem echten Standard übernommen wurde und als historischer
+  Proof of Concept erhalten bleibt (kein Referenz-Catalog, siehe dessen
+  [README](../../catalogs/bs-ki/README.md)):
+  [BS-KI](../../catalogs/bs-ki/de/bs-ki-de.yaml)

@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: acded7fa087dc2f76bccfecc2bc839efcd82b39dd733bf946cec665066f38dbc
+o4rsourcesha256: 58a38daddab5f0bc9cf09df9097ebdcbd37f60ba492a85175f4b2ed5baa7ba6a
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -13,6 +13,11 @@ SPDX-License-Identifier: Apache-2.0
 Validieren Sie einen Catalog, ein Profile, ein Mapping oder ein Assessment mit einem einzigen
 Befehl, der ein CI-taugliches Bestanden/Nicht bestanden liefert. Die Designentscheidungen hinter
 dem Validator stehen in [ADR-013](../adr/ADR-013-validator-consolidation.md).
+
+Die Befehle unten nutzen den BS-KI-Catalog dieses Repositorys als Beispieleingabe. Er ist ein
+historischer Proof of Concept, kein Referenz-Catalog und kein Prüfling des Frameworks
+([README](../../catalogs/bs-ki/README.md)); verstehen Sie ihn nicht als Vorbild eines
+konformen Catalogs.
 
 ## Was der Validator prüft {#what-the-validator-checks}
 
@@ -48,7 +53,9 @@ python3 tools/validate.py --strict --foreign examples/upstream/bsi/_fetched/*-ca
 ```
 
 Der Validator vergleicht außerdem die `oscal-version` des Artefakts mit dem gepinnten Tag. Das
-wird berichtet, nicht erzwungen (ADR-013). Ein Mismatch ist ein Finding im Report, kein Fehlschlag.
+wird berichtet, nicht erzwungen (ADR-013). Ein Mismatch ist ein Finding im Report, kein Fehlschlag. Die Version wird je Catalog deklariert und
+darf sich zwischen Catalogs unterscheiden, etwa wenn eine Kaskade einen Upstream-Catalog referenziert,
+der für eine andere OSCAL-Version geschrieben wurde.
 
 ## Verwendung {#usage}
 
@@ -67,6 +74,10 @@ python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
 python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+
+# the same check for a rule set: no rule-id of the previous published version is missing or
+# governs another control (ADR-018)
+python3 tools/validate.py --strict --previous old/example-rules.yaml examples/rules/example-rules.yaml
 ```
 
 **Exit-Code:** `0`, wenn jede Datei besteht; ungleich null, wenn ein NIST-Pass fehlschlägt oder

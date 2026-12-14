@@ -19,7 +19,6 @@ VERSIONED_CATALOGS = [
     "examples/rules/example-catalog.yaml",
     "examples/multilingual/example-de.yaml",
     "examples/multilingual/example-fr.yaml",
-    "examples/multilingual/example-multilingual-parts.yaml",
 ]
 
 

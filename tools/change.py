@@ -43,9 +43,8 @@ try:
 except ImportError:
     sys.exit("PyYAML required: pip install pyyaml")
 
-from o4r_common import AmbiguousScalarError, iter_controls, load_document, load_text, pinned_oscal_version
+from o4r_common import O4R_CHANGE_NS, AmbiguousScalarError, iter_controls, load_document, load_text, pinned_oscal_version
 
-O4R_CHANGE_NS = "https://oscal4rail.openrail.org/ns/change"
 
 # The default OSCAL namespace of a prop without `ns`.
 NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"

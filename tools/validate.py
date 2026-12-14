@@ -50,8 +50,9 @@ import yaml
 from jsonschema import Draft7Validator
 
 import metapath_subset
+import nist_names
 
-from o4r_common import NIST_DIR, REPO_ROOT, iter_controls, pinned_oscal_version
+from o4r_common import NIST_DIR, O4R_NS, REPO_ROOT, iter_controls, pinned_oscal_version
 from o4r_common import load_document as load_data
 
 O4R_DIR = REPO_ROOT / "schemas" / "oscal4rail"
@@ -91,8 +92,7 @@ CHANGE_REPORT_MARKER = {"name": "o4r-artifact", "value": "change-report"}
 # The default OSCAL namespace of a prop without `ns`.
 NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
 
-# The OSCAL4Rail extension namespace (catalog-format.md section 5).
-O4R_NS = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+# The OSCAL4Rail extension namespace (catalog-format.md section 5, ADR-024): o4r_common.O4R_NS.
 
 # OSCAL4Rail-native roots that have NO NIST base schema (NIST pass 1 is skipped
 # for them; they are validated by the O4R schema alone). ADR-014/ADR-018.
@@ -286,6 +286,110 @@ def publication_violations(data: dict, previous: dict) -> list[str]:
             for cid in missing]
 
 
+def rule_publication_violations(data: dict, previous: dict) -> list[str]:
+    """No rule-id of the previous published rule-set disappears or moves to another control
+    (rules-layer.md section 3, ADR-018: a rule-id is "never reused").
+
+    A rule is retired with its lifecycle `status`, never deleted, as a control is (ADR-022).
+    That an id keeps its *meaning* is the owner's judgement; a tool can only see that the id
+    still exists and still governs the same control. Which version counts as "previous
+    published" is the caller's input, not decided here.
+    """
+    current = {r.get("rule-id"): r for r in ((data.get("rule-set") or {}).get("rules") or []) if isinstance(r, dict)}
+    errors = []
+    for old in ((previous.get("rule-set") or {}).get("rules") or []):
+        rid = old.get("rule-id") if isinstance(old, dict) else None
+        if not isinstance(rid, str):
+            continue
+        new = current.get(rid)
+        if new is None:
+            errors.append(
+                f"[rule {rid}] present in the previous published version but missing; a rule is retired "
+                "with its lifecycle status, never deleted, and its id is never reused (rules-layer.md, ADR-018)")
+        elif new.get("control-id") != old.get("control-id"):
+            errors.append(
+                f"[rule {rid}] governed control '{old.get('control-id')}' in the previous published version and "
+                f"now governs '{new.get('control-id')}'; a rule-id is never reused for another control "
+                "(rules-layer.md, ADR-018)")
+    return errors
+
+
+_URL_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _declared_languages(metadata: dict) -> list[str]:
+    """The values of the `language` props of a catalog's metadata (by name, with or without ns)."""
+    props = metadata.get("props") if isinstance(metadata, dict) else None
+    return [p.get("value") for p in props or []
+            if isinstance(p, dict) and p.get("name") == "language" and isinstance(p.get("value"), str)]
+
+
+def _alternate_targets(metadata: dict, base: Path) -> list[tuple[int, str, Path | None]]:
+    """(index, href, local path or None for a URL) of every `alternate` link of the metadata."""
+    out = []
+    for index, link in enumerate(metadata.get("links") or []):
+        if isinstance(link, dict) and link.get("rel") == "alternate":
+            href = link.get("href")
+            if isinstance(href, str) and href and not _URL_SCHEME.match(href):
+                out.append((index, href, (base / href.split("#")[0]).resolve()))
+            else:
+                out.append((index, href if isinstance(href, str) else "", None))
+    return out
+
+
+def alternate_link_violations(data: dict, path: Path) -> tuple[list[str], list[str]]:
+    """Follow the local `alternate` links of a catalog (catalog-format.md section 8.5).
+
+    A multilingual regulation is one catalog per language, the files referencing each other. An
+    `alternate` link must point to an existing catalog that declares a language other than the
+    language of the catalog carrying the link. A target that does not link back, and a link to a
+    URL (not followed here), are notes, not findings. A catalog without such links is monolingual
+    and is not checked. Whether two language versions mean the same stays the owner's judgement.
+    """
+    errors: list[str] = []
+    notes: list[str] = []
+    catalog = data.get("catalog")
+    meta = catalog.get("metadata") if isinstance(catalog, dict) else None
+    if not isinstance(meta, dict):
+        return errors, notes
+    own = _declared_languages(meta)
+    me = path.resolve()
+    for index, href, target_path in _alternate_targets(meta, path.parent):
+        where = f"[catalog.metadata.links[{index}]]"
+        if not href:
+            errors.append(f"{where} alternate link without an href (catalog-format.md section 8.5)")
+        elif target_path is None:
+            notes.append(f"{where} alternate link '{href}' is a URL, not a local file; not followed")
+        elif target_path == me:
+            errors.append(f"{where} alternate link '{href}' points to the catalog itself; it names a catalog "
+                          "in another language (catalog-format.md section 8.5)")
+        elif not target_path.is_file():
+            errors.append(f"{where} alternate link '{href}' does not point to an existing file "
+                          "(catalog-format.md section 8.5)")
+        else:
+            try:
+                target = load_data(target_path)
+            except (OSError, ValueError, yaml.YAMLError) as exc:
+                errors.append(f"{where} alternate link '{href}': cannot read the target: {exc}")
+                continue
+            if not isinstance(target, dict) or "catalog" not in target:
+                errors.append(f"{where} alternate link '{href}' does not point to a catalog")
+                continue
+            target_meta = (target.get("catalog") or {}).get("metadata") or {}
+            theirs = _declared_languages(target_meta)
+            if not theirs:
+                errors.append(f"{where} alternate link '{href}': the target declares no language")
+            elif set(theirs) & set(own):
+                errors.append(f"{where} alternate link '{href}' declares the same language "
+                              f"({', '.join(sorted(set(theirs) & set(own)))}) as this catalog; an alternate link "
+                              "names a catalog in another language (catalog-format.md section 8.5)")
+            links_back = any(t == me for _, _, t in _alternate_targets(target_meta, target_path.parent))
+            if not links_back:
+                notes.append(f"{where} the target '{href}' does not link back to this catalog; "
+                             "a link in both directions is expected")
+    return errors, notes
+
+
 def reference_language_violations(data: dict) -> list[str]:
     """Value range of the optional `reference-language` metadata prop (ADR-017, points 3 and 4).
 
@@ -316,6 +420,58 @@ def catalog_dimensions(catalog_doc: dict) -> list[str]:
     """The declared context dimensions of a catalog, in class-path order (catalog-format.md 6.3)."""
     props = ((catalog_doc.get("catalog") or {}).get("metadata") or {}).get("props") or []
     return [p.get("value") for p in _o4r_props(props, "applicability-dimension")]
+
+
+def dimension_declaration_violations(data: dict) -> list[str]:
+    """The declaration of dimensions and of their allowed values (CAT-08, CAT-09, catalog-format.md 6.3).
+
+    A catalog whose `applicability` classes all have the same number of segments declares its
+    dimensions. A catalog whose class paths differ in length cannot declare positional dimensions
+    (known limit, #118); it is not checked for a declaration. A catalog MAY declare the allowed values of a dimension with the prop `applicability-value`
+    (`class` = the dimension, `value` = one allowed value). For a dimension with declared values,
+    every `applicability` class must carry one of them at that dimension's position; anything else
+    is a typo. A dimension without declared values is not restricted. Which values are allowed is
+    the owner's declaration; the check only compares the catalog with its own declaration. The
+    number of segments per class is CAT-07 and is not checked here.
+    """
+    catalog = data.get("catalog")
+    if not isinstance(catalog, dict):
+        return []
+    dims = catalog_dimensions(data)
+    props = (catalog.get("metadata") or {}).get("props") or []
+    errors: list[str] = []
+    classes = {prop["class"] for control in iter_controls(data) for prop in control.get("props") or []
+               if isinstance(prop, dict) and prop.get("name") == "applicability" and isinstance(prop.get("class"), str)}
+    if classes and not dims and len({len(c.split(".")) for c in classes}) == 1:
+        errors.append("[catalog.metadata.props] the catalog uses applicability classes but declares no "
+                      "applicability-dimension (catalog-format.md 6.3)")
+    allowed: dict[str, set] = {}
+    for prop in _o4r_props(props, "applicability-value"):
+        dim, value = prop.get("class"), prop.get("value")
+        if dim not in dims:
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' names the dimension '{dim}', "
+                          "which the catalog does not declare with applicability-dimension (catalog-format.md 6.3)")
+        elif not isinstance(value, str) or not value or "." in value:
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' of dimension '{dim}' is not one "
+                          "non-empty path segment without a dot (catalog-format.md 6.3)")
+        elif value in allowed.get(dim, set()):
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' of dimension '{dim}' "
+                          "is declared more than once")
+        else:
+            allowed.setdefault(dim, set()).add(value)
+    if not allowed:
+        return errors
+    for control in iter_controls(data):
+        for prop in control.get("props") or []:
+            if not (isinstance(prop, dict) and prop.get("name") == "applicability"
+                    and isinstance(prop.get("class"), str)):
+                continue
+            for dim, segment in zip(dims, prop["class"].split(".")):
+                if dim in allowed and segment not in allowed[dim]:
+                    errors.append(f"[control {control.get('id', '?')}] applicability class '{prop['class']}': "
+                                  f"'{segment}' is not a declared applicability-value of dimension '{dim}' "
+                                  f"(allowed: {', '.join(sorted(allowed[dim]))}) (catalog-format.md 6.3)")
+    return errors
 
 
 def applicability_agreement(rule_set: dict, catalog_doc: dict) -> tuple[list[str], list[str]]:
@@ -830,7 +986,8 @@ def projection_profile_consistency(data: dict, path: Path) -> list[str]:
     return []
 
 
-def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None) -> dict:
+def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None,
+                  names: bool = False) -> dict:
     """Validate one file, return a structured result (the report record).
 
     `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
@@ -838,8 +995,12 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
     against the NIST schema only; the O4R pass is skipped and the skip reported.
     It has no effect on OSCAL4Rail-native roots (rule-set).
 
-    `previous` is the previous published version of a catalog. With `strict`, the
-    O4R pass then also fails if a control id of that version is missing (ADR-022).
+    `previous` is the previous published version of a catalog or a rule-set. With `strict`, the
+    O4R pass then also fails if a control id (catalog, ADR-022) or a rule-id (rule-set) of that
+    version is missing, or if a rule-id now governs another control.
+
+    `names` also checks the names of props and parts without an `ns` against the closed name lists
+    of the NIST metaschema (ADR-023). Only these lists are checked, and the report says so.
     """
     result: dict = {
         "file": str(path),
@@ -850,6 +1011,7 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         "o4r_pass": {"status": "skipped", "schema": None, "errors": [], "reason": None,
                      "skipped_constraints": {}, "notes": []},
         "oscal_version": {"artifact": None, "pinned": pinned_oscal_version(), "match": None, "note": None},
+        "nist_names": {"status": "not-run", "errors": [], "scope": None, "reason": None},
         "ok": False,
     }
 
@@ -903,6 +1065,18 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         result["nist_pass"]["status"] = "pass" if not nist_errors else "fail"
         result["nist_pass"]["errors"] = nist_errors
 
+    # --- NIST name lists (only with names=True, ADR-023) ---
+    if names:
+        if model in O4R_NATIVE_ROOTS:
+            result["nist_names"]["status"] = "skipped"
+            result["nist_names"]["reason"] = f"'{model}' is OSCAL4Rail-native; no NIST metaschema (ADR-018)"
+        else:
+            table = nist_names.load_table()
+            findings = nist_names.check(data, table)
+            result["nist_names"]["status"] = "pass" if not findings else "fail"
+            result["nist_names"]["errors"] = findings
+            result["nist_names"]["scope"] = nist_names.scope_statement(table)
+
     # --- oscal-version (report-only, ADR-013) ---
     av = artifact_oscal_version(data, model)
     pv = result["oscal_version"]["pinned"]
@@ -943,6 +1117,10 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
+                o4r_errors = o4r_errors + dimension_declaration_violations(data)
+                link_errors, link_notes = alternate_link_violations(data, path)
+                o4r_errors = o4r_errors + link_errors
+                result["o4r_pass"]["notes"] = result["o4r_pass"]["notes"] + link_notes
                 if previous is not None:
                     try:
                         previous_data = load_data(previous)
@@ -956,6 +1134,16 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
+                if previous is not None:
+                    try:
+                        previous_data = load_data(previous)
+                    except (OSError, ValueError, yaml.YAMLError) as exc:
+                        o4r_errors.append(f"cannot read the previous published version '{previous}': {exc}")
+                    else:
+                        if not isinstance(previous_data, dict) or "rule-set" not in previous_data:
+                            o4r_errors.append(f"the previous published version '{previous}' is not a rule-set")
+                        else:
+                            o4r_errors = o4r_errors + rule_publication_violations(data, previous_data)
                 href = ((data.get("rule-set") or {}).get("catalog-ref") or {}).get("href")
                 cat_path = (path.parent / href).resolve() if href else None
                 if cat_path is not None and cat_path.is_file():
@@ -989,6 +1177,8 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
     # NIST must pass when it ran; "skipped" (O4R-native root) is not a failure.
     ok = result["nist_pass"]["status"] in ("pass", "skipped")
     if strict and result["o4r_pass"]["status"] == "fail":
+        ok = False
+    if result["nist_names"]["status"] == "fail":
         ok = False
     # An O4R-native root that was NOT validated against its O4R schema (no --strict)
     # is inconclusive, not a pass: require --strict to assert a rule-set is valid.
@@ -1052,6 +1242,17 @@ def render_markdown(report: dict) -> str:
         lines += [f"  - `{e}`" for e in nist["errors"][:50]]
     lines += _skipped(nist)
 
+    names = r.get("nist_names") or {}
+    if names.get("status", "not-run") != "not-run":
+        lines += ["", "## NIST name lists (ADR-023)", f"- Status: {_status(names['status'])}"]
+        if names.get("scope"):
+            lines.append(f"- Scope: {names['scope']}")
+        if names.get("reason"):
+            lines.append(f"- Reason: {names['reason']}")
+        if names.get("errors"):
+            lines.append("- Errors:")
+            lines += [f"  - `{e}`" for e in names["errors"][:50]]
+
     lines += [
         "",
         "## OSCAL4Rail constraints (pass 2)",
@@ -1113,6 +1314,8 @@ def _print_summary(result: dict, quiet: bool) -> None:
         extra.append("oscal-version mismatch (reported)")
     if o4r == "skipped":
         extra.append(f"O4R skipped: {result['o4r_pass']['reason']}")
+    if result["nist_names"]["status"] == "fail":
+        extra.append(f"{len(result['nist_names']['errors'])} name(s) outside the NIST lists (see report)")
     not_evaluated = sum(
         sum((result[p].get("skipped_constraints") or {}).values()) for p in ("nist_pass", "o4r_pass"))
     if not_evaluated:
@@ -1131,15 +1334,19 @@ def main(argv: list[str]) -> int:
                          "catalog): NIST pass only; the O4R pass is skipped and the skip reported")
     ap.add_argument("--strict", action="store_true",
                     help="also run the additive OSCAL4Rail constraint pass (auto-mapped by model)")
+    ap.add_argument("--nist-names", action="store_true",
+                    help="also check the names of props and parts without an ns against the closed "
+                         "NIST name lists (ADR-023); only these lists are checked")
     ap.add_argument("--report", choices=["none", "file"], default="file",
                     help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
     ap.add_argument("--previous", metavar="FILE",
-                    help="previous published version of the catalog (one catalog file only); with "
-                         "--strict, a control id of that version that is missing is an error (ADR-022)")
+                    help="previous published version of the catalog or rule-set (one file only); with "
+                         "--strict, a control id (catalog, ADR-022) or rule-id (rule-set) of that version "
+                         "that is missing is an error, and so is a rule-id that now governs another control")
     args = ap.parse_args(argv)
     if args.previous and len(args.files) != 1:
-        ap.error("--previous compares one catalog with its previous version; give exactly one file")
+        ap.error("--previous compares one catalog or rule-set with its previous version; give exactly one file")
     if args.previous and not args.strict:
         ap.error("--previous is part of the OSCAL4Rail pass; use it together with --strict")
     previous = Path(args.previous) if args.previous else None
@@ -1153,7 +1360,8 @@ def main(argv: list[str]) -> int:
             print(f"⚠️  {fp}: file not found", file=sys.stderr)
             all_ok = False
             continue
-        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous)
+        result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous,
+                               names=args.nist_names)
         if args.report == "file":
             md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:

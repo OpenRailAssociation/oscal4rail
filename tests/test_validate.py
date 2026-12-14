@@ -71,6 +71,15 @@ def test_oscal_version_mismatch_is_reported_not_enforced(example_catalog, write_
     assert result["ok"] is True
 
 
+def test_a_catalog_may_declare_another_oscal_version_also_under_strict(example_catalog, write_yaml):
+    # the oscal-version is declared per catalog; catalogs of a cascade may differ (ADR-013, #124)
+    example_catalog["catalog"]["metadata"]["oscal-version"] = "1.1.3"
+    result = validate.validate_file(write_yaml("c.yaml", example_catalog), strict=True)
+    assert result["oscal_version"]["match"] is False
+    assert result["o4r_pass"]["status"] == "pass", result["o4r_pass"]["errors"]
+    assert result["ok"] is True
+
+
 def test_rule_referencing_an_unknown_control_fails(example_catalog, example_rules, write_yaml):
     write_yaml("example-catalog.yaml", example_catalog)
     example_rules["rule-set"]["rules"][0]["control-id"] = "does-not-exist"

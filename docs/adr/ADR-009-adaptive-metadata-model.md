@@ -4,6 +4,8 @@
 
 **Status note:** Draft.
 
+**Relations:** refined-by [ADR-024](./ADR-024-oscal4rail-namespace.md)
+
 **Date:** 2026-10-01
 
 **Deciders:** Jens Grote
@@ -174,7 +176,7 @@ an organizational `ns` (the NIST-sanctioned extension point).
 ```
 ┌─ NIST OSCAL metadata (unchanged)   title, version, parties, roles, props[], links
 │
-├─ CORE profile            ns: https://oscal4rail.openrail.org/ns
+├─ CORE profile            ns: https://oscal4rail.openrailassociation.org/ns
 │    ALWAYS mandatory, jurisdiction-neutral, rail-sector-wide:
 │    cascade-level (enum), rule-format, lifecycle-status, provenance-ref
 │

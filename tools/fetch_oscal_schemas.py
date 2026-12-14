@@ -30,6 +30,7 @@ from pathlib import Path
 
 NIST_DIR = Path(__file__).resolve().parent.parent / "schemas" / "nist"
 MANIFEST = NIST_DIR / "manifest.json"
+METASCHEMA_DIR = NIST_DIR / "metaschema"
 
 
 def load_manifest() -> dict:
@@ -58,61 +59,79 @@ def check_oscal_version(data: bytes, expected: str) -> bool:
     return needle in data
 
 
+def check_metaschema_version(data: bytes, expected: str) -> bool:
+    """Confirm a resolved metaschema module declares the expected OSCAL version (defensive)."""
+    return f"<schema-version>{expected}</schema-version>".encode() in data
+
+
+def sync_entry(label: str, entry: dict, dest: Path, base: str, expected_ver: str, version_check,
+               verify_only: bool, update_manifest: bool) -> tuple[int, bool]:
+    """Verify or fetch one pinned file. Returns (errors, manifest_changed)."""
+    asset = entry["asset"]
+    expected_sha = entry.get("sha256", "")
+    shown = dest.name
+
+    if verify_only:
+        if not dest.exists():
+            print(f"❌ {label}: missing {shown} (run without --verify-only)")
+            return 1, False
+        actual = sha256_bytes(dest.read_bytes())
+        if actual == expected_sha:
+            print(f"✅ {label}: {shown} verified ({actual[:12]}…)")
+            return 0, False
+        print(f"❌ {label}: checksum mismatch\n   expected {expected_sha}\n   actual   {actual}")
+        return 1, False
+
+    url = f"{base}/{asset}"
+    try:
+        data = download(url)
+    except Exception as e:  # noqa: BLE001
+        print(f"❌ {label}: download failed ({url}): {e}")
+        return 1, False
+
+    actual_sha = sha256_bytes(data)
+    changed = False
+    if update_manifest:
+        changed = entry.get("sha256") != actual_sha
+        entry["sha256"] = actual_sha
+    elif actual_sha != expected_sha:
+        print(f"❌ {label}: checksum mismatch for {asset}\n   expected {expected_sha}\n   actual   {actual_sha}")
+        return 1, False
+
+    if not version_check(data, expected_ver):
+        print(f"❌ {label}: file does not declare oscal-version {expected_ver}")
+        return 1, False
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
+    print(f"✅ {label}: {shown} ({len(data)} B, oscal {expected_ver}, {actual_sha[:12]}…)")
+    return 0, changed
+
+
 def fetch(verify_only: bool, update_manifest: bool) -> int:
     m = load_manifest()
     tag = m["release_tag"]
     base = m["source"]
     expected_ver = m["oscal_version"]
     schemas = m["schemas"]
+    # Resolved metaschema modules (ADR-023): the source of the NIST name lists. Optional, so a
+    # manifest of an adopting organisation without the block keeps working.
+    modules = m.get("metaschema", {})
 
     NIST_DIR.mkdir(parents=True, exist_ok=True)
     errors = 0
     updated = False
 
     for model, entry in schemas.items():
-        asset = entry["asset"]
-        expected_sha = entry.get("sha256", "")
-        dest = NIST_DIR / local_name(model)
-
-        if verify_only:
-            if not dest.exists():
-                print(f"❌ {model}: missing {dest.name} (run without --verify-only)")
-                errors += 1
-                continue
-            actual = sha256_bytes(dest.read_bytes())
-            if actual == expected_sha:
-                print(f"✅ {model}: {dest.name} verified ({actual[:12]}…)")
-            else:
-                print(f"❌ {model}: checksum mismatch\n   expected {expected_sha}\n   actual   {actual}")
-                errors += 1
-            continue
-
-        # fetch mode
-        url = f"{base}/{asset}"
-        try:
-            data = download(url)
-        except Exception as e:  # noqa: BLE001
-            print(f"❌ {model}: download failed ({url}): {e}")
-            errors += 1
-            continue
-
-        actual_sha = sha256_bytes(data)
-
-        if update_manifest:
-            entry["sha256"] = actual_sha
-            updated = True
-        elif actual_sha != expected_sha:
-            print(f"❌ {model}: checksum mismatch for {asset}\n   expected {expected_sha}\n   actual   {actual_sha}")
-            errors += 1
-            continue
-
-        if not check_oscal_version(data, expected_ver):
-            print(f"❌ {model}: schema does not declare oscal-version {expected_ver}")
-            errors += 1
-            continue
-
-        dest.write_bytes(data)
-        print(f"✅ {model}: {dest.name} ({len(data)} B, oscal {expected_ver}, {actual_sha[:12]}…)")
+        e, changed = sync_entry(model, entry, NIST_DIR / local_name(model), base, expected_ver,
+                                check_oscal_version, verify_only, update_manifest)
+        errors += e
+        updated = updated or changed
+    for name, entry in modules.items():
+        e, changed = sync_entry(f"metaschema {name}", entry, METASCHEMA_DIR / entry["asset"], base, expected_ver,
+                                check_metaschema_version, verify_only, update_manifest)
+        errors += e
+        updated = updated or changed
 
     if update_manifest and updated:
         MANIFEST.write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n")
@@ -123,7 +142,7 @@ def fetch(verify_only: bool, update_manifest: bool) -> int:
         print(f"FAILED: {errors} error(s). Pinned tag: {tag}")
         return 1
     action = "verified" if verify_only else "fetched"
-    print(f"OK: all {len(schemas)} NIST schemas {action} for {tag} (oscal {expected_ver}).")
+    print(f"OK: all {len(schemas)} NIST schemas and {len(modules)} metaschema modules {action} for {tag} (oscal {expected_ver}).")
     return 0
 
 

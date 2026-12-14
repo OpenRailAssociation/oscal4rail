@@ -5,7 +5,7 @@
 #
 # This is a valid NIST OSCAL assessment-results instance (model Released in OSCAL 1.x).
 # It PROFILES NIST — every field below is NIST-native; OSCAL4Rail add-ons ride on props under
-# ns=https://github.com/OpenRailAssociation/oscal4rail/ns (the NIST-sanctioned extension point).
+# ns=https://oscal4rail.openrailassociation.org/ns (the NIST-sanctioned extension point).
 #
 # Design (docs/experiments/l4-assessment-exploration.md):
 #   - import-ap + reviewed-controls give native traceability back to the catalog ("what applies to me").
@@ -48,13 +48,13 @@ assessment-results:
     start: '2026-11-10T09:00:00Z'
     props:
     - name: assessor-type
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: hybrid
       remarks: >-
         Descriptive: evidence gathered by an automated check and an agent, verdict confirmed
         by a human. Not the gate — the sign-off (attestations + responsible-party) is the gate.
     - name: human-release-level
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: attestation
       remarks: >-
         The human release sits at the level of this result: the attestation below with a
@@ -79,10 +79,10 @@ assessment-results:
         satisfied.
       props:
       - name: control-id
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: ex-1.1
       - name: compliance-level
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: partially-satisfied
         remarks: >-
           Normalized OSCAL4Rail verdict. Maps to the binary NIST finding state below
@@ -106,7 +106,7 @@ assessment-results:
         - 9cfa997e-3eae-4dc5-8b1e-d49178e8a4a1
       parts:
       - name: sign-off
-        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+        ns: https://oscal4rail.openrailassociation.org/ns
         prose: >-
           Reviewed and confirmed by the named human approver on 2026-11-10. This attestation
           is the Meaningful Human Control gate: the assessment counts as evaluated only

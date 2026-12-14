@@ -13,10 +13,17 @@ model, and mandatory fields.
 > document specifies the *shape* of a catalog. It never prescribes regulatory
 > content. Rule text is authored by the governance owner and carried verbatim.
 
-The conventions below are **derived from a working catalog**, not invented: the
+The conventions below were **observed on a proof of concept**, not invented: the
 Swiss *Nationaler Branchenstandard Kundeninformation* (BS-KI),
 [`catalogs/bs-ki/de/bs-ki-de.yaml`](../../catalogs/bs-ki/de/bs-ki-de.yaml). Every
 rule in this spec cites a verbatim example from that catalog.
+
+BS-KI is a **historical artifact** of the Hack4Rail challenge, built to show that the
+method works. It is **not a reference catalog and not a conformance subject** of the
+framework: the framework does not own the standard, does not maintain the catalog and
+does not bring it into line with this specification. Where the catalog deviates from
+the spec, the spec is right and the catalog stays as it is. See
+[`catalogs/bs-ki/README.md`](../../catalogs/bs-ki/README.md).
 
 Source of the standard itself:
 <https://www.oev-info.ch/de/branchenstandard/nationaler-branchenstandard-kundeninformation>
@@ -38,6 +45,9 @@ Railway conventions are expressed **only** through mechanisms NIST already provi
 | Applicability | `control/props[name="applicability"]` (`value` + `class`) |
 | Provenance | `metadata/props` and `control/props[name="source-chapter"]` |
 | Language / country | `metadata/props[name="language" | "country"]` |
+
+The props in this table that NIST does not define (`applicability`, `source-chapter`,
+`language`, `country`) carry the OSCAL4Rail namespace (`ns`), see §4 and §5.
 
 OSCAL4Rail does **not** fork NIST and does **not** add new top-level fields. The
 additive constraints are validated by a separate OSCAL4Rail constraints schema
@@ -82,6 +92,7 @@ a tool cross-check that IDs were derived from chapters, not reassigned by hand.
   - id: bs-ki-2.1
     props:
     - name: source-chapter
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '2.1'            # equals the chapter part of the ID
 ```
 
@@ -126,6 +137,13 @@ control. Interpretation, guidance, and “how to comply” belong to other layer
 NIST does not require provenance for governance use. OSCAL4Rail does, so that every
 statement can be traced back to its exact source and verified by the owner.
 
+These props are not NIST names. NIST allows only a short, closed list of prop names without a
+namespace (for example `keywords` in the metadata, `label`, `sort-id` and `alt-identifier` on
+controls); the lists are generated from the pinned metaschema in `schemas/nist/name-lists.json`
+([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)). Every prop of this section
+therefore carries the OSCAL4Rail namespace `https://oscal4rail.openrailassociation.org/ns`
+in its `ns` field (§5).
+
 ### 4.1 Catalog metadata props (`catalog/metadata/props`)
 
 | prop `name` | Required | Meaning | BS-KI value (verbatim) |
@@ -138,23 +156,33 @@ statement can be traced back to its exact source and verified by the owner.
 | `source-version` | recommended | Version label used by the source | `'1.0'` |
 | `source-date` | recommended | Publication date of the source | `2026-01` |
 
-**Verbatim example:**
+**Example** (the values are those of BS-KI; the props are written as this specification
+requires, with the `ns` that the BS-KI file predates):
 
 ```yaml
   metadata:
     title: Nationaler Branchenstandard Kundeninformation (BS-KI)
     props:
     - name: country
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: CH
     - name: language
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: de
     - name: source-document
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: BS-KI_DE.pdf
     - name: source-version
       value: '1.0'
     - name: source-date
       value: 2026-01
 ```
+
+**OSCAL version.** `metadata/oscal-version` is a NIST field, declared per catalog. It need not equal
+the version the framework pins ([ADR-008](../adr/ADR-008-reproducible-schema-acquisition.md)): catalogs of
+a cascade may be written for different OSCAL versions, and an upstream catalog of another owner keeps the
+version it was published in. The validator checks every catalog against the pinned schema and reports
+a different declared version without failing the run ([ADR-013](../adr/ADR-013-validator-consolidation.md)).
 
 ### 4.2 Control-level prop (`control/props`)
 
@@ -187,6 +215,9 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 | **Jurisdiction** | `…/ns/jurisdiction/<country-code>` | Owner SSOT (generated) | Country/regime-specific props and enums: `theme-maingroup`, `theme-subgroup`, `legal-space`, `scope-structure` |
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
+The mandatory props of §4 and the applicability props of §6 are in the core namespace
+(`…/ns` is `https://oscal4rail.openrailassociation.org/ns`, [ADR-024](../adr/ADR-024-oscal4rail-namespace.md)).
+
 **The organization-specific block.** The `org/<org-id>` layer is where a specific
 undertaking, infrastructure manager, or vendor places its own fields. Per ADR-009:
 
@@ -205,21 +236,24 @@ framework MUST NOT author or silently extend an owner’s org-specific vocabular
 **Invariant (target state).** Core props are mandatory on every catalog. Jurisdiction
 and org props are optional at the framework level and become mandatory only when the
 corresponding profile is selected. No extension may collide with a NIST field name;
-all extensions live under an `ns`.
+all extensions live under an `ns`. A prop or part whose name NIST does not define for its
+context **MUST** carry an `ns`.
 
 > **Status: the core-props clause is not yet in force**
 > ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
 > [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is still *Proposed (Draft)*.
-> Neither the constraints schema nor the validator enforces it, and the reference catalog
+> Neither the constraints schema nor the validator enforces it, and the PoC catalog
 > BS-KI does not carry the core props. Enforcing it would require values such as the
 > `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
 > framework (ADR-007). The clause takes effect when ADR-009 is accepted, together with a
-> constraints-schema rule, a validator test and the owner's values in the reference
-> catalog. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
+> constraints-schema rule, a validator test and the owner's values in the catalogs that
+> are to carry them. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
 > lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
 > layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
-> The rule "no extension may collide with a NIST field name; all extensions live under an
-> `ns`" applies already; no tool enforces it yet.
+> The rule that every extension lives under an `ns` is in force and checked by
+> `tools/validate.py --nist-names` ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md));
+> the CI gate runs it on every versioned catalog and example except `catalogs/bs-ki`
+> (contract register entry CAT-18).
 
 ---
 
@@ -238,19 +272,24 @@ contexts):
 ```yaml
     props:
     - name: applicability
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: verbindlich
       class: haltestelle.bahn
       remarks: v e – verbindlich (abgeltungsberechtigt), empfohlen (eigenwirtschaftlich)
     - name: applicability
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.bus-tram-metro
     - name: applicability
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.schiff
     - name: applicability
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: empfohlen
       class: haltestelle.seilbahn
     - name: applicability
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: verbindlich
       class: fahrzeug-innen.bahn
 ```
@@ -292,39 +331,66 @@ values form a controlled vocabulary. The vocabulary MUST be:
 Not every context is `location.transport`. BS-KI uses `daten.einlieferung` (data
 delivery) — a non-physical context. The model is therefore “a context class drawn
 from the catalog’s controlled vocabulary”, **not** a fixed `location×transport`
-grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3; *not yet
-enforced*, see the contract register `docs/contract-register.yaml`, entry CAT-08).
+grid. A catalog MAY define its own dimensions; it MUST declare them (§6.3, contract register
+`docs/contract-register.yaml`, entry CAT-08; a known limit applies to class paths of unequal
+length).
 
 ### 6.3 Declaring the vocabulary
 
 Because `class` values are a controlled vocabulary, a catalog MUST make the allowed
 dimensions and values declarable so a validator can reject typos (e.g.
-`haltstelle.bahn`; *not yet enforced*, contract register entry CAT-09). The values are the
-set of `class` values observed in the catalog itself.
+`haltstelle.bahn` in a catalog whose location values are `haltestelle` and
+`fahrzeug-innen`; contract register entry CAT-09). The declaration is made in the catalog's
+own metadata, in the OSCAL4Rail namespace; the names and values are the owner's, the
+framework defines none.
 
 **Declaring the dimensions.** A catalog names its dimensions with one metadata prop
-`applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the order of the
-class path:
+`applicability-dimension` per dimension, in the order of the class path:
 
 ```yaml
   metadata:
     props:
     - name: applicability-dimension
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: location
     - name: applicability-dimension
-      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: transport
 ```
 
 With the declaration, every `class` MUST have one segment per declared dimension, and the
 rules layer can be checked against the catalog: `context('<dimension>')` must name a
 declared dimension (or an ordinal scale of the rule-set), and the static applicability
-must agree with the rules ([rules-layer.md §7](./rules-layer.md)). The names are the
-owner's; the framework defines none. A catalog whose class paths have different lengths
-(such as BS-KI, where `daten.einlieferung` has two segments and
-`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet; this is why
-the declaration is not yet enforced.
+must agree with the rules ([rules-layer.md §7](./rules-layer.md)). A catalog that uses
+`applicability` classes of the same length and declares no dimension fails the validator.
+
+**Declaring the allowed values.** A catalog MAY declare the allowed values of a dimension
+with one metadata prop `applicability-value` per value. The `class` of the prop names the
+dimension, the `value` is one path segment (no dot):
+
+```yaml
+    - name: applicability-value
+      ns: https://oscal4rail.openrailassociation.org/ns
+      class: location
+      value: stop
+    - name: applicability-value
+      ns: https://oscal4rail.openrailassociation.org/ns
+      class: location
+      value: vehicle-interior
+```
+
+For a dimension with declared values, the segment of every `class` at that dimension's
+position MUST be one of them; anything else is a typo and an error. A dimension without
+declared values is not restricted. A value that names a dimension the catalog does not
+declare, a value with a dot, and a value declared twice are errors. A declared value that no
+control uses is allowed: the vocabulary may be wider than its current use.
+
+**Known limit: class paths of unequal length.** The declaration is positional: segment *n*
+belongs to dimension *n*. A catalog whose class paths differ in length (optional or nested
+dimensions, as in the BS-KI proof of concept with `daten.einlieferung` and
+`fahrzeug-aussen.seite.bahn`) cannot declare its dimensions this way. Such a catalog is not
+checked for a declaration, and its values are not enforced. No catalog in use needs it so
+far; it is taken up when an owner catalog does ([#118](https://github.com/OpenRailAssociation/oscal4rail/issues/118)).
 
 **Invariant.** `class` MUST NOT be empty on an `applicability` prop. An empty or
 missing context makes the obligation meaningless.
@@ -400,6 +466,7 @@ objects; neither is derived from the other, and no tool checks whether they fit 
     title: Example of a retired requirement
     props:
     - name: source-chapter
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: '1.3'
     - name: status
       value: withdrawn
@@ -418,9 +485,10 @@ The example uses an invented placeholder regulation (`ex`), not a real one.
 
 ## 8. Multilingual model
 
-A regulation may exist in several languages. The framework records *how* a catalog
-carries more than one language, using only NIST OSCAL mechanisms. It does not
-decide which languages a catalog has, and it does not translate.
+A regulation may exist in several languages; carrying more than one is **optional**. A catalog
+declares **one** language, and a regulation that exists in several is carried as one catalog per
+language (§8.4). The framework records *how* the language versions relate, using only NIST OSCAL
+mechanisms. It does not decide which languages a regulation has, and it does not translate.
 
 ### 8.1 The governing invariant: same rule, not a second rule
 
@@ -486,9 +554,8 @@ well-formed ISO 639 code nor the exact token `all`.
 - `all` MUST NOT be combined with any ISO 639 code; the two forms are mutually
   exclusive (`all` already means “every version”, so adding a code is contradictory).
 - Every non-`all` `reference-language` code SHOULD name a language that the
-  regulation actually exists in (a file with that `language` prop in Pattern A, or a
-  language-tagged part in Pattern B). A `reference-language` pointing at a language
-  that is not present is a finding.
+  regulation actually exists in (a catalog with that `language` prop). A
+  `reference-language` pointing at a language that is not present is a finding.
 - `reference-language` is **optional**. Its absence asserts nothing: the owner has
   simply not singled out a governing language. Absence is not the same as `all`.
 
@@ -504,58 +571,42 @@ named subset rather than “all”.
 NIST OSCAL (the pinned [1.2.3] JSON model, `schemas/nist/manifest.json`) does **not**
 expose an XML-style `@lang` attribute in its JSON schema. Language is therefore
 carried, NIST-conformantly, through a **`prop` named `language`** whose value is an
-[ISO 639] code (§4.1). This is the single mechanism both patterns below build on.
+[ISO 639] code (§4.1). This is the mechanism §8.4 and §8.5 build on.
 
 **Why a `prop`, not `@lang` (format-portability).** The leading format is YAML;
 the other serializations are produced from it with standard OSCAL tooling. Choosing
 `prop[name="language"]` keeps the language carrier identical across YAML, JSON, and
 XML, because `prop` exists in all three OSCAL serializations. An XML-only `@lang`
-attribute would not survive a conversion to the JSON/YAML model. The patterns here
-were round-tripped YAML↔JSON with the official OSCAL toolset
+attribute would not survive a conversion to the JSON/YAML model. The worked example
+was round-tripped YAML↔JSON with the official OSCAL toolset
 ([compliance-trestle]) with no loss, and the `language` props are preserved. XML
 output, when needed, is produced from the JSON model with NIST’s own
 XML/JSON converter. OSCAL4Rail neither forks that path nor invents its own.
 
-### 8.4 Two conformant patterns (choose per catalog)
+### 8.4 One catalog per language
 
-Because the invariant lives in the ID, not in the file layout, two NIST-native
-shapes satisfy it. Neither is excluded; the framework stays as close to the NIST
-model as possible and leaves the choice to the owner.
+A catalog carries **one** language, declared in its metadata (`language`, §4.1). A regulation that
+exists in several languages is carried as **one catalog per language**: the same chapter-based
+control IDs in every file (§8.1), and the language versions referencing each other (§8.5). This is
+the decision of [ADR-004](../adr/ADR-004-one-catalog-file-per-regulation-per-language.md).
 
-| | **Pattern A: one file per language** | **Pattern B: one file, per-language parts** |
-|---|---|---|
-| When it fits | sources published separately per language | a single source that is itself multilingual (parallel columns) |
-| Language carried by | `metadata/props[name="language"]` on each file | `props[name="language"]` on each language-specific `part` |
-| Sameness carried by | identical control ID across the sibling files | one control ID, repeated language-tagged parts under it |
-| Cross-reference | `metadata/links` between the sibling files (§8.5) | not needed, the parts live under one control |
-| Equivalence of IDs | implicit (same ID) + optional mapping for edge cases (§8.6) | implicit (one ID) |
-
-Both are valid NIST OSCAL and both validate against the pinned catalog schema. A
-catalog MUST pick one pattern and apply it consistently; mixing A and B inside one
-regulation is a finding (*not yet enforced*, the check is tracked for a later milestone,
-§8.7; contract register entry CAT-15).
-
-**Pattern A, directory and file convention:**
+A catalog without such references is a monolingual catalog and declares nothing more. Whether a
+regulation is carried in more than one language at all is the owner's choice (§8.1). A catalog does
+not carry several language versions of a statement as parallel parts of one control.
 
 ```
 catalogs/<regulation>/<lang>/<regulation>-<lang>.yaml
 ```
 
-Each language file declares its own `metadata/props[name="language"]` and a
-`source-document` pointing at that language’s source. The same control ID
-(`<regulation>-<chapter.section>`) denotes the same requirement in every sibling
-file. This is what makes the files linkable.
+Each language file declares its own `metadata/props[name="language"]` and a `source-document`
+pointing at that language’s source. The same control ID (`<regulation>-<chapter.section>`) denotes
+the same requirement in every sibling file. This is what makes the files linkable.
 
-**Pattern B, language-tagged parts.** The control carries one `statement` part per
-language, each tagged with its own `language` prop. `part` has a `props` array in
-the NIST model, so this needs no extension. (NIST’s JSON schema has no `part/@lang`;
-the `language` prop is the conformant carrier.)
+A worked, synthetic example of the model and the edge-case mapping lives in
+[`examples/multilingual/`](../../examples/multilingual/README.md). It uses an invented placeholder
+regulation, not a real one (Framework ≠ Content, ADR-007).
 
-A worked, synthetic example of both patterns and the edge-case mapping lives in
-[`examples/multilingual/`](../../examples/multilingual/README.md). It uses an
-invented placeholder regulation, not a real one (Framework ≠ Content, ADR-007).
-
-### 8.5 Cross-reference between language files (Pattern A)
+### 8.5 Cross-reference between language files
 
 Sibling language files reference each other through NIST `metadata/links`. The
 `link` assembly provides `href`, `rel`, `media-type`, and `text`.
@@ -567,11 +618,14 @@ Sibling language files reference each other through NIST `metadata/links`. The
   recognize it.
 - `text` SHOULD name the target language (e.g. the ISO 639 code) so the link is
   self-describing.
+- An `alternate` link MUST point to an existing catalog that declares a language other than that of the catalog carrying the link.
+- The target SHOULD link back, so the language versions can be found from each side.
 
 ```yaml
   metadata:
     props:
     - name: language
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: fr
     links:
     - rel: alternate
@@ -595,21 +649,20 @@ This reuses exactly the mechanism the Regulatory Cascade uses at framework
 boundaries ([cascade-as-profiles]); here both sides are the *same* regulation in two
 languages.
 
-### 8.7 Consistency (what a check would assert)
+### 8.7 Consistency (what is checked)
 
-Stated so the model is testable; the automated check itself is tracked for a later
-milestone, not built here:
-
-- **Pattern A:** a control ID present in one language file SHOULD be present in all
-  sibling files of the same regulation and version; an unmatched ID is a finding
-  (unless an §8.6 mapping explicitly bridges it).
-- **Pattern B:** every control SHOULD carry the same set of `language` props its
-  siblings carry; a missing language is a finding.
+- **`alternate` links (§8.5):** `tools/validate.py --strict` follows each local `alternate` link
+  and fails if the target does not exist, is not a catalog, declares no language, or declares the
+  same language as the catalog carrying the link (contract register entry CAT-19). A target that
+  does not link back is reported as a note; a link to a URL is not followed.
+- **Sibling control IDs:** a control ID present in one language file SHOULD be present in all
+  sibling files of the same regulation and version; an unmatched ID is a finding (unless an §8.6
+  mapping explicitly bridges it). Not checked by a tool yet.
 - **`reference-language` (§8.2):** each `reference-language` value MUST be a
   well-formed [ISO 639] code or the exact token `all`; `all` MUST NOT be mixed with
   codes; and a non-`all` code that names a language not present in the regulation is
   a finding.
-- Either way, the check only reports *structural* divergence. It never asserts that
+- The checks only report *structural* divergence. They never assert that
   two language texts *mean* the same thing; that remains the owner’s editorial
   judgment (§8.1, Meaningful Human Control).
 
@@ -624,17 +677,12 @@ milestone, not built here:
 
 Honest status, so the spec does not overstate precision:
 
-1. **OSCAL version.** `catalogs/bs-ki/de/bs-ki-de.yaml` declares
-   `oscal-version: 1.1.3`, while the pinned base (`schemas/nist/manifest.json`,
-   ADR-008) targets a 1.2.x release. `schemas/README.md` already records this drift.
-   The catalog’s `oscal-version` must be aligned to the pinned base; tracked
-   separately, not changed by this document.
-2. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
+1. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
    it will be declared; the enforcing schema is [#3]. The context dimensions can be
    declared (§6.3) only for catalogs whose class paths all have the same length.
-3. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
+2. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
-4. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
+3. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
 
 ---
 

@@ -119,12 +119,55 @@ everything below. Trains and services cross borders, so one system has to meet s
 national implementations of the same EU rule at once. OSCAL4Rail models this cascade
 explicitly ([cascade as profiles](reference/cascade-as-profiles.md)).
 
+![Regulatory cascade in IT governance: standards bodies and law with authorities merge into industry and company standards and reach the system](images/cascade-it.svg "The cascade in IT governance, as an example: two streams, standards and law, merge n:m into the organisation's own standards and reach the system. The named documents (ISO 27001, NIS2, IT-SiG, BSI IT-Grundschutz) are examples, and the selection is not complete: the figure shows the complexity, not every rule that applies. The structure is what the framework provides.")
+
 The framework itself is not limited to railways. Catalogs, rules, change impact and
 assessment work the same way for any organisation that has to turn regulation and its
 own rules into checkable requirements; an organisation adds its own fields under its own
 namespace ([adopt OSCAL4Rail](how-to/adopt-in-your-organisation.md)). What railway
 contributes is the level of complexity the framework is built for: an organisation with
 a flatter cascade uses fewer levels, not a different framework.
+
+## Why we start with IT, and why the rest has to follow
+
+The first step is the governance of IT systems. There are practical reasons for this
+order:
+
+- **The primary use case is there.** Railway companies translate legal requirements into
+  internal IT governance, and these company rules are today scattered across PDF and Word
+  documents ([architecture documentation](arc42.md), purpose).
+- **The material and its owners are reachable.** Owners of IT rules can start now, and
+  part of the upstream already exists in machine-readable form: the example cascade in
+  this repository selects from a catalog published by the BSI
+  ([cascade as profiles](reference/cascade-as-profiles.md)).
+- **One cascade has to be proven first.** A first, complete chain through all four
+  layers shows that the framework works, before it is extended.
+
+IT is not where this ends. The cascade of railway regulation is not an IT cascade, and a
+railway system has to meet rules from many domains at once. The same chain of levels,
+with the same mechanism, applies to other parts of railway regulation, for example
+customs and freight documents, train driver certification and route knowledge, ETCS,
+control-command and signalling, the design and authorisation of trains, tenders,
+manufacturer specifications and the ISO and EN standards they refer to. These are
+examples of where the mechanism reaches; they are not modelled in this repository today.
+
+![Regulatory cascade in railway regulation: international standard, EU directive and TSI, national rules in Germany, Switzerland and Austria, infrastructure manager rules, and the system that must meet all of them](images/cascade-railway.svg "The same cascade in railway regulation, as an example: one European rule, several national implementations, several infrastructure managers, one cross-border system. The named documents and organisations are illustrative and the selection is not complete: the figure shows the complexity, not every rule that applies, and is not verified against the primary sources. The structure is what the framework provides.")
+
+The other domains have to follow, because the benefit grows with the number of domains
+that publish machine-readable rules. If organisations publish their rules once in a
+shared, machine-readable form, another railway can use them directly instead of
+translating a document, in every direction and across borders. A framework that stays
+limited to IT would repeat the problem it is meant to solve, one document landscape per
+domain.
+
+## Who provides the catalogs
+
+OSCAL4Rail is only the framework. The machine-readable catalogs must be provided by the
+owners who issue the rules, not by the project. This holds for IT governance as much as
+for every domain named above. The project provides the formats, checks and documents for
+the owner's review; it does not write, rephrase or approve rules. A domain therefore
+starts when its owners decide to publish their rules code-first; the framework is ready
+for them, but it cannot do this work in their place.
 
 ## Where this leads
 

@@ -7,8 +7,8 @@
 **Deciders:** Jens Grote
 
 > **Amendment (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
-> Acceptance as amended is proposed in the v0.9 pull request and takes effect with the
-> maintainer's merge.** Later accepted decisions build on this ADR and refine it; this
+> Accepted as amended with the merge of the v0.9 pull request
+> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** Later accepted decisions build on this ADR and refine it; this
 > amendment states the decision as it stands, so that there is one current state.
 >
 > 1. **Framework ≠ Content (the boundary later ADRs cite as "ADR-007").** The framework
@@ -34,7 +34,7 @@
 > (`schemas/nist/manifest.json`, [ADR-008](./ADR-008-reproducible-schema-acquisition.md)).
 > The current `compliance-trestle` release **5.2.1** reports "Trestle version v5.2.1 based
 > on OSCAL version 1.2.1" (`trestle version`). Checked with it: `trestle import` and
-> `trestle validate -a` accept the reference catalog BS-KI, the rules example catalog and
+> `trestle validate -a` accept the PoC catalog BS-KI, the rules example catalog and
 > the change report `examples/change/example-change.yaml` (a NIST `mapping-collection`;
 > trestle 5.2.1 ships the Mapping model). Consequences: (a) the authoritative check is the
 > pinned 1.2.3 schema in `tools/validate.py`; a trestle result is a cross-check against
@@ -230,7 +230,7 @@ remain valid, but in clearly delimited roles:
 | Validation | own Python validator (NIST schema + O4R constraints) | `oscal-cli` / `trestle validate` (cross-check) |
 | Profile resolution | (later) | `compliance-trestle` (already evaluated) |
 | Diff (Change Engine) | Python diff over OSCAL-JSON + Railway classification | `oscal-deep-diff` as reference/backend |
-| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (Project 3) |
+| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (consumer side) |
 
 **Rationale:** For the governance pitch, an **inspectable, dependency-lean core**
 is more valuable than a multi-runtime stack. `trestle`/`oscal-deep-diff`/`oscal-cli` remain the

@@ -12,7 +12,7 @@ import yaml
 
 import validate
 
-O4R = "https://github.com/OpenRailAssociation/oscal4rail/ns"
+O4R = "https://oscal4rail.openrailassociation.org/ns"
 ORG, PERSON_A, PERSON_B = ("f9ec32a9-c0ae-4fac-8712-e9d059780b41", "4698208b-2cc3-4dcc-a94a-f3b31a77c121",
                            "849ca42c-d405-48db-8251-725cbb86d410")
 A_UUID = "e9c569a7-4ee7-429f-b1ac-be912565a160"

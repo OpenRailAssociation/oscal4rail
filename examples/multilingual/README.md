@@ -31,15 +31,18 @@ files both the German and the French side carry `reference-language=de`, i.e.
 
 ## Files
 
-| File | Pattern | Shows |
-|---|---|---|
-| `example-de.yaml` | A: one file per language | German file; `language=de`; `reference-language=de` (§8.2); `links rel=alternate` to the French sibling |
-| `example-fr.yaml` | A: one file per language | French file; **same** control ID `example-1.1`; `reference-language=de` (DE governs); back-link to German |
-| `example-multilingual-parts.yaml` | B: one file, per-language parts | one control, one ID, one `statement` part per language tagged with a `language` prop |
-| `example-de-to-fr.mapping.yaml` | edge case | NIST Control Mapping (`relationship: equivalent`) for the exception where a language version numbers chapters differently |
+| File | Shows |
+|---|---|
+| `example-de.yaml` | German file; `language=de`; `reference-language=de` (§8.2); `links rel=alternate` to the French sibling |
+| `example-fr.yaml` | French file; **same** control ID `example-1.1`; `reference-language=de` (DE governs); back-link to German |
+| `example-de-to-fr.mapping.yaml` | NIST Control Mapping (`relationship: equivalent`) for the exception where a language version numbers chapters differently |
 
-Both patterns are valid NIST OSCAL. A catalog picks one and applies it
-consistently; the choice belongs to the owner.
+A catalog carries one language; a regulation in several languages is one catalog per
+language, referencing each other (catalog format §8.4). Whether a regulation is carried in more
+than one language at all is the owner's choice, and a catalog without `alternate` links is
+monolingual. `tools/validate.py --strict` follows the `alternate` links and fails if one points to
+a missing file, to something that is not a catalog, or to a catalog in the same language
+(§8.7).
 
 ## Verification (official OSCAL toolset)
 
@@ -66,7 +69,6 @@ def roundtrip(model, path, root):
 
 print(roundtrip(Catalog, 'example-de.yaml', 'catalog'))
 print(roundtrip(Catalog, 'example-fr.yaml', 'catalog'))
-print(roundtrip(Catalog, 'example-multilingual-parts.yaml', 'catalog'))
 print(roundtrip(MappingCollection, 'example-de-to-fr.mapping.yaml', 'mapping-collection'))
 PY
 ```

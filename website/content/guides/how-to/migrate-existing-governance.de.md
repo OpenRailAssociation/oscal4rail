@@ -3,7 +3,7 @@ title: "How-To: Von bestehenden Dokumenten ausgehen"
 weight: 8
 o4rlinkbase: docs/how-to/migrate-existing-governance.md
 o4rtranslationof: docs/how-to/migrate-existing-governance.md
-o4rsourcesha256: c477b4ef35ac90e5360ecb072cc6cd97c8a75e33b94abed6ef804c9941b95bdd
+o4rsourcesha256: e015ed0db2013f7f1c5b55eb54214ff7c82b8efa5cf4af478a2bbe7d985521ac
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -112,6 +112,7 @@ Wert für Wert:
 ```yaml
 props:
   - name: applicability
+    ns: https://oscal4rail.openrailassociation.org/ns
     value: mandatory   # the obligation word used by the source
     class: "<context>"
     remarks: "optional: distinction between mandatory/recommended contexts"
@@ -164,7 +165,7 @@ sys.exit(1 if missing else 0)
 ```
 
 Rechnen Sie mit Fehltreffern. In einem Test mit einem Catalog, der aus einem veröffentlichten
-Standard übernommen wurde (der [Example Catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) dieses
+Standard übernommen wurde (der [BS-KI-PoC-Catalog](../../catalogs/bs-ki/de/bs-ki-de.yaml) dieses
 Projekts, Text extrahiert mit markitdown 0.1.9), fand das Skript 25 von 42 Statements. Die
 meisten der 17 Fehltreffer entstehen durch Seitenköpfe und Tabellenfragmente, die den Satz im
 extrahierten Text unterbrechen. Einige weisen auf echte Abweichungen im Catalog hin: ein

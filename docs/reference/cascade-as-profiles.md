@@ -133,7 +133,7 @@ Source: BSI *Stand-der-Technik-Bibliothek*,
 ## 4. Railway extension props (defined here)
 
 Carried on `profile/metadata/props`, under `ns =
-https://github.com/OpenRailAssociation/oscal4rail/ns`. Enforced by
+https://oscal4rail.openrailassociation.org/ns`. Enforced by
 [`schemas/oscal4rail/oscal4rail-profile-cascade-constraints.schema.json`](../../schemas/oscal4rail/oscal4rail-profile-cascade-constraints.schema.json).
 
 | prop `name` | Required | Meaning | Vocabulary |
@@ -147,13 +147,13 @@ https://github.com/OpenRailAssociation/oscal4rail/ns`. Enforced by
 ```yaml
 props:
 - name: cascade-level
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: company
 - name: parent-catalog-ref
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: bsi:grundschutz-plusplus-resolved-catalog
 - name: conformance-constraint
-  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
+  ns: https://oscal4rail.openrailassociation.org/ns
   value: specializes
 ```
 
@@ -249,10 +249,11 @@ dangling IDs. The check runs against the fetched upstream after
 
 ## 8. Known inconsistencies (honest status)
 
-1. **OSCAL version drift.** The BSI Grundschutz++ profile/catalog declare
-   `oscal-version: 1.1.3`; the OSCAL4Rail-pinned NIST base is 1.2.3
-   (`schemas/nist/manifest.json`). The example profile mirrors the upstream's 1.1.3 for
-   consistency with its parent; the mapping uses 1.2.3. Full profile *resolution* across
+1. **OSCAL versions across a cascade.** Each catalog and profile declares its own
+   `oscal-version` ([ADR-013](../adr/ADR-013-validator-consolidation.md)); a mix is allowed. The
+   BSI Grundschutz++ profile/catalog declare `oscal-version: 1.1.3`, the OSCAL4Rail-pinned NIST
+   base is 1.2.3 (`schemas/nist/manifest.json`). The example profile mirrors the upstream's 1.1.3
+   for consistency with its parent; the mapping uses 1.2.3. Full profile *resolution* across
    the version gap is tracked with the validator work
    ([#5](https://github.com/OpenRailAssociation/oscal4rail/issues/5)), not resolved here.
 2. **`conformance-constraint` is declarative only.** Enforcement (child must not

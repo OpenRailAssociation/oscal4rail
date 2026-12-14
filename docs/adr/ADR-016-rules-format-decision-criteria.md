@@ -78,7 +78,7 @@ including if they automate that derivation downstream.
 
 | # | Criterion | Weight | What it measures (measurement points) |
 |---|-----------|:------:|----------------------------------------|
-| **K1** | Decision-logic power | 3 | Arbitrary **nesting**; boolean **AND/OR** (and XOR); **negation**; **thresholds as a typed value** (not free text); **exceptions / overrides** (permission vs. prohibition). Reference cases: vASE criteria (nested AND/OR + exceptions), BS-KI 2.1 (threshold ≥ 800 + "kann verzichtet werden"). |
+| **K1** | Decision-logic power | 3 | Arbitrary **nesting**; boolean **AND/OR** (and XOR); **negation**; **thresholds as a typed value** (not free text); **exceptions / overrides** (permission vs. prohibition). Reference cases: an organisation's architecture-review criteria (nested AND/OR + exceptions), BS-KI 2.1 (threshold ≥ 800 + "kann verzichtet werden"). |
 | **K2** | Verbatim separation under co-location | 3 | Logic and verbatim rule text are **structurally separate** (logic never duplicates/overwrites the `statement`), yet the logic **may be co-located at the same control** (not forced into a separate external file only). Verbatim invariant ([catalog-format.md §3](../reference/catalog-format.md)) stays intact. |
 | **K3** | OSCAL attachment | 3 | Referenceable from a control (`link`/`back-matter`) without forking NIST. Includes the **lateral (non-conflicting) relation axis** (equivalent-to / subset-of / depends-on / complements) via the NIST **Mapping Collection** ([cascade-as-profiles.md §6](../reference/cascade-as-profiles.md)). |
 | **K4** | Schema validatability (CI) | *(parked)* | Published, machine-readable schema (JSON Schema/XSD); CI-capable; covers the K1 constructs. **Parked until the tool evaluation.** |
@@ -387,7 +387,7 @@ It is therefore assessed qualitatively instead of scored.
   the middle (catalog / mapping / assessment) and brings a broader **horizontal GRC
   activity cycle** (policy → evaluation → enforcement → audit) that is **outside** O4R's
   framework scope — that cycle is the operations / consumer side (L4 Assessment
-  consumption, GovernanceAgent), not the O4R framework core (L1/L2/L3).
+  consumption by an agent), not the O4R framework core (L1/L2/L3).
 - **OSCAL interaction:** bridges (names OSCAL as prior work; a `gemara2oscal`
   transpiler exists but is **archived**).
 
@@ -422,19 +422,19 @@ NIST-OSCAL-native tools, OpenSCAP/OPA/AMPEL), i.e. [ADR-015](./ADR-015-oscal-age
   via gRPC (OpenSCAP/OPA/AMPEL), OCI policy distribution; produces **OSCAL
   assessment-results**. Apache-2.0; Red Hat origin; OpenSSF Best Practices + Scorecard; active.
 - **Layer / role:** **L4 assessment *execution*** (not L4 *specification* — that is O4R's
-  Railway Assessment Profile #26). It is the OSCAL-native tool a **GovernanceAgent
-  (Project 3)** would invoke and whose deterministic result it receives back (MCP/tool
+  Railway Assessment Profile #26). It is the OSCAL-native tool a **consuming
+  assessment agent** would invoke and whose deterministic result it receives back (MCP/tool
   pattern: pre-condition = which policy applies, action = scan, post-condition = OSCAL
   evidence; the human derives/decides — MHC preserved).
 - **Needs at both ends:** input = an applicability decision ("which rule/policy") = O4R
   **L2 (#8)**, which ComplyTime does **not** make itself (it makes the O4R L2 need
-  explicit); output processing (issue / report / quality-gate) = Project 3 / operations.
+  explicit); output processing (issue / report / quality-gate) = the consumer side / operations.
 - **Makes the GEMARA↔OSCAL bridge real:** ComplyTime pulls Gemara policies and emits
   OSCAL assessment-results — a live path for the #16 interop condition.
 
 **Verdict:** **not a format — an assessment-execution tool.** **Adopt-candidate** as the
-L4 assessment runtime/backend for the GovernanceAgent (Project 3); **documented in the
-tooling landscape (ADR-015)**, feeds #26/#27 and Project 3. **Non-goal:** O4R builds
+L4 assessment runtime/backend for a consuming assessment agent; **documented in the
+tooling landscape (ADR-015)**, feeds #26/#27 and the consumer side. **Non-goal:** O4R builds
 neither the scan runtime nor the result processing. Full tool entry belongs in ADR-015 (PR #47).
 
 #### #18 OECD Law-as-Code (reference framework) — assessed, not scored (positioning, the "why")
@@ -507,7 +507,7 @@ provides the **established regulatory vocabulary** O4R should reuse rather than 
 (issue #22: "model means-of-compliance using the established regulatory semantics instead of
 inventing our own"): binding/non-binding obligation (L2), presumption-of-compliance and the
 AltMoC demonstration + prior-approval path (L4), soft-law-below-binding (cascade). This
-mirrors the existing AMC concept in the DB-internal work (`KONZEPT-RULEMAPPING.md`) and the
+mirrors the AMC concept of existing rule practice and the
 Catala elicitation pattern, under the MHC guardrail. **Feeds:** **#10** (AMC/AltMoC semantics
 in L2/L4), **#8** (rules spec — obligation typing) and **#26** (Railway Assessment Profile —
 presumption/AltMoC paths). **Non-goal:** nothing to adopt as a format or tool.
@@ -536,7 +536,7 @@ and the analyses show the right building block per part:
 | Blawx (#20) | 3.78 | no | **Enablement/authoring**: Blockly owner-friendly authoring; s(CASP) justification-tree explainability | **reference-only (concept)** → #8 |
 | Rulemapping / RUML (#14) | 4.78 | no | only the legislator→compliance **process handover** (ADR-006); format proprietary/incompatible | **reject (as format)**; process-handover only |
 | GEMARA (#16) | n/a | n/a | **interop** at the audit/evaluation boundary (consume O4R/OSCAL downstream) | reference / interop → #26 |
-| ComplyTime (#17) | n/a | n/a | **L4 assessment-execution backend** for the GovernanceAgent (P3) | backend (other layer) → ADR-015 |
+| ComplyTime (#17) | n/a | n/a | **L4 assessment-execution backend** for a consuming assessment agent | backend (other layer) → ADR-015 |
 | OECD Law-as-Code (#18) | n/a | n/a | **positioning / the "why"** (Law-as-Code vs. Rules-as-Code vocabulary) | reference (positioning) → motivation.md / ADR-005 |
 | EASA AMC / AltMoC (#22) | n/a | n/a | **L4 Assessment semantics (primary) + L2 obligation:** AMC = the regulator-issued solution that makes you **compliant by default** (presumption of compliance); AltMoC = self-chosen path, presumption lost, **demonstrate + prior approval**; plus binding/non-binding obligation typing | **adopt-semantics** → #26/#10/#8 |
 

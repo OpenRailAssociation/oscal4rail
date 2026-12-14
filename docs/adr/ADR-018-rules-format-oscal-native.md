@@ -181,17 +181,17 @@ NIST constructs. Introduce no foreign logic language and no bespoke logic contai
    | `deviations` | conflict-as-data (K11): requirement vs. deviation + rationale | MAY | structured (declaration only — see point 9) |
    | `remarks` | owner prose, always allowed | MAY | free text (never read by the agent for semantics) |
 
-   **Modality is two MECE dimensions, not one** (verified against the internal vASE
-   artifact, which models both as data — `verbindlichkeitsgrad: verbindlich` and
-   `prop logik: "UND (alle müssen zutreffen)"`):
+   **Modality is two MECE dimensions, not one** (verified against a rule artifact of an
+   adopting organisation, which models both as data: an obligation level and a combination
+   logic):
    - **Strength** — how binding a single rule is. The owner declares the vocabulary
      *and binds it to a fixed semantics axis* the agent reads: `binding: bool` + `rank:
      int` (order) + `polarity: required | forbidden` (mandate vs. prohibition). Example:
      `{ MUSS: {binding: true, rank: 1, polarity: required}, "DARF NICHT": {binding: true,
      rank: 1, polarity: forbidden}, SOLL: {binding: false, rank: 2, polarity: required} }`.
      The agent never reads the word "MUSS" semantically — only `binding`/`rank`/`polarity`.
-     (`polarity` was added after a viability test against a real internal rule set that
-     distinguishes obligations from prohibitions; without it, "MUSS" and "DARF NICHT"
+     (`polarity` was added after a viability test against a real rule set of an adopting
+     organisation that distinguishes obligations from prohibitions; without it, "MUSS" and "DARF NICHT"
      would be indistinguishable to the agent.)
    - **Relation** — whether several rules stand in a choice/alternative ("entweder-oder",
      "at least one of"). Expressed as a `rule-group` with a **fixed, framework-defined**
@@ -242,12 +242,11 @@ NIST constructs. Introduce no foreign logic language and no bespoke logic contai
 This ADR fixes the *format mechanism* and the *rule-fields convention*. It authors no
 regulatory content: obligation/status/enforcement vocabularies, context dimensions, and
 the concrete rules are owner content. The convention was **stress-tested** against one
-public example (BS-KI, in-repo) and two DB-internal rule artifacts (used only as
+public example (BS-KI, in-repo) and two rule artifacts of an adopting organisation (used only as
 structural viability evidence, not published here); their convergent structure
 (thresholds with operators, RFC-2119-style modality, lifecycle IDs, deviations,
 calibratable parameters) confirms the convention is viable and adaptive. A concrete
-migration of an internal rule set onto this schema is Project-2 work
-(`oscal4rail-poc-db-catalogs`), not part of this framework ADR.
+migration of an organisation's rule set onto this schema is not part of this framework ADR.
 
 ## Considered Options
 
@@ -340,7 +339,7 @@ enforcement with a semantic engine:
   expected outcome (applies / does-not-apply, which obligation), have an agent evaluate
   them against the authored rules, and **measure the hit rate** against the expected
   answers. Rule quality is this measured score, not an assertion. The migration of an
-  internal rule set (Project 2) is a natural first test corpus. Belongs to the
+  adopting organisation's rule set is a natural first test corpus. Belongs to the
   assessment/tool story (L4 / ADR-015 class), not to this format ADR.
 
 ## References

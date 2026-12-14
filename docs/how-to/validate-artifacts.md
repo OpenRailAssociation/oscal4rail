@@ -4,6 +4,11 @@ Validate a catalog, profile, mapping or assessment with a single command that
 gives one CI-usable pass/fail. See [ADR-013](../adr/ADR-013-validator-consolidation.md)
 for the design decisions behind the validator.
 
+The commands below use the BS-KI catalog of this repository as sample input. It is a
+historical proof of concept, not a reference catalog and not a conformance subject
+([README](../../catalogs/bs-ki/README.md)); do not take it as the model of a
+conforming catalog.
+
 ## What the validator checks
 
 It runs **two passes** (see [`schemas/README.md`](../../schemas/README.md)):
@@ -40,7 +45,8 @@ python3 tools/validate.py --strict --foreign examples/upstream/bsi/_fetched/*-ca
 
 The validator also compares the artifact's `oscal-version` against the pinned
 tag. This is reported, not enforced (ADR-013). A mismatch is a report finding,
-not a failure.
+not a failure. The version is declared per catalog and may differ between catalogs, for
+example when a cascade references an upstream catalog written for another OSCAL version.
 
 ## Usage
 
@@ -59,6 +65,10 @@ python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
 python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+
+# the same check for a rule set: no rule-id of the previous published version is missing or
+# governs another control (ADR-018)
+python3 tools/validate.py --strict --previous old/example-rules.yaml examples/rules/example-rules.yaml
 ```
 
 **Exit code:** `0` if every file passes; non-zero if any NIST pass fails, or any
