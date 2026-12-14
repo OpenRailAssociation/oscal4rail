@@ -115,12 +115,6 @@ contract-register:
     status: enforced
     tests:
     - tests/test_validate_reference_language.py::test_all_must_not_be_mixed
-  - id: CAT-15
-    source: docs/reference/catalog-format.md
-    clause: A catalog MUST pick one pattern and apply it consistently
-    enforced-by: none yet
-    status: not-enforced
-    issue: '#119 (multilingual consistency check, catalog-format.md 8.7)'
   - id: CAT-16
     source: docs/reference/catalog-format.md
     clause: '`all` MUST NOT be mixed with codes'
@@ -149,6 +143,16 @@ contract-register:
       run it for every versioned catalog and example except catalogs/bs-ki). Only the closed name
       lists of the NIST metaschema are covered (28 of 340 constraints, ADR-023 D4); where NIST states
       no list, nothing is checked. Agreement with a conforming NIST processor is not verified (ADR-023 D6).
+  - id: CAT-19
+    source: docs/reference/catalog-format.md
+    clause: An `alternate` link MUST point to an existing catalog that declares a language other than that of the catalog carrying the link.
+    enforced-by: tools/validate.py (alternate_link_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_alternate_links.py::test_a_link_to_a_missing_file_is_a_finding
+    - tests/test_validate_alternate_links.py::test_a_link_to_a_catalog_in_the_same_language_is_a_finding
+    - tests/test_validate_alternate_links.py::test_a_target_that_is_not_a_catalog_is_a_finding
+    - tests/test_validate_alternate_links.py::test_a_link_to_the_catalog_itself_is_a_finding
   # --- assessment-format.md ---------------------------------------------------------
   - id: ASM-01
     source: docs/reference/assessment-format.md

@@ -14,9 +14,9 @@
 >
 > **Amended by [ADR-017](./ADR-017-multilingual-reference-language.md) (consolidation note,
 > 2026-12-02).** ADR-017 records the multilingual model of `catalog-format.md` §8, which
-> keeps the separate file per language of this ADR as *Pattern A* and allows, equally
-> conformant, *Pattern B*: one file with language-tagged statement parts (§8.4). The
-> cross-language link this ADR calls "future" is specified there (§8.5, §8.6).
+> keeps the decision of this ADR: one catalog per language, the files referencing each other.
+> Carrying more than one language is optional. The cross-language link this ADR calls "future"
+> is specified there (§8.5, §8.6) and checked by the validator (§8.7).
 
 **Context:** BS-KI exists in DE/FR/IT. TSI in EN + translations.
 

@@ -314,6 +314,82 @@ def rule_publication_violations(data: dict, previous: dict) -> list[str]:
     return errors
 
 
+_URL_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _declared_languages(metadata: dict) -> list[str]:
+    """The values of the `language` props of a catalog's metadata (by name, with or without ns)."""
+    props = metadata.get("props") if isinstance(metadata, dict) else None
+    return [p.get("value") for p in props or []
+            if isinstance(p, dict) and p.get("name") == "language" and isinstance(p.get("value"), str)]
+
+
+def _alternate_targets(metadata: dict, base: Path) -> list[tuple[int, str, Path | None]]:
+    """(index, href, local path or None for a URL) of every `alternate` link of the metadata."""
+    out = []
+    for index, link in enumerate(metadata.get("links") or []):
+        if isinstance(link, dict) and link.get("rel") == "alternate":
+            href = link.get("href")
+            if isinstance(href, str) and href and not _URL_SCHEME.match(href):
+                out.append((index, href, (base / href.split("#")[0]).resolve()))
+            else:
+                out.append((index, href if isinstance(href, str) else "", None))
+    return out
+
+
+def alternate_link_violations(data: dict, path: Path) -> tuple[list[str], list[str]]:
+    """Follow the local `alternate` links of a catalog (catalog-format.md section 8.5).
+
+    A multilingual regulation is one catalog per language, the files referencing each other. An
+    `alternate` link must point to an existing catalog that declares a language other than the
+    language of the catalog carrying the link. A target that does not link back, and a link to a
+    URL (not followed here), are notes, not findings. A catalog without such links is monolingual
+    and is not checked. Whether two language versions mean the same stays the owner's judgement.
+    """
+    errors: list[str] = []
+    notes: list[str] = []
+    catalog = data.get("catalog")
+    meta = catalog.get("metadata") if isinstance(catalog, dict) else None
+    if not isinstance(meta, dict):
+        return errors, notes
+    own = _declared_languages(meta)
+    me = path.resolve()
+    for index, href, target_path in _alternate_targets(meta, path.parent):
+        where = f"[catalog.metadata.links[{index}]]"
+        if not href:
+            errors.append(f"{where} alternate link without an href (catalog-format.md section 8.5)")
+        elif target_path is None:
+            notes.append(f"{where} alternate link '{href}' is a URL, not a local file; not followed")
+        elif target_path == me:
+            errors.append(f"{where} alternate link '{href}' points to the catalog itself; it names a catalog "
+                          "in another language (catalog-format.md section 8.5)")
+        elif not target_path.is_file():
+            errors.append(f"{where} alternate link '{href}' does not point to an existing file "
+                          "(catalog-format.md section 8.5)")
+        else:
+            try:
+                target = load_data(target_path)
+            except (OSError, ValueError, yaml.YAMLError) as exc:
+                errors.append(f"{where} alternate link '{href}': cannot read the target: {exc}")
+                continue
+            if not isinstance(target, dict) or "catalog" not in target:
+                errors.append(f"{where} alternate link '{href}' does not point to a catalog")
+                continue
+            target_meta = (target.get("catalog") or {}).get("metadata") or {}
+            theirs = _declared_languages(target_meta)
+            if not theirs:
+                errors.append(f"{where} alternate link '{href}': the target declares no language")
+            elif set(theirs) & set(own):
+                errors.append(f"{where} alternate link '{href}' declares the same language "
+                              f"({', '.join(sorted(set(theirs) & set(own)))}) as this catalog; an alternate link "
+                              "names a catalog in another language (catalog-format.md section 8.5)")
+            links_back = any(t == me for _, _, t in _alternate_targets(target_meta, target_path.parent))
+            if not links_back:
+                notes.append(f"{where} the target '{href}' does not link back to this catalog; "
+                             "a link in both directions is expected")
+    return errors, notes
+
+
 def reference_language_violations(data: dict) -> list[str]:
     """Value range of the optional `reference-language` metadata prop (ADR-017, points 3 and 4).
 
@@ -989,6 +1065,9 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
+                link_errors, link_notes = alternate_link_violations(data, path)
+                o4r_errors = o4r_errors + link_errors
+                result["o4r_pass"]["notes"] = result["o4r_pass"]["notes"] + link_notes
                 if previous is not None:
                     try:
                         previous_data = load_data(previous)

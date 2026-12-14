@@ -458,9 +458,10 @@ The example uses an invented placeholder regulation (`ex`), not a real one.
 
 ## 8. Multilingual model
 
-A regulation may exist in several languages. The framework records *how* a catalog
-carries more than one language, using only NIST OSCAL mechanisms. It does not
-decide which languages a catalog has, and it does not translate.
+A regulation may exist in several languages; carrying more than one is **optional**. A catalog
+declares **one** language, and a regulation that exists in several is carried as one catalog per
+language (§8.4). The framework records *how* the language versions relate, using only NIST OSCAL
+mechanisms. It does not decide which languages a regulation has, and it does not translate.
 
 ### 8.1 The governing invariant: same rule, not a second rule
 
@@ -526,9 +527,8 @@ well-formed ISO 639 code nor the exact token `all`.
 - `all` MUST NOT be combined with any ISO 639 code; the two forms are mutually
   exclusive (`all` already means “every version”, so adding a code is contradictory).
 - Every non-`all` `reference-language` code SHOULD name a language that the
-  regulation actually exists in (a file with that `language` prop in Pattern A, or a
-  language-tagged part in Pattern B). A `reference-language` pointing at a language
-  that is not present is a finding.
+  regulation actually exists in (a catalog with that `language` prop). A
+  `reference-language` pointing at a language that is not present is a finding.
 - `reference-language` is **optional**. Its absence asserts nothing: the owner has
   simply not singled out a governing language. Absence is not the same as `all`.
 
@@ -544,58 +544,42 @@ named subset rather than “all”.
 NIST OSCAL (the pinned [1.2.3] JSON model, `schemas/nist/manifest.json`) does **not**
 expose an XML-style `@lang` attribute in its JSON schema. Language is therefore
 carried, NIST-conformantly, through a **`prop` named `language`** whose value is an
-[ISO 639] code (§4.1). This is the single mechanism both patterns below build on.
+[ISO 639] code (§4.1). This is the mechanism §8.4 and §8.5 build on.
 
 **Why a `prop`, not `@lang` (format-portability).** The leading format is YAML;
 the other serializations are produced from it with standard OSCAL tooling. Choosing
 `prop[name="language"]` keeps the language carrier identical across YAML, JSON, and
 XML, because `prop` exists in all three OSCAL serializations. An XML-only `@lang`
-attribute would not survive a conversion to the JSON/YAML model. The patterns here
-were round-tripped YAML↔JSON with the official OSCAL toolset
+attribute would not survive a conversion to the JSON/YAML model. The worked example
+was round-tripped YAML↔JSON with the official OSCAL toolset
 ([compliance-trestle]) with no loss, and the `language` props are preserved. XML
 output, when needed, is produced from the JSON model with NIST’s own
 XML/JSON converter. OSCAL4Rail neither forks that path nor invents its own.
 
-### 8.4 Two conformant patterns (choose per catalog)
+### 8.4 One catalog per language
 
-Because the invariant lives in the ID, not in the file layout, two NIST-native
-shapes satisfy it. Neither is excluded; the framework stays as close to the NIST
-model as possible and leaves the choice to the owner.
+A catalog carries **one** language, declared in its metadata (`language`, §4.1). A regulation that
+exists in several languages is carried as **one catalog per language**: the same chapter-based
+control IDs in every file (§8.1), and the language versions referencing each other (§8.5). This is
+the decision of [ADR-004](../adr/ADR-004-one-catalog-file-per-regulation-per-language.md).
 
-| | **Pattern A: one file per language** | **Pattern B: one file, per-language parts** |
-|---|---|---|
-| When it fits | sources published separately per language | a single source that is itself multilingual (parallel columns) |
-| Language carried by | `metadata/props[name="language"]` on each file | `props[name="language"]` on each language-specific `part` |
-| Sameness carried by | identical control ID across the sibling files | one control ID, repeated language-tagged parts under it |
-| Cross-reference | `metadata/links` between the sibling files (§8.5) | not needed, the parts live under one control |
-| Equivalence of IDs | implicit (same ID) + optional mapping for edge cases (§8.6) | implicit (one ID) |
-
-Both are valid NIST OSCAL and both validate against the pinned catalog schema. A
-catalog MUST pick one pattern and apply it consistently; mixing A and B inside one
-regulation is a finding (*not yet enforced*, the check is tracked for a later milestone,
-§8.7; contract register entry CAT-15).
-
-**Pattern A, directory and file convention:**
+A catalog without such references is a monolingual catalog and declares nothing more. Whether a
+regulation is carried in more than one language at all is the owner's choice (§8.1). A catalog does
+not carry several language versions of a statement as parallel parts of one control.
 
 ```
 catalogs/<regulation>/<lang>/<regulation>-<lang>.yaml
 ```
 
-Each language file declares its own `metadata/props[name="language"]` and a
-`source-document` pointing at that language’s source. The same control ID
-(`<regulation>-<chapter.section>`) denotes the same requirement in every sibling
-file. This is what makes the files linkable.
+Each language file declares its own `metadata/props[name="language"]` and a `source-document`
+pointing at that language’s source. The same control ID (`<regulation>-<chapter.section>`) denotes
+the same requirement in every sibling file. This is what makes the files linkable.
 
-**Pattern B, language-tagged parts.** The control carries one `statement` part per
-language, each tagged with its own `language` prop. `part` has a `props` array in
-the NIST model, so this needs no extension. (NIST’s JSON schema has no `part/@lang`;
-the `language` prop is the conformant carrier.)
+A worked, synthetic example of the model and the edge-case mapping lives in
+[`examples/multilingual/`](../../examples/multilingual/README.md). It uses an invented placeholder
+regulation, not a real one (Framework ≠ Content, ADR-007).
 
-A worked, synthetic example of both patterns and the edge-case mapping lives in
-[`examples/multilingual/`](../../examples/multilingual/README.md). It uses an
-invented placeholder regulation, not a real one (Framework ≠ Content, ADR-007).
-
-### 8.5 Cross-reference between language files (Pattern A)
+### 8.5 Cross-reference between language files
 
 Sibling language files reference each other through NIST `metadata/links`. The
 `link` assembly provides `href`, `rel`, `media-type`, and `text`.
@@ -607,6 +591,8 @@ Sibling language files reference each other through NIST `metadata/links`. The
   recognize it.
 - `text` SHOULD name the target language (e.g. the ISO 639 code) so the link is
   self-describing.
+- An `alternate` link MUST point to an existing catalog that declares a language other than that of the catalog carrying the link.
+- The target SHOULD link back, so the language versions can be found from each side.
 
 ```yaml
   metadata:
@@ -636,21 +622,20 @@ This reuses exactly the mechanism the Regulatory Cascade uses at framework
 boundaries ([cascade-as-profiles]); here both sides are the *same* regulation in two
 languages.
 
-### 8.7 Consistency (what a check would assert)
+### 8.7 Consistency (what is checked)
 
-Stated so the model is testable; the automated check itself is tracked for a later
-milestone, not built here:
-
-- **Pattern A:** a control ID present in one language file SHOULD be present in all
-  sibling files of the same regulation and version; an unmatched ID is a finding
-  (unless an §8.6 mapping explicitly bridges it).
-- **Pattern B:** every control SHOULD carry the same set of `language` props its
-  siblings carry; a missing language is a finding.
+- **`alternate` links (§8.5):** `tools/validate.py --strict` follows each local `alternate` link
+  and fails if the target does not exist, is not a catalog, declares no language, or declares the
+  same language as the catalog carrying the link (contract register entry CAT-19). A target that
+  does not link back is reported as a note; a link to a URL is not followed.
+- **Sibling control IDs:** a control ID present in one language file SHOULD be present in all
+  sibling files of the same regulation and version; an unmatched ID is a finding (unless an §8.6
+  mapping explicitly bridges it). Not checked by a tool yet.
 - **`reference-language` (§8.2):** each `reference-language` value MUST be a
   well-formed [ISO 639] code or the exact token `all`; `all` MUST NOT be mixed with
   codes; and a non-`all` code that names a language not present in the regulation is
   a finding.
-- Either way, the check only reports *structural* divergence. It never asserts that
+- The checks only report *structural* divergence. They never assert that
   two language texts *mean* the same thing; that remains the owner’s editorial
   judgment (§8.1, Meaningful Human Control).
 

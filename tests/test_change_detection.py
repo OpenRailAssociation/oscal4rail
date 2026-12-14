@@ -49,12 +49,13 @@ def _rule(rules, rid):
 
 # --- L1 fields, without a rule-set ----------------------------------------------------
 
-def test_every_statement_part_and_language_is_compared(repo):
-    # reproduced gap: an edit to the French statement was not reported
-    old = o4r_common.load_document(repo / "examples/multilingual/example-multilingual-parts.yaml")
+def test_every_statement_part_is_compared(example_catalog):
+    # reproduced gap: an edit to a second statement part was not reported
+    old = copy.deepcopy(example_catalog)
+    _ctrl(old, "ex-1.1")["parts"].append({"name": "statement", "prose": "second statement"})
     new = copy.deepcopy(old)
-    french = [p for p in _ctrl(new, "example-1.1")["parts"] if p["name"] == "statement"][1]
-    french["prose"] += " (modifié)"
+    second = [p for p in _ctrl(new, "ex-1.1")["parts"] if p["name"] == "statement"][1]
+    second["prose"] += " (changed)"
     m = _one(_build(old, new))
     assert (m["relationship"], _props(m, "changed-field")) == ("content-changed", ["control.statement"])
 

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 DB Systel GmbH
 # SPDX-License-Identifier: Apache-2.0
 #
-# OSCAL4Rail multilingual example: Pattern A (one file per language), French side.
+# OSCAL4Rail multilingual example: one file per language, French side.
 #
 # SYNTHETIC. "example" is an invented placeholder regulation, not a real one
 # (Framework ≠ Content, ADR-007). The prose below is illustrative filler, not a
@@ -9,7 +9,7 @@
 # catalog each language version is verbatim from its own language source
 # (docs/reference/catalog-format.md §8.1). Here it is invented filler on both sides.
 #
-# Pattern A: the control ID example-1.1 is IDENTICAL to the German sibling. Same ID
+# The control ID example-1.1 is IDENTICAL to the German sibling. Same ID
 # = same rule; only title and statement prose (the linguistic content) differ.
 catalog:
   uuid: 1a2b3c4d-0002-4000-8000-000000000002
