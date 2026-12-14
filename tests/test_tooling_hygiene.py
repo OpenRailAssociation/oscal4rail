@@ -134,6 +134,21 @@ def test_adr_sync_passes_when_row_and_status_keyword_match(tmp_path):
     assert checked == ["ADR-005-x.md", "ADR-007-x.md"] and problems == []
 
 
+def test_adr_sync_reads_status_and_relations_from_a_table_header(tmp_path):
+    table = ("# ADR-005: x\n\n| Field | Entry |\n|---|---|\n| **ADR number** | 005 |\n| **Status** | Accepted |\n"
+             "| **Relations** | amended-by [ADR-007](./ADR-007-x.md) |\n")
+    (tmp_path / "ADR-005-x.md").write_text(table, encoding="utf-8")
+    _adr(tmp_path, "ADR-007-x.md", "Proposed", "amends [ADR-005](./ADR-005-x.md)")
+    assert adr_sync.find_problems(tmp_path, ARC42)[1] == []
+
+
+def test_adr_sync_checks_the_status_of_a_table_header(tmp_path):
+    table = "# ADR-005: x\n\n| Field | Entry |\n|---|---|\n| **Status** | Accepted (amended) |\n"
+    (tmp_path / "ADR-005-x.md").write_text(table, encoding="utf-8")
+    _, problems = adr_sync.find_problems(tmp_path, ARC42)
+    assert any(p.startswith("ADR-005-x.md: status 'Accepted (amended)' is not one word") for p in problems)
+
+
 def test_adr_sync_requires_one_word_of_the_status_vocabulary(tmp_path):
     _adr(tmp_path, "ADR-005-x.md", "Accepted (amended, see note below)")
     _adr(tmp_path, "ADR-007-x.md", "Rejected")

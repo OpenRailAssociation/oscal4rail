@@ -45,6 +45,14 @@ TABLE_ROW_RE = re.compile(r"^\|\s*\[?ADR-(\d+)\]?(?:\(([^)]*)\))?\s*\|[^|]*\|\s*
 STATUS_LINE_RE = re.compile(r"^\*\*Status:\*\*\s*(.+?)\s*$", re.MULTILINE)
 RELATIONS_LINE_RE = re.compile(r"^\*\*Relations:\*\*\s*(.+?)\s*$", re.MULTILINE)
 RELATION_RE = re.compile(r"^(amends|amended-by|supersedes|superseded-by|refines|refined-by)\s+\[ADR-(\d+)\]\(([^)]*)\)$")
+# An ADR may carry its header as a table ("| **Status** | Proposed |"); the two machine-checked
+# fields are read from such a row exactly as from a "**Status:** Proposed" line.
+HEADER_ROW_RE = re.compile(r"^\|\s*\*\*(Status|Relations)\*\*\s*\|\s*(.+?)\s*\|\s*$", re.MULTILINE)
+
+
+def normalise_header(text: str) -> str:
+    """Rewrite table header rows for Status and Relations into the "**Key:** value" form."""
+    return HEADER_ROW_RE.sub(lambda m: f"**{m.group(1)}:** {m.group(2)}", text)
 
 STATUS_VOCABULARY = {"Proposed", "Accepted", "Superseded", "Deprecated"}
 INVERSE = {"amends": "amended-by", "amended-by": "amends", "supersedes": "superseded-by",
@@ -93,7 +101,7 @@ def find_problems(adr_dir: Path, arc42_text: str) -> tuple[list[str], list[str]]
     for path in sorted(adr_dir.glob("ADR-*.md")):
         num = adr_number(path.name)
         if num is not None:
-            texts[num] = (path.name, path.read_text(encoding="utf-8"))
+            texts[num] = (path.name, normalise_header(path.read_text(encoding="utf-8")))
     for num, (name, text) in texts.items():
         checked.append(name)
         declared = STATUS_LINE_RE.search(text)

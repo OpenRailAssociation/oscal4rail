@@ -96,6 +96,7 @@ pages:
   adr/ADR-020-assessment-layer-nist-profile.md: { path: reference/architecture/adr/adr-020, weight: 20 }
   adr/ADR-021-profile-projection-and-tailoring.md: { path: reference/architecture/adr/adr-021, weight: 21 }
   adr/ADR-022-lifecycle-nist-status.md: { path: reference/architecture/adr/adr-022, weight: 22 }
+  adr/ADR-023-nist-metaschema-name-constraints.md: { path: reference/architecture/adr/adr-023, weight: 23 }
 
   # reference: examples
   examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
