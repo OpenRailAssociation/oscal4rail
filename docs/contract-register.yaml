@@ -69,15 +69,31 @@ contract-register:
   - id: CAT-08
     source: docs/reference/catalog-format.md
     clause: A catalog MAY define its own dimensions; it MUST declare them
-    enforced-by: none yet
-    status: not-enforced
-    issue: '#118 (positional declaration covers only catalogs whose class paths have equal length)'
+    enforced-by: tools/validate.py (dimension_declaration_violations)
+    status: partial
+    tests:
+    - tests/test_validate_dimension_values.py::test_classes_without_a_declared_dimension_are_an_error
+    - tests/test_validate_dimension_values.py::test_a_catalog_without_classes_needs_no_declaration
+    remarks: Enforced for catalogs whose class paths have the same length. A catalog with class
+      paths of unequal length cannot declare positional dimensions and is not checked
+      (known limit, parked in #118 until an owner catalog needs it).
   - id: CAT-09
     source: docs/reference/catalog-format.md
     clause: a catalog MUST make the allowed dimensions and values declarable
-    enforced-by: none yet
-    status: not-enforced
-    issue: '#118 (as CAT-08)'
+    enforced-by: tools/validate.py (dimension_declaration_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_dimension_values.py::test_classes_within_the_declared_values_pass
+    - tests/test_validate_dimension_values.py::test_a_typo_in_a_class_is_an_error
+    - tests/test_validate_dimension_values.py::test_a_value_for_an_undeclared_dimension_is_an_error
+  - id: CAT-20
+    source: docs/reference/catalog-format.md
+    clause: the segment of every `class` at that dimension's position MUST be one of them
+    enforced-by: tools/validate.py (dimension_declaration_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_dimension_values.py::test_a_typo_in_a_class_is_an_error
+    - tests/test_validate_dimension_values.py::test_a_dimension_without_declared_values_is_not_restricted
   - id: CAT-10
     source: docs/reference/catalog-format.md
     clause: '`class` MUST NOT be empty on an `applicability` prop'

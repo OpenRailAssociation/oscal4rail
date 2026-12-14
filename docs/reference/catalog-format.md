@@ -331,19 +331,21 @@ values form a controlled vocabulary. The vocabulary MUST be:
 Not every context is `location.transport`. BS-KI uses `daten.einlieferung` (data
 delivery) — a non-physical context. The model is therefore “a context class drawn
 from the catalog’s controlled vocabulary”, **not** a fixed `location×transport`
-grid. A catalog MAY define its own dimensions; it MUST declare them (see §6.3; *not yet
-enforced*, see the contract register `docs/contract-register.yaml`, entry CAT-08).
+grid. A catalog MAY define its own dimensions; it MUST declare them (§6.3, contract register
+`docs/contract-register.yaml`, entry CAT-08; a known limit applies to class paths of unequal
+length).
 
 ### 6.3 Declaring the vocabulary
 
 Because `class` values are a controlled vocabulary, a catalog MUST make the allowed
 dimensions and values declarable so a validator can reject typos (e.g.
-`haltstelle.bahn`; *not yet enforced*, contract register entry CAT-09). The values are the
-set of `class` values observed in the catalog itself.
+`haltstelle.bahn` in a catalog whose location values are `haltestelle` and
+`fahrzeug-innen`; contract register entry CAT-09). The declaration is made in the catalog's
+own metadata, in the OSCAL4Rail namespace; the names and values are the owner's, the
+framework defines none.
 
 **Declaring the dimensions.** A catalog names its dimensions with one metadata prop
-`applicability-dimension` per dimension, in the OSCAL4Rail namespace, in the order of the
-class path:
+`applicability-dimension` per dimension, in the order of the class path:
 
 ```yaml
   metadata:
@@ -359,11 +361,36 @@ class path:
 With the declaration, every `class` MUST have one segment per declared dimension, and the
 rules layer can be checked against the catalog: `context('<dimension>')` must name a
 declared dimension (or an ordinal scale of the rule-set), and the static applicability
-must agree with the rules ([rules-layer.md §7](./rules-layer.md)). The names are the
-owner's; the framework defines none. A catalog whose class paths have different lengths
-(such as BS-KI, where `daten.einlieferung` has two segments and
-`fahrzeug-aussen.seite.bahn` three) cannot declare positional dimensions yet; this is why
-the declaration is not yet enforced.
+must agree with the rules ([rules-layer.md §7](./rules-layer.md)). A catalog that uses
+`applicability` classes of the same length and declares no dimension fails the validator.
+
+**Declaring the allowed values.** A catalog MAY declare the allowed values of a dimension
+with one metadata prop `applicability-value` per value. The `class` of the prop names the
+dimension, the `value` is one path segment (no dot):
+
+```yaml
+    - name: applicability-value
+      ns: https://oscal4rail.openrailassociation.org/ns
+      class: location
+      value: stop
+    - name: applicability-value
+      ns: https://oscal4rail.openrailassociation.org/ns
+      class: location
+      value: vehicle-interior
+```
+
+For a dimension with declared values, the segment of every `class` at that dimension's
+position MUST be one of them; anything else is a typo and an error. A dimension without
+declared values is not restricted. A value that names a dimension the catalog does not
+declare, a value with a dot, and a value declared twice are errors. A declared value that no
+control uses is allowed: the vocabulary may be wider than its current use.
+
+**Known limit: class paths of unequal length.** The declaration is positional: segment *n*
+belongs to dimension *n*. A catalog whose class paths differ in length (optional or nested
+dimensions, as in the BS-KI proof of concept with `daten.einlieferung` and
+`fahrzeug-aussen.seite.bahn`) cannot declare its dimensions this way. Such a catalog is not
+checked for a declaration, and its values are not enforced. No catalog in use needs it so
+far; it is taken up when an owner catalog does ([#118](https://github.com/OpenRailAssociation/oscal4rail/issues/118)).
 
 **Invariant.** `class` MUST NOT be empty on an `applicability` prop. An empty or
 missing context makes the obligation meaningless.

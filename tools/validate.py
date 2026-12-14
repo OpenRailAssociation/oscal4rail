@@ -422,6 +422,58 @@ def catalog_dimensions(catalog_doc: dict) -> list[str]:
     return [p.get("value") for p in _o4r_props(props, "applicability-dimension")]
 
 
+def dimension_declaration_violations(data: dict) -> list[str]:
+    """The declaration of dimensions and of their allowed values (CAT-08, CAT-09, catalog-format.md 6.3).
+
+    A catalog whose `applicability` classes all have the same number of segments declares its
+    dimensions. A catalog whose class paths differ in length cannot declare positional dimensions
+    (known limit, #118); it is not checked for a declaration. A catalog MAY declare the allowed values of a dimension with the prop `applicability-value`
+    (`class` = the dimension, `value` = one allowed value). For a dimension with declared values,
+    every `applicability` class must carry one of them at that dimension's position; anything else
+    is a typo. A dimension without declared values is not restricted. Which values are allowed is
+    the owner's declaration; the check only compares the catalog with its own declaration. The
+    number of segments per class is CAT-07 and is not checked here.
+    """
+    catalog = data.get("catalog")
+    if not isinstance(catalog, dict):
+        return []
+    dims = catalog_dimensions(data)
+    props = (catalog.get("metadata") or {}).get("props") or []
+    errors: list[str] = []
+    classes = {prop["class"] for control in iter_controls(data) for prop in control.get("props") or []
+               if isinstance(prop, dict) and prop.get("name") == "applicability" and isinstance(prop.get("class"), str)}
+    if classes and not dims and len({len(c.split(".")) for c in classes}) == 1:
+        errors.append("[catalog.metadata.props] the catalog uses applicability classes but declares no "
+                      "applicability-dimension (catalog-format.md 6.3)")
+    allowed: dict[str, set] = {}
+    for prop in _o4r_props(props, "applicability-value"):
+        dim, value = prop.get("class"), prop.get("value")
+        if dim not in dims:
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' names the dimension '{dim}', "
+                          "which the catalog does not declare with applicability-dimension (catalog-format.md 6.3)")
+        elif not isinstance(value, str) or not value or "." in value:
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' of dimension '{dim}' is not one "
+                          "non-empty path segment without a dot (catalog-format.md 6.3)")
+        elif value in allowed.get(dim, set()):
+            errors.append(f"[catalog.metadata.props] applicability-value '{value}' of dimension '{dim}' "
+                          "is declared more than once")
+        else:
+            allowed.setdefault(dim, set()).add(value)
+    if not allowed:
+        return errors
+    for control in iter_controls(data):
+        for prop in control.get("props") or []:
+            if not (isinstance(prop, dict) and prop.get("name") == "applicability"
+                    and isinstance(prop.get("class"), str)):
+                continue
+            for dim, segment in zip(dims, prop["class"].split(".")):
+                if dim in allowed and segment not in allowed[dim]:
+                    errors.append(f"[control {control.get('id', '?')}] applicability class '{prop['class']}': "
+                                  f"'{segment}' is not a declared applicability-value of dimension '{dim}' "
+                                  f"(allowed: {', '.join(sorted(allowed[dim]))}) (catalog-format.md 6.3)")
+    return errors
+
+
 def applicability_agreement(rule_set: dict, catalog_doc: dict) -> tuple[list[str], list[str]]:
     """L1 applicability and L2 applies-when must not disagree (#114).
 
@@ -1065,6 +1117,7 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
+                o4r_errors = o4r_errors + dimension_declaration_violations(data)
                 link_errors, link_notes = alternate_link_violations(data, path)
                 o4r_errors = o4r_errors + link_errors
                 result["o4r_pass"]["notes"] = result["o4r_pass"]["notes"] + link_notes
