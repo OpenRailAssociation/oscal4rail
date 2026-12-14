@@ -5,8 +5,8 @@ SPDX-License-Identifier: Apache-2.0
 
 # Profile Projection and Tailoring — reference
 
-**Status:** Provisional ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md) is
-*Proposed*) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
+**Status:** Accepted ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md)); the
+authority floor is limited until ADR-009 is decided (see §10) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
 (Assessment) as consumer · **Base:** NIST OSCAL Profile model
 
 This reference states how an organisation answers, from one source, *which controls apply

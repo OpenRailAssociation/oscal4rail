@@ -7,8 +7,8 @@
 **Deciders:** Jens Grote
 
 > **Amendment (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
-> Acceptance as amended is proposed in the v0.9 pull request and takes effect with the
-> maintainer's merge.** Later accepted decisions build on this ADR and refine it; this
+> Accepted as amended with the merge of the v0.9 pull request
+> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** Later accepted decisions build on this ADR and refine it; this
 > amendment states the decision as it stands, so that there is one current state.
 >
 > 1. **Framework ≠ Content (the boundary later ADRs cite as "ADR-007").** The framework

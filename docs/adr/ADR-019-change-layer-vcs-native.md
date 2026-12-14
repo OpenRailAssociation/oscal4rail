@@ -34,7 +34,8 @@ SPDX-License-Identifier: Apache-2.0
 > when it contains only additions, or no change at all, is decided separately (#72).
 
 > **Amendment (2026-12-02, [#73](https://github.com/OpenRailAssociation/oscal4rail/issues/73));
-> proposed in the v0.9 pull request, takes effect with the maintainer's merge.** `change-format.md` §4 now states one set of compared fields
+> in force with the merge of the v0.9 pull request
+> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** `change-format.md` §4 now states one set of compared fields
 > and categories (§4.1, §4.2) that the detection procedure (§4.6) applies unchanged.
 > - **D3, polarity flip:** the category is **`inverted`**, not "replaced", in this ADR, the
 >   spec and the schema.
@@ -53,7 +54,8 @@ SPDX-License-Identifier: Apache-2.0
 >   changed fields of the same control are listed in `also-changed` props.
 
 > **Amendment (2026-12-02, [#72](https://github.com/OpenRailAssociation/oscal4rail/issues/72));
-> proposed in the v0.9 pull request, takes effect with the maintainer's merge. D7: the
+> in force with the merge of the v0.9 pull request
+> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)). D7: the
 > report is a complete version mapping.**
 > The pinned NIST schema requires `maps` with `minItems: 1` on every mapping. A report that
 > lists only changes cannot be valid when nothing changed on both sides (no change at all,

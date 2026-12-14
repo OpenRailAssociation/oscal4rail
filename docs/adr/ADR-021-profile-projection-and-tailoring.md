@@ -5,9 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # ADR-021: Profile Projection and Tailoring
 
-**Status:** Proposed
+**Status:** Accepted
 
-**Status note:** Proposed in the v0.9 pull request ([#106](https://github.com/OpenRailAssociation/oscal4rail/issues/106)); accepted with the maintainer's merge. The direction below was agreed in the design discussion recorded in #106; the points listed there as "to be decided in the ADR" are decided here and are open for review.
+**Status note:** Proposed on 2026-12-02 in the v0.9 pull request ([#106](https://github.com/OpenRailAssociation/oscal4rail/issues/106)); accepted on 2026-12-09 by the maintainer. The direction below was agreed in the design discussion recorded in #106; the points listed there as "to be decided in the ADR" are decided here. The authority floor (D5) depends on the `cascade-level` core prop of [ADR-009](./ADR-009-adaptive-metadata-model.md), which is still Proposed ([#125](https://github.com/OpenRailAssociation/oscal4rail/issues/125)).
 
 **Relations:** refines [ADR-018](./ADR-018-rules-format-oscal-native.md)
 
