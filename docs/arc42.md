@@ -278,7 +278,7 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | `build_catalog` | Merge matrix + PDF texts into OSCAL Catalog YAML | PyYAML | ✅ Exists (extraction) |
 
 > **Note.** The PoC extraction scripts (`parse_matrix`, `extract_pdf`, `build_catalog`)
-> live in the DB-internal PoC repository; the framework repo ships the version-controlled
+> are not part of this repository; the framework repo ships the version-controlled
 > tooling above. A standalone `oscal4rail` CLI (`validate|diff|assess|rules`) is the
 > consolidation target for v1.0.0.
 

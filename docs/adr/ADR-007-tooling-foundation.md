@@ -230,7 +230,7 @@ remain valid, but in clearly delimited roles:
 | Validation | own Python validator (NIST schema + O4R constraints) | `oscal-cli` / `trestle validate` (cross-check) |
 | Profile resolution | (later) | `compliance-trestle` (already evaluated) |
 | Diff (Change Engine) | Python diff over OSCAL-JSON + Railway classification | `oscal-deep-diff` as reference/backend |
-| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (Project 3) |
+| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (consumer side) |
 
 **Rationale:** For the governance pitch, an **inspectable, dependency-lean core**
 is more valuable than a multi-runtime stack. `trestle`/`oscal-deep-diff`/`oscal-cli` remain the

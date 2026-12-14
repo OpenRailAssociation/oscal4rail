@@ -29,10 +29,9 @@ machine-readable" must not replace fidelity to a single source of truth).
 
 ### Facts (verified 2026-10-16)
 
-1. **The internal PoC used YAML as the leading format**, with JSON only as an
-   occasional second representation. In `oscal4rail-poc-db-catalogs`: 46 YAML files
-   vs. 3 JSON; catalogs such as `eam-vorgaben-catalog.yaml` carry a parallel
-   `.json`. No XML was used. (Inspected 2026-10-16.)
+1. **An earlier internal proof of concept used YAML as the leading format**, with JSON
+   only as an occasional second representation: 46 YAML files vs. 3 JSON, some catalogs
+   with a parallel `.json`. No XML was used. (Inspected 2026-10-16.)
 2. **The framework repo is already YAML-leading.** The only catalog,
    `catalogs/bs-ki/de/bs-ki-de.yaml`, is YAML; the fetched NIST schemas are JSON
    (ADR-008); `schemas/oscal4rail/` (constraints schema, #3) is JSON Schema.

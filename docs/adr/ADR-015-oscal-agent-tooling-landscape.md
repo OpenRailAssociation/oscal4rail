@@ -27,9 +27,9 @@ dependency/reference or only treats it as a **historical reference**.
 
 Two questions drive this decision:
 
-1. Which existing OSCAL-agent tool, if any, should the downstream GovernanceAgent
-   (a *consumer* of OSCAL4Rail catalogs — out of scope for this framework repo, but the
-   motivating use-case) build on, rather than re-implementing OSCAL plumbing?
+1. Which existing OSCAL-agent tool, if any, should a downstream assessment agent
+   (a *consumer* of OSCAL4Rail catalogs, out of scope for this framework repo, but the
+   motivating use case) build on, rather than re-implementing OSCAL plumbing?
 2. Does any existing tool already cover the OSCAL4Rail differentiators (Layer 2 Rules,
    Layer 3 Change Impact, Regulatory Cascade), which would force a re-scoping of this
    framework (cf. ADR-007 Framework ≠ Content)?
@@ -112,8 +112,8 @@ ground and leave the same gaps:
    single-maintainer, 0-star fork is not an acceptable supply-chain dependency.
 3. **`oscal-compass` → Adopt as the living reference ecosystem.** It is the de-facto
    successor in the field and shares our trestle foundation:
-   - `compliance-trestle-mcp` is the preferred MCP building block for the downstream
-     GovernanceAgent (consumer project), superseding the archived AWS server. This
+   - `compliance-trestle-mcp` is the preferred MCP building block for a downstream
+     assessment agent (consumer project), superseding the archived AWS server. This
      confirms and updates ADR-007's agent-integration choice with verified 2026-10 data.
    - The `agentic-agile-authoring` **OpenAPM/`apm.yml` skill-portability pattern** is
      adopted as a reference for OSCAL4Rail's owner-enablement skills (harness-agnostic
