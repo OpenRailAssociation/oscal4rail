@@ -286,6 +286,34 @@ def publication_violations(data: dict, previous: dict) -> list[str]:
             for cid in missing]
 
 
+def rule_publication_violations(data: dict, previous: dict) -> list[str]:
+    """No rule-id of the previous published rule-set disappears or moves to another control
+    (rules-layer.md section 3, ADR-018: a rule-id is "never reused").
+
+    A rule is retired with its lifecycle `status`, never deleted, as a control is (ADR-022).
+    That an id keeps its *meaning* is the owner's judgement; a tool can only see that the id
+    still exists and still governs the same control. Which version counts as "previous
+    published" is the caller's input, not decided here.
+    """
+    current = {r.get("rule-id"): r for r in ((data.get("rule-set") or {}).get("rules") or []) if isinstance(r, dict)}
+    errors = []
+    for old in ((previous.get("rule-set") or {}).get("rules") or []):
+        rid = old.get("rule-id") if isinstance(old, dict) else None
+        if not isinstance(rid, str):
+            continue
+        new = current.get(rid)
+        if new is None:
+            errors.append(
+                f"[rule {rid}] present in the previous published version but missing; a rule is retired "
+                "with its lifecycle status, never deleted, and its id is never reused (rules-layer.md, ADR-018)")
+        elif new.get("control-id") != old.get("control-id"):
+            errors.append(
+                f"[rule {rid}] governed control '{old.get('control-id')}' in the previous published version and "
+                f"now governs '{new.get('control-id')}'; a rule-id is never reused for another control "
+                "(rules-layer.md, ADR-018)")
+    return errors
+
+
 def reference_language_violations(data: dict) -> list[str]:
     """Value range of the optional `reference-language` metadata prop (ADR-017, points 3 and 4).
 
@@ -839,8 +867,9 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
     against the NIST schema only; the O4R pass is skipped and the skip reported.
     It has no effect on OSCAL4Rail-native roots (rule-set).
 
-    `previous` is the previous published version of a catalog. With `strict`, the
-    O4R pass then also fails if a control id of that version is missing (ADR-022).
+    `previous` is the previous published version of a catalog or a rule-set. With `strict`, the
+    O4R pass then also fails if a control id (catalog, ADR-022) or a rule-id (rule-set) of that
+    version is missing, or if a rule-id now governs another control.
 
     `names` also checks the names of props and parts without an `ns` against the closed name lists
     of the NIST metaschema (ADR-023). Only these lists are checked, and the report says so.
@@ -973,6 +1002,16 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
             # rule-set: add the ADR-018 §10 cross-artifact consistency checks
             if model == "rule-set":
                 o4r_errors = o4r_errors + ruleset_consistency(data, path)
+                if previous is not None:
+                    try:
+                        previous_data = load_data(previous)
+                    except (OSError, ValueError, yaml.YAMLError) as exc:
+                        o4r_errors.append(f"cannot read the previous published version '{previous}': {exc}")
+                    else:
+                        if not isinstance(previous_data, dict) or "rule-set" not in previous_data:
+                            o4r_errors.append(f"the previous published version '{previous}' is not a rule-set")
+                        else:
+                            o4r_errors = o4r_errors + rule_publication_violations(data, previous_data)
                 href = ((data.get("rule-set") or {}).get("catalog-ref") or {}).get("href")
                 cat_path = (path.parent / href).resolve() if href else None
                 if cat_path is not None and cat_path.is_file():
@@ -1170,11 +1209,12 @@ def main(argv: list[str]) -> int:
                     help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
     ap.add_argument("--previous", metavar="FILE",
-                    help="previous published version of the catalog (one catalog file only); with "
-                         "--strict, a control id of that version that is missing is an error (ADR-022)")
+                    help="previous published version of the catalog or rule-set (one file only); with "
+                         "--strict, a control id (catalog, ADR-022) or rule-id (rule-set) of that version "
+                         "that is missing is an error, and so is a rule-id that now governs another control")
     args = ap.parse_args(argv)
     if args.previous and len(args.files) != 1:
-        ap.error("--previous compares one catalog with its previous version; give exactly one file")
+        ap.error("--previous compares one catalog or rule-set with its previous version; give exactly one file")
     if args.previous and not args.strict:
         ap.error("--previous is part of the OSCAL4Rail pass; use it together with --strict")
     previous = Path(args.previous) if args.previous else None

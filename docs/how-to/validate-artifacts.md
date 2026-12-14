@@ -64,6 +64,10 @@ python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
 python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+
+# the same check for a rule set: no rule-id of the previous published version is missing or
+# governs another control (ADR-018)
+python3 tools/validate.py --strict --previous old/example-rules.yaml examples/rules/example-rules.yaml
 ```
 
 **Exit code:** `0` if every file passes; non-zero if any NIST pass fails, or any

@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: 043d10614e686a713cbc40dab877a71155cca3f8c2b30440035b93617e9167c6
+o4rsourcesha256: a3d28944f4beb6b99765ba273f13780d401581300cd14f3081d081bd16cf9de6
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -72,6 +72,10 @@ python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
 python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+
+# the same check for a rule set: no rule-id of the previous published version is missing or
+# governs another control (ADR-018)
+python3 tools/validate.py --strict --previous old/example-rules.yaml examples/rules/example-rules.yaml
 ```
 
 **Exit-Code:** `0`, wenn jede Datei besteht; ungleich null, wenn ein NIST-Pass fehlschlägt oder

@@ -61,6 +61,12 @@ words, the catalog declares what they mean, and the agent reads only the fixed a
 | `deviations` | MAY | conflict-as-data — declaration only, status at L4 |
 | `remarks` | MAY | owner prose, always allowed; never the machine signal |
 
+**Publication.** A `rule-id` is never reused: a rule is retired with its lifecycle `status`
+(§3.1.1), never deleted, and keeps governing the same control. `tools/validate.py --strict
+--previous <previous rule-set>` fails if a `rule-id` of the previous published version is
+missing or governs another control. That an id keeps its *meaning* is the owner's judgement and
+is not checked (contract register entry RUL-02).
+
 ### 3.1 Two modality dimensions (MECE)
 
 Obligation has two independent dimensions — do not conflate them:

@@ -181,9 +181,11 @@ contract-register:
     - tests/test_contracts.py::test_a_rule_needs_rule_id_control_id_modality_and_status
     - tests/test_rules_expressions.py::test_duplicate_rule_id_fails
     - tests/test_contracts.py::test_a_status_label_must_be_declared
-    remarks: Presence, uniqueness and declared labels are enforced; "never reused" across
-      versions is not checked by a tool.
-    issue: '#120'
+    - tests/test_lifecycle.py::test_rule_publication_fails_when_a_previous_rule_id_is_missing
+    - tests/test_lifecycle.py::test_rule_publication_fails_when_a_rule_id_moves_to_another_control
+    remarks: Presence, uniqueness, declared labels and, with --previous, that no rule-id of the
+      previous published version disappears or moves to another control are enforced. That an id
+      keeps its meaning is the owner's judgement and not checked by a tool.
   - id: RUL-03
     source: docs/reference/rules-layer.md
     clause: It MUST NOT read the verbatim statement text, navigate the document tree freely, or call environment/non-deterministic functions
@@ -263,8 +265,9 @@ contract-register:
     status: partial
     tests:
     - tests/test_contracts.py::test_a_rule_needs_rule_id_control_id_modality_and_status
-    remarks: As RUL-02; "never reused" is not checked by a tool.
-    issue: '#120'
+    - tests/test_lifecycle.py::test_rule_publication_fails_when_a_previous_rule_id_is_missing
+    - tests/test_lifecycle.py::test_rule_publication_fails_when_a_rule_id_moves_to_another_control
+    remarks: As RUL-02; the meaning of an id is the owner's judgement and not checked by a tool.
   - id: A18-04
     source: docs/adr/ADR-018-rules-format-oscal-native.md
     clause: '| `status` | lifecycle | MUST | **declared**'
