@@ -61,6 +61,7 @@ example catalogs belongs to the respective governance owner.
 | `oss-structure.md` | explanation | contributors | project structure: layout, governance, releases, communication | outdated: shows the planned incubation structure; to be rewritten against `main` |
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
+| `../catalogs/bs-ki/README.md` | explanation | maintainers, contributors | BS-KI is a historical proof of concept from Hack4Rail: not a reference catalog, not a conformance subject, not maintained here; known deviations | new (2026-12-14) |
 | `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-03, `main@7f6d6bb`) |
 | `how-to/write-good-governance.md` | how-to | governance owners, editors | what makes a requirement clear and checkable: one obligation, defined words, explicit conditions, cascade, change | new (2026-12-09); content to be checked by the maintainers; no German translation yet |
 | `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-03) |

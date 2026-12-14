@@ -41,9 +41,12 @@ the documents for that review, never the content.
 | `catalogs/`, `examples/` | example catalogs, rule-sets, profiles, change reports and assessments |
 | `website/` | the documentation site, generated from `docs/` ([website/README.md](website/README.md)) |
 
-The example catalogs (for example the Swiss passenger-information standard BS-KI) model
-real standards to show the framework at work. They are not official publications of the
-respective standards bodies.
+The example catalogs under `examples/` are synthetic and show the framework at work.
+`catalogs/bs-ki` is different: it carries the Swiss passenger-information standard BS-KI
+as a historical proof of concept from the Hack4Rail challenge. It is not a reference
+catalog, is not maintained by this project and is not an official publication of the
+standards body; see [catalogs/bs-ki/README.md](catalogs/bs-ki/README.md). The commands
+below use it only as sample input.
 
 ## Try it
 

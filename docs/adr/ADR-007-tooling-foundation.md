@@ -34,7 +34,7 @@
 > (`schemas/nist/manifest.json`, [ADR-008](./ADR-008-reproducible-schema-acquisition.md)).
 > The current `compliance-trestle` release **5.2.1** reports "Trestle version v5.2.1 based
 > on OSCAL version 1.2.1" (`trestle version`). Checked with it: `trestle import` and
-> `trestle validate -a` accept the reference catalog BS-KI, the rules example catalog and
+> `trestle validate -a` accept the PoC catalog BS-KI, the rules example catalog and
 > the change report `examples/change/example-change.yaml` (a NIST `mapping-collection`;
 > trestle 5.2.1 ships the Mapping model). Consequences: (a) the authoritative check is the
 > pinned 1.2.3 schema in `tools/validate.py`; a trestle result is a cross-check against

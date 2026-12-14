@@ -13,10 +13,17 @@ model, and mandatory fields.
 > document specifies the *shape* of a catalog. It never prescribes regulatory
 > content. Rule text is authored by the governance owner and carried verbatim.
 
-The conventions below are **derived from a working catalog**, not invented: the
+The conventions below were **observed on a proof of concept**, not invented: the
 Swiss *Nationaler Branchenstandard Kundeninformation* (BS-KI),
 [`catalogs/bs-ki/de/bs-ki-de.yaml`](../../catalogs/bs-ki/de/bs-ki-de.yaml). Every
 rule in this spec cites a verbatim example from that catalog.
+
+BS-KI is a **historical artifact** of the Hack4Rail challenge, built to show that the
+method works. It is **not a reference catalog and not a conformance subject** of the
+framework: the framework does not own the standard, does not maintain the catalog and
+does not bring it into line with this specification. Where the catalog deviates from
+the spec, the spec is right and the catalog stays as it is. See
+[`catalogs/bs-ki/README.md`](../../catalogs/bs-ki/README.md).
 
 Source of the standard itself:
 <https://www.oev-info.ch/de/branchenstandard/nationaler-branchenstandard-kundeninformation>
@@ -627,8 +634,8 @@ Honest status, so the spec does not overstate precision:
 1. **OSCAL version.** `catalogs/bs-ki/de/bs-ki-de.yaml` declares
    `oscal-version: 1.1.3`, while the pinned base (`schemas/nist/manifest.json`,
    ADR-008) targets a 1.2.x release. `schemas/README.md` already records this drift.
-   The catalog’s `oscal-version` must be aligned to the pinned base; tracked
-   separately, not changed by this document.
+   The catalog is a historical PoC and stays unchanged (see above); a catalog that
+   claims to follow this specification declares the pinned version.
 2. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
    it will be declared; the enforcing schema is [#3]. The context dimensions can be
    declared (§6.3) only for catalogs whose class paths all have the same length.
