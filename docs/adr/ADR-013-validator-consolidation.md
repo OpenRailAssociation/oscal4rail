@@ -43,8 +43,8 @@ validator itself ([#5](https://github.com/OpenRailAssociation/oscal4rail/issues/
 3. Models without an O4R schema today: `assessment-results`, `component-definition`,
    `mapping`.
 4. The pinned OSCAL version is the single source of truth in
-   `schemas/nist/manifest.json` (`oscal_version: 1.2.3`); ADR-008 requires an artifact's
-   `oscal-version` to match it.
+   `schemas/nist/manifest.json` (`oscal_version: 1.2.3`); every artifact is validated against it.
+   An artifact declares its own `oscal-version` (Decision point 3).
 
 ## Decision
 
@@ -57,9 +57,13 @@ A single consolidated `tools/validate` with the following behaviour:
    O4R pass is **skipped**, not failed. The skip is **recorded in the report** so coverage
    gaps are observable (no silent drift). A skip keeps the exit code at `0`.
 3. **`oscal-version` compared against the pinned tag** (ADR-008), read from
-   `schemas/nist/manifest.json`: **reported, not enforced** in this version (see
-   "Consciously deferred" below). A mismatch is a recorded report finding; it does **not**
-   fail the run.
+   `schemas/nist/manifest.json`: **reported, not enforced, by decision (#124)**.
+   The `oscal-version` is declared per catalog, not per control, and catalogs of a cascade may be
+   written for different OSCAL versions: an upstream catalog of another owner keeps the version it
+   was published in (for example the BSI Grundschutz++ catalogs declare 1.1.3), while the framework
+   validates against the pinned schema. A mismatch is a recorded report finding; it does **not**
+   fail the run, also not under `--strict`. If an artifact uses a construct that the pinned schema
+   does not know, it fails the NIST pass for that reason.
 4. **Report beside the validated file**, in **both** Markdown (human-readable) and YAML
    (machine-/agent-readable), generated from one run: `<file>.validation.md` and
    `<file>.validation.yaml` in the same directory as the validated artifact.
@@ -72,12 +76,6 @@ A single consolidated `tools/validate` with the following behaviour:
 
 ### Consciously deferred to a future release
 
-- **Hard `oscal-version` enforcement.** The pinned-version match (ADR-008) is reported, not
-  enforced. Reason: the only in-repo test catalog, `bs-ki-de.yaml`, still declares
-  `oscal-version: 1.1.3` while the manifest pins `1.2.3`. BS-KI will be revised anyway once
-  the Catalog Railway Profile schema is final. Bumping it now, then again later, is wasted
-  work. We keep the mismatch visible in the report and defer hard enforcement until the
-  catalog is updated against the final schema.
 - **`--require-o4r` (strict coverage mode).** A flag that turns a skipped O4R pass into a
   failure is out of scope here. For now, models without an O4R schema pass with a recorded
   skip. Tracked for a future release in

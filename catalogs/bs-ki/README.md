@@ -32,12 +32,12 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Known deviations from the current specification
 
-Recorded so that nobody mistakes them for defects to be fixed here. Both are
-**not corrected on purpose**.
+Recorded so that nobody mistakes it for a defect to be fixed here. It is **not corrected on
+purpose**. The declared `oscal-version: 1.1.3` is not a deviation: the version is declared per
+catalog and may differ from the pinned 1.2.3 ([ADR-013](../../docs/adr/ADR-013-validator-consolidation.md)).
 
 | Deviation | Detail |
 |-----------|--------|
-| `oscal-version: 1.1.3` | The pinned base is 1.2.3 ([ADR-008](../../docs/adr/ADR-008-reproducible-schema-acquisition.md)). |
 | Metadata props without `ns` | `country`, `language`, `source-url`, `source-document`, `source-version` and `source-date` carry no `ns`. The NIST OSCAL metaschema (v1.2.1, `oscal_metadata_metaschema.xml`, constraint `oscal-metadata-prop-name-values`) allows only `keywords` for metadata props without `ns`. Read from the metaschema source; **not verified with `oscal-cli`** ([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)). |
 
 ## Consequences for the tooling

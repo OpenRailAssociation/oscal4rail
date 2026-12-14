@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: a3d28944f4beb6b99765ba273f13780d401581300cd14f3081d081bd16cf9de6
+o4rsourcesha256: 58a38daddab5f0bc9cf09df9097ebdcbd37f60ba492a85175f4b2ed5baa7ba6a
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -53,7 +53,9 @@ python3 tools/validate.py --strict --foreign examples/upstream/bsi/_fetched/*-ca
 ```
 
 Der Validator vergleicht außerdem die `oscal-version` des Artefakts mit dem gepinnten Tag. Das
-wird berichtet, nicht erzwungen (ADR-013). Ein Mismatch ist ein Finding im Report, kein Fehlschlag.
+wird berichtet, nicht erzwungen (ADR-013). Ein Mismatch ist ein Finding im Report, kein Fehlschlag. Die Version wird je Catalog deklariert und
+darf sich zwischen Catalogs unterscheiden, etwa wenn eine Kaskade einen Upstream-Catalog referenziert,
+der für eine andere OSCAL-Version geschrieben wurde.
 
 ## Verwendung {#usage}
 

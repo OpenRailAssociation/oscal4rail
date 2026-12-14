@@ -45,7 +45,8 @@ python3 tools/validate.py --strict --foreign examples/upstream/bsi/_fetched/*-ca
 
 The validator also compares the artifact's `oscal-version` against the pinned
 tag. This is reported, not enforced (ADR-013). A mismatch is a report finding,
-not a failure.
+not a failure. The version is declared per catalog and may differ between catalogs, for
+example when a cascade references an upstream catalog written for another OSCAL version.
 
 ## Usage
 

@@ -601,7 +601,6 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | TD-1 | No automated cross-language consistency | – | Medium | Future: OSCAL Control Mapping |
 | TD-2 | No artifact-validation CI pipeline yet | – | Low | Planned GitHub Actions workflow (issue #14); consolidated validator ready ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
 | TD-3 | `oscal-cli convert` YAML↔JSON↔XML roundtrip not yet verified end-to-end in this repo | – | Low | Verify and wire into CI ([ADR-012](adr/ADR-012-canonical-serialization.md), #5/#14) |
-| TD-4 | Hard `oscal-version` enforcement deferred; currently reported, not enforced | – | Low | BS-KI (`1.1.3`) to be revised against final Catalog Railway Profile, then enforce ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
 | TD-5 | Version-equality check across layers not yet implemented in the validator | – | Medium | Implement in `oscal4rail validate`, enforce in CI as hard failure ([ADR-014](adr/ADR-014-rules-layer-placement.md), #5/#14) |
 | TD-6 | Rules-Layer format | – | Resolved | Format selected and specified OSCAL-native ([ADR-016](adr/ADR-016-rules-format-decision-criteria.md) grid, [ADR-018](adr/ADR-018-rules-format-oscal-native.md) spec) |
 | TD-7 | ADR-009/010/011 still in Draft (Proposed) | – | Low | Elaborate and move to Accepted as the metadata/authority/index work matures |

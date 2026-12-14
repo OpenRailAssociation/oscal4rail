@@ -78,7 +78,10 @@ ever unavailable or a from-source verification is needed.
 - The target tag is at **one** place (manifest: tag + SHA256 per model) — Single Source of Truth.
 - A version upgrade is a conscious, traceable commit (bump tag, update checksums,
   run Change Engine against own catalogs).
-- The `oscal-version` field in O4R artifacts must match the pinned tag (validation in WP2).
+- The `oscal-version` field is the artifact's own declaration, one per catalog. It need not equal the
+  pinned tag: catalogs of a cascade may be written for different OSCAL versions (an upstream catalog of
+  another owner keeps its version). The validator checks every artifact against the pinned schema and
+  reports a deviation (ADR-013).
 - CI validates against the pinned version always.
 
 ## Consequences
@@ -98,7 +101,7 @@ ever unavailable or a from-source verification is needed.
 1. WP1: Implement `tools/fetch-oscal-schemas` (path A) incl. SHA256 manifest for `v1.2.3`.
 2. WP1: Separate `schemas/nist/` (fetched) and `schemas/oscal4rail/` (constraints); replace old
    `schemas/oscal-*.json` (1.1.3).
-3. WP2: Validator checks `oscal-version` consistency against pinned tag.
+3. WP2: Validator reports the declared `oscal-version` against the pinned tag (reported, not enforced, ADR-013).
 4. Document `make schemas`-fallback in `docs/how-to/`.
 
 ## References

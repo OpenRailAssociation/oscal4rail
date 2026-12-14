@@ -178,6 +178,12 @@ requires, with the `ns` that the BS-KI file predates):
       value: 2026-01
 ```
 
+**OSCAL version.** `metadata/oscal-version` is a NIST field, declared per catalog. It need not equal
+the version the framework pins ([ADR-008](../adr/ADR-008-reproducible-schema-acquisition.md)): catalogs of
+a cascade may be written for different OSCAL versions, and an upstream catalog of another owner keeps the
+version it was published in. The validator checks every catalog against the pinned schema and reports
+a different declared version without failing the run ([ADR-013](../adr/ADR-013-validator-consolidation.md)).
+
 ### 4.2 Control-level prop (`control/props`)
 
 | prop `name` | Required | Meaning |
@@ -659,17 +665,12 @@ milestone, not built here:
 
 Honest status, so the spec does not overstate precision:
 
-1. **OSCAL version.** `catalogs/bs-ki/de/bs-ki-de.yaml` declares
-   `oscal-version: 1.1.3`, while the pinned base (`schemas/nist/manifest.json`,
-   ADR-008) targets a 1.2.x release. `schemas/README.md` already records this drift.
-   The catalog is a historical PoC and stays unchanged (see above); a catalog that
-   claims to follow this specification declares the pinned version.
-2. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
+1. **Obligation vocabulary** is observed, not yet declared. §6.1/§6.3 define *where*
    it will be declared; the enforcing schema is [#3]. The context dimensions can be
    declared (§6.3) only for catalogs whose class paths all have the same length.
-3. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
+2. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
-4. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
+3. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
 
 ---
 
