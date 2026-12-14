@@ -34,10 +34,13 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "DE"
       - name: language
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "en"
       - name: source-document
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "example-it-guideline"
   groups:
     - id: itg-1
@@ -52,11 +55,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "1.1"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -77,11 +83,15 @@ What the parts mean:
 - **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
   every control are mandatory OSCAL4Rail props. For a catalog written as code,
   `source-document` names the guideline the catalog publishes.
+- **`ns`** on each of these props is the OSCAL4Rail namespace. NIST allows only a short,
+  closed list of prop names without a namespace (`label`, `sort-id`, `alt-identifier` and a
+  few more); every other name needs an `ns`. `validate.py --nist-names` checks it
+  ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)).
 
 ## Step 3: Validate
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 # ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
 ```
 
@@ -126,8 +136,10 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "1.2"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "mandatory"
               class: "system.production"
 ```
@@ -135,7 +147,7 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
 Validate again, then compare the two versions:
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 

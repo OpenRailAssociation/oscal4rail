@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 |---|---|
 | **ADR number** | 023 |
 | **Status** | Accepted |
-| **Summary of the decision** | The closed lists of names that the NIST metaschema allows for props and parts without an `ns` are derived from the metaschema modules of the pinned OSCAL release (release assets, SHA-256, ADR-008), never typed in. A deterministic extractor writes them to a checked-in table, and the NIST pass of the validator enforces it; the report says that only this constraint class is checked. The framework does not depend on third-party tooling, and it uses and re-evaluates an official NIST way to evaluate the constraints as soon as NIST provides one. It does not decide which OSCAL4Rail props live under the OSCAL4Rail `ns` ([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)). |
+| **Summary of the decision** | The closed lists of names that the NIST metaschema allows for props and parts without an `ns` are derived from the metaschema modules of the pinned OSCAL release (release assets, SHA-256, ADR-008), never typed in. A deterministic extractor writes them to a checked-in table, and the NIST pass of the validator enforces it; the report says that only this constraint class is checked. The framework does not depend on third-party tooling, and it uses and re-evaluates an official NIST way to evaluate the constraints as soon as NIST provides one. The check is part of the CI gate for the framework's own artifacts, whose props and part names therefore live under the OSCAL4Rail `ns` ([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)). |
 | **Relations** | refines [ADR-008](./ADR-008-reproducible-schema-acquisition.md); refines [ADR-013](./ADR-013-validator-consolidation.md) |
 | **Affected** | `tools/validate.py` (NIST pass), `tools/fetch_oscal_schemas.py`, `schemas/nist/`, `docs/reference/catalog-format.md` §5 |
 | **Deciders** | Jens Grote |
@@ -63,11 +63,15 @@ a pull request to pass, and its absence is no gap in the gate. Reason: the extra
 with a conforming processor is not verified (C2); the run closes that gap without making the
 project depend on a runtime.
 
-**D7. This ADR provides the mechanism, not the namespace decision.** Which of the framework's
-own props and part names move under the OSCAL4Rail `ns` is decided in #122. Until then the
-rule is not switched on for the framework artifacts. Reason: the specification contradicts
-itself on this point (`catalog-format.md` §4 and §5, C5); the checking mechanism does not
-depend on how that is resolved.
+**D7. The framework checks its own artifacts, and their names live under the OSCAL4Rail `ns`.**
+The check runs in the CI gate and in `tests/test_versioned_artifacts.py` for every versioned
+catalog and example except `catalogs/bs-ki`. The props and part names of the framework that NIST
+does not define (`country`, `language`, `source-document`, `source-chapter`, `applicability`,
+`reference-language`, `assessment-criteria`) carry the OSCAL4Rail `ns`. Reason: the specification
+contradicted itself on this point (`catalog-format.md` §4 and §5, C5); the NIST lists leave no
+other conforming form, and a framework that asks for valid NIST OSCAL has to meet it itself. The
+check stays an opt-in flag of the validator, so an adopting organisation decides when to apply it
+to its own catalogs.
 
 ## Context and problem
 
@@ -110,8 +114,7 @@ not a conformance subject): 42 props and 1 part name (`assessment-criteria`), in
 catalogs (`country`, `language`, `source-document`, `source-chapter`, `applicability`,
 `reference-language`). The props of the change report (`mapping-collection`) are not affected:
 the pinned mapping modules contain no name list for props. The tools and specifications define
-such names themselves (`catalog-format.md` §4). Whether they move under the OSCAL4Rail `ns` is
-decided in #122, not here.
+such names themselves (`catalog-format.md` §4). They moved under the OSCAL4Rail `ns` (D7, #122).
 
 **C6. The reference processor is NIST's.** NIST's `oscal-cli` evaluates the metaschema
 constraints. Its last NIST release (1.0.3, 2024-02-02) predates OSCAL 1.2.x (not verified
@@ -198,13 +201,13 @@ Reading and limits:
 ## Consequences
 
 **Specifications.** `catalog-format.md` §5 states the rule "all extensions live under an `ns`"
-with a status note until #122 is decided. Once switched on, it becomes a normative clause (with
-an entry in `docs/contract-register.yaml`). ADR-008 and ADR-013 gain a `refined-by` relation.
+with a status note until #122 is decided. The rule is a normative clause
+(contract register entry CAT-18). ADR-008 and ADR-013 gain a `refined-by` relation.
 
 **Tools and tests.** New: the modules in `schemas/nist/`, an extractor, the generated table, a
 validator check and tests (extractor against a fixture, table up to date, check on a positive
 and a negative example). `tools/fetch_oscal_schemas.py` and the manifest extend to the modules.
-Not enforced yet; tracked in #122.
+Enforced for the framework's artifacts by the CI gate; contract register entry CAT-18 (partial: opt-in flag, closed name lists only).
 
 **arc42 and other documents.** arc42 §9 (row for this ADR), the decisions table next to "Schema
 acquisition", and the validator description. A note in `schemas/README.md` on what the NIST

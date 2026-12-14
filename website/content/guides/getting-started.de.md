@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: 5b78c150ec4c2a637f2e8296503fd380afcc282eeb275a4eb8565ae7cb59742a
+o4rsourcesha256: da96597c82dad0bf3369b198a5578d45a084739e6c237a712421c432fa5b061a
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -44,10 +44,13 @@ catalog:
     oscal-version: "1.2.3"
     props:
       - name: country
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "DE"
       - name: language
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "en"
       - name: source-document
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: "example-it-guideline"
   groups:
     - id: itg-1
@@ -62,11 +65,14 @@ catalog:
                 The log must record who accessed the system, when, and which action was taken.
           props:
             - name: source-chapter
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "1.1"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "mandatory"
               class: "system.production"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "recommended"
               class: "system.test"
 ```
@@ -88,11 +94,15 @@ Was die Teile bedeuten:
 - **`country`, `language`, `source-document`** in den Metadaten und **`source-chapter`** an
   jedem Control sind Pflicht-Props von OSCAL4Rail. Bei einem als Code geschriebenen Catalog
   nennt `source-document` die Guideline, die der Catalog veröffentlicht.
+- **`ns`** an jedem dieser Props ist der OSCAL4Rail-Namespace. NIST erlaubt ohne Namespace nur
+  eine kurze, geschlossene Liste von Prop-Namen (`label`, `sort-id`, `alt-identifier` und
+  wenige weitere); jeder andere Name braucht einen `ns`. `validate.py --nist-names` prüft das
+  ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)).
 
 ## Schritt 3: Validieren {#step-3-validate}
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 # ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
 ```
 
@@ -137,8 +147,10 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
                 Accounts that are no longer needed must be removed.
           props:
             - name: source-chapter
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "1.2"
             - name: applicability
+              ns: https://github.com/OpenRailAssociation/oscal4rail/ns
               value: "mandatory"
               class: "system.production"
 ```
@@ -146,7 +158,7 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
 Validieren Sie erneut und vergleichen Sie dann die beiden Versionen:
 
 ```bash
-python3 tools/validate.py --strict --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 

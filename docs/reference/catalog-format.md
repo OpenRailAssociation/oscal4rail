@@ -46,6 +46,9 @@ Railway conventions are expressed **only** through mechanisms NIST already provi
 | Provenance | `metadata/props` and `control/props[name="source-chapter"]` |
 | Language / country | `metadata/props[name="language" | "country"]` |
 
+The props in this table that NIST does not define (`applicability`, `source-chapter`,
+`language`, `country`) carry the OSCAL4Rail namespace (`ns`), see §4 and §5.
+
 OSCAL4Rail does **not** fork NIST and does **not** add new top-level fields. The
 additive constraints are validated by a separate OSCAL4Rail constraints schema
 (see [#3](https://github.com/OpenRailAssociation/oscal4rail/issues/3)); this spec is
@@ -89,6 +92,7 @@ a tool cross-check that IDs were derived from chapters, not reassigned by hand.
   - id: bs-ki-2.1
     props:
     - name: source-chapter
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: '2.1'            # equals the chapter part of the ID
 ```
 
@@ -133,6 +137,13 @@ control. Interpretation, guidance, and “how to comply” belong to other layer
 NIST does not require provenance for governance use. OSCAL4Rail does, so that every
 statement can be traced back to its exact source and verified by the owner.
 
+These props are not NIST names. NIST allows only a short, closed list of prop names without a
+namespace (for example `keywords` in the metadata, `label`, `sort-id` and `alt-identifier` on
+controls); the lists are generated from the pinned metaschema in `schemas/nist/name-lists.json`
+([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md)). Every prop of this section
+therefore carries the OSCAL4Rail namespace `https://github.com/OpenRailAssociation/oscal4rail/ns`
+in its `ns` field (§5).
+
 ### 4.1 Catalog metadata props (`catalog/metadata/props`)
 
 | prop `name` | Required | Meaning | BS-KI value (verbatim) |
@@ -145,17 +156,21 @@ statement can be traced back to its exact source and verified by the owner.
 | `source-version` | recommended | Version label used by the source | `'1.0'` |
 | `source-date` | recommended | Publication date of the source | `2026-01` |
 
-**Verbatim example:**
+**Example** (the values are those of BS-KI; the props are written as this specification
+requires, with the `ns` that the BS-KI file predates):
 
 ```yaml
   metadata:
     title: Nationaler Branchenstandard Kundeninformation (BS-KI)
     props:
     - name: country
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: CH
     - name: language
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: de
     - name: source-document
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: BS-KI_DE.pdf
     - name: source-version
       value: '1.0'
@@ -194,6 +209,9 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 | **Jurisdiction** | `…/ns/jurisdiction/<country-code>` | Owner SSOT (generated) | Country/regime-specific props and enums: `theme-maingroup`, `theme-subgroup`, `legal-space`, `scope-structure` |
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
+The mandatory props of §4 and the applicability props of §6 are in the core namespace
+(`…/ns` is `https://github.com/OpenRailAssociation/oscal4rail/ns`).
+
 **The organization-specific block.** The `org/<org-id>` layer is where a specific
 undertaking, infrastructure manager, or vendor places its own fields. Per ADR-009:
 
@@ -212,7 +230,8 @@ framework MUST NOT author or silently extend an owner’s org-specific vocabular
 **Invariant (target state).** Core props are mandatory on every catalog. Jurisdiction
 and org props are optional at the framework level and become mandatory only when the
 corresponding profile is selected. No extension may collide with a NIST field name;
-all extensions live under an `ns`.
+all extensions live under an `ns`. A prop or part whose name NIST does not define for its
+context **MUST** carry an `ns`.
 
 > **Status: the core-props clause is not yet in force**
 > ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
@@ -225,8 +244,10 @@ all extensions live under an `ns`.
 > are to carry them. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
 > lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
 > layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
-> The rule "no extension may collide with a NIST field name; all extensions live under an
-> `ns`" applies already; no tool enforces it yet.
+> The rule that every extension lives under an `ns` is in force and checked by
+> `tools/validate.py --nist-names` ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md));
+> the CI gate runs it on every versioned catalog and example except `catalogs/bs-ki`
+> (contract register entry CAT-18).
 
 ---
 
@@ -245,19 +266,24 @@ contexts):
 ```yaml
     props:
     - name: applicability
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: verbindlich
       class: haltestelle.bahn
       remarks: v e – verbindlich (abgeltungsberechtigt), empfohlen (eigenwirtschaftlich)
     - name: applicability
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: empfohlen
       class: haltestelle.bus-tram-metro
     - name: applicability
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: empfohlen
       class: haltestelle.schiff
     - name: applicability
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: empfohlen
       class: haltestelle.seilbahn
     - name: applicability
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: verbindlich
       class: fahrzeug-innen.bahn
 ```
@@ -407,6 +433,7 @@ objects; neither is derived from the other, and no tool checks whether they fit 
     title: Example of a retired requirement
     props:
     - name: source-chapter
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: '1.3'
     - name: status
       value: withdrawn
@@ -579,6 +606,7 @@ Sibling language files reference each other through NIST `metadata/links`. The
   metadata:
     props:
     - name: language
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: fr
     links:
     - rel: alternate

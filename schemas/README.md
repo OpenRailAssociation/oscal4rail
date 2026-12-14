@@ -53,8 +53,9 @@ python3 tools/validate.py --nist-names FILE    # also check the names against th
 ```
 
 `--nist-names` checks **only** the closed name lists; the report states how many of the metaschema
-constraints that covers. It is off by default until the namespace question of
-[#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122) is decided.
+constraints that covers. It is an opt-in flag; the CI gate of this repository runs it on every
+versioned catalog and example except `catalogs/bs-ki`
+([#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)).
 
 ## `oscal4rail/` — additive constraint schemas
 

@@ -465,6 +465,7 @@ Every rule specifies its obligation per channel × transport mode as OSCAL `prop
 
 ```yaml
 - name: applicability
+  ns: https://github.com/OpenRailAssociation/oscal4rail/ns
   value: verbindlich | empfohlen | nicht-relevant
   class: <channel>.<transport-mode>
   remarks: "optional: v e distinction abgeltungsberechtigt vs. eigenwirtschaftlich"
