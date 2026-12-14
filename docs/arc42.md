@@ -86,9 +86,10 @@ Layers 2 (Rules) and 3 (Change Impact) are generic and reusable for other sector
 | G-7 | Applicability logic (Rules Layer): determine which controls apply in which context |
 | G-8 | Change Impact: structured notifications when regulations are updated, with impact propagation across cascade levels |
 | G-9 | Assessment: compliance verification by AI agents and human reviewers |
-| G-10 | Extensibility across domains: vehicles, infrastructure, procurement, maintenance, passenger information |
+| G-10 | Extensibility across domains: vehicles, infrastructure, procurement, maintenance, passenger information. IT governance is the first step; the other domains follow, see [motivation](motivation.md) |
 | G-11 | Multimodal: rail, bus, tram, cable cars, ships |
 | G-12 | Multilingual support (DE/FR/IT/EN) |
+| G-13 | Framework, not content: the machine-readable catalogs are provided by the owners who issue the rules, not by the project ([ADR-007](adr/ADR-007-tooling-foundation.md)) |
 
 ### 1.3 Stakeholders
 

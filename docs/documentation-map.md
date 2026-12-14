@@ -62,6 +62,7 @@ example catalogs belongs to the respective governance owner.
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
 | `tutorials/getting-started.md` | tutorial | newcomers | first catalog written as code: validate, review document, change report | current (run 2026-12-03, `main@7f6d6bb`) |
+| `how-to/write-good-governance.md` | how-to | governance owners, editors | what makes a requirement clear and checkable: one obligation, defined words, explicit conditions, cascade, change | new (2026-12-09); content to be checked by the maintainers; no German translation yet |
 | `how-to/adopt-in-your-organisation.md` | how-to | organisations introducing OSCAL4Rail | own repository, pinned framework, own namespace, profile, CI checks | current (run 2026-12-03) |
 | `how-to/author-a-catalog.md` | how-to | governance owners, editors | code-first authoring, assistant limits, review and approval, publication | current (run 2026-12-02; tools used are unchanged in behaviour by v0.9) |
 | `how-to/make-rules-machine-evaluable.md` | how-to | governance owners, editors | split prose into rules; means of compliance (AMC link); self-check of machine-evaluability | current (run 2026-12-03) |
