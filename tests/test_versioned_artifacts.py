@@ -59,9 +59,11 @@ def test_not_conformance_subjects_stay_versioned_and_are_excluded():
 
 @pytest.mark.parametrize("relpath", _versioned_artifacts())
 def test_versioned_artifact_passes_strict(relpath):
-    result = validate.validate_file(REPO / relpath, strict=True)
+    result = validate.validate_file(REPO / relpath, strict=True, names=True)
     assert result["nist_pass"]["status"] in ("pass", "skipped"), result["nist_pass"]["errors"]
     assert result["o4r_pass"]["status"] in ("pass", "skipped"), result["o4r_pass"]["errors"]
+    # the names of props and parts follow the closed NIST name lists (ADR-023, #122)
+    assert result["nist_names"]["status"] in ("pass", "skipped"), result["nist_names"]["errors"]
     assert result["ok"] is True
     assert result["nist_pass"]["skipped_constraints"] == {}
     assert result["o4r_pass"]["skipped_constraints"] == {}

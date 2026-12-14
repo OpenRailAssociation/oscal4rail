@@ -43,10 +43,11 @@ jobs:
       # catalogs/bs-ki is a historical proof of concept and not a conformance subject
       # (catalogs/bs-ki/README.md); it stays versioned but is not held to --strict.
       # The same exclusion is in tests/test_versioned_artifacts.py.
-      - name: Validate every versioned catalog and example (NIST + OSCAL4Rail)
+      # --nist-names: the names of props and parts follow the closed NIST name lists (ADR-023, #122).
+      - name: Validate every versioned catalog and example (NIST + OSCAL4Rail + NIST name lists)
         run: |
           git ls-files 'catalogs/*.yaml' 'examples/*.yaml' ':(exclude)catalogs/bs-ki/*' \
-            | xargs python tools/validate.py --strict --report none
+            | xargs python tools/validate.py --strict --nist-names --report none
       - name: Run the tests
         run: python -m pytest -q
 

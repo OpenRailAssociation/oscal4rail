@@ -81,6 +81,8 @@ def test_the_resolved_statement_is_the_upstream_text_verbatim(resolve, name):
 
 def test_the_resolved_control_carries_its_classification(resolve):
     control = resolve("profile-b.yaml")["ex-1.1"]
-    classification = {p.name: p.value for p in control.props or [] if str(p.ns) == O4R}
+    # the catalog's own props (source-chapter, applicability) live in the same namespace
+    names = {"rule-id", "modality", "binding", "rank", "polarity", "tailorable"}
+    classification = {p.name: p.value for p in control.props or [] if str(p.ns) == O4R and p.name in names}
     assert classification == {"rule-id": "ex-1.1", "modality": "binding", "binding": "true", "rank": "1",
                               "polarity": "required", "tailorable": "false"}

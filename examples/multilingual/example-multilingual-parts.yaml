@@ -22,13 +22,17 @@ catalog:
     oscal-version: 1.2.3
     props:
     - name: country
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: XX
     - name: language
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: de
       remarks: Primary language of titles; per-language prose is tagged on each statement part.
     - name: language
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: fr
     - name: source-document
+      ns: https://github.com/OpenRailAssociation/oscal4rail/ns
       value: EXAMPLE_MULTILINGUAL.pdf
   groups:
   - id: example-1
@@ -40,13 +44,16 @@ catalog:
       - name: statement
         props:
         - name: language
+          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
           value: de
         prose: Die aktuelle Uhrzeit ist an der Haltestelle darzustellen. (Synthetischer Platzhaltertext.)
       - name: statement
         props:
         - name: language
+          ns: https://github.com/OpenRailAssociation/oscal4rail/ns
           value: fr
         prose: "L'heure actuelle doit être affichée à l'arrêt. (Texte d'espace réservé synthétique.)"
       props:
       - name: source-chapter
+        ns: https://github.com/OpenRailAssociation/oscal4rail/ns
         value: '1.1'
