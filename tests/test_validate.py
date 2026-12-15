@@ -7,8 +7,9 @@ import validate
 
 # Versioned artifacts that pass both passes on `main`. The examples that do not yet
 # pass --strict are tracked in #68 and are deliberately not listed here.
+# catalogs/bs-ki is not a conformance subject (tests/test_versioned_artifacts.py) and lacks the
+# owner-declared core prop cascade-level (ADR-025 D6); it is not listed.
 STRICT_CLEAN = [
-    "catalogs/bs-ki/de/bs-ki-de.yaml",
     "examples/rules/example-catalog.yaml",
     "examples/rules/example-rules.yaml",
     "examples/change/example-change.yaml",

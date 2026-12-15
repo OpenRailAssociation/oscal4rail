@@ -29,6 +29,9 @@ catalog:
     - name: source-document
       ns: https://oscal4rail.openrailassociation.org/ns
       value: illustrative — not a real regulation
+    - name: cascade-level
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: company
     remarks: >-
       Illustrative, self-contained example catalog for the Assessment Layer (L4) walking
       skeleton (issue #27). Framework uses OSCAL 1.2.3 (ADR-008). Text is illustrative,

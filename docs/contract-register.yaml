@@ -169,6 +169,25 @@ contract-register:
     - tests/test_validate_alternate_links.py::test_a_link_to_a_catalog_in_the_same_language_is_a_finding
     - tests/test_validate_alternate_links.py::test_a_target_that_is_not_a_catalog_is_a_finding
     - tests/test_validate_alternate_links.py::test_a_link_to_the_catalog_itself_is_a_finding
+  - id: CAT-21
+    source: docs/reference/catalog-format.md
+    clause: A catalog **MUST** carry the core prop `cascade-level`, with a value of the `cascade-level` vocabulary
+    enforced-by: oscal4rail-catalog-constraints.schema.json (prop-cascade-level, metadata-prop)
+    status: enforced
+    tests:
+    - tests/test_validate_catalog_invariants.py::test_a_catalog_without_cascade_level_fails
+    - tests/test_validate_catalog_invariants.py::test_cascade_level_takes_a_value_of_the_vocabulary
+    remarks: catalogs/bs-ki does not carry it (not a conformance subject, tests/test_versioned_artifacts.py);
+      its value is the owner's declaration (ADR-007, ADR-025 D6).
+  - id: CAT-22
+    source: docs/reference/catalog-format.md
+    clause: 'if present, its value **MUST** be one of `experimental`, `deprecated`, `superseded`, `withdrawn`'
+    enforced-by: oscal4rail-catalog-constraints.schema.json (metadata-prop)
+    status: enforced
+    tests:
+    - tests/test_validate_catalog_invariants.py::test_lifecycle_status_takes_one_of_the_four_values
+    - tests/test_validate_catalog_invariants.py::test_lifecycle_status_rejects_other_values
+    - tests/test_validate_catalog_invariants.py::test_a_catalog_without_lifecycle_status_is_current_and_passes
   # --- assessment-format.md ---------------------------------------------------------
   - id: ASM-01
     source: docs/reference/assessment-format.md

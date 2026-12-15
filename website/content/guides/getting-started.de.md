@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: ded2c096fb9cfe598d2b28005531185feb4c4ce6fd1ffb1c33d2fe88e1852ed2
+o4rsourcesha256: c77e50b14a0ec0a838dc517178c96dae856205071694cb3b8e4198b2d63f79bd
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -52,6 +52,9 @@ catalog:
       - name: source-document
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: cascade-level
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "company"
       - name: applicability-dimension
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "scope"
@@ -105,6 +108,12 @@ Was die Teile bedeuten:
 - **`country`, `language`, `source-document`** in den Metadaten und **`source-chapter`** an
   jedem Control sind Pflicht-Props von OSCAL4Rail. Bei einem als Code geschriebenen Catalog
   nennt `source-document` die Guideline, die der Catalog veröffentlicht.
+- **`cascade-level`** ist ebenfalls Pflicht: die Ebene der regulatorischen Kaskade, zu der der
+  Catalog gehört, hier `company` für eine eigene Guideline der Organisation. Es ist Ihre
+  Angabe, einer der Werte `international`, `eu`, `national`, `agency`, `industry`, `company`,
+  `system` ([Catalog-Format §5](../reference/catalog-format.md)). Solange ein Catalog aktuell
+  ist, trägt er keinen Status-Prop; `lifecycle-status` kommt erst hinzu, wenn er zum Beispiel
+  zurückgezogen wird.
 - **`ns`** an jedem dieser Props ist der OSCAL4Rail-Namespace. NIST erlaubt ohne Namespace nur
   eine kurze, geschlossene Liste von Prop-Namen (`label`, `sort-id`, `alt-identifier` und
   wenige weitere); jeder andere Name braucht einen `ns`. `validate.py --nist-names` prüft das

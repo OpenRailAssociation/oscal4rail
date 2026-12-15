@@ -15,6 +15,9 @@ catalog:
     - name: source-document
       ns: https://oscal4rail.openrailassociation.org/ns
       value: illustrative — not a real regulation
+    - name: cascade-level
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: company
     - name: applicability-dimension
       ns: https://oscal4rail.openrailassociation.org/ns
       value: location

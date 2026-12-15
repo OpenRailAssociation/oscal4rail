@@ -62,8 +62,8 @@ uses **one canonical serialization and generates the others** — see
 
 ### Required fields
 
-The OSCAL4Rail constraints (`tools/validate.py --strict`) require `country`, `language`
-and `source-document` in the catalog metadata, and a `statement` part and a
+The OSCAL4Rail constraints (`tools/validate.py --strict`) require `country`, `language`,
+`source-document` and `cascade-level` in the catalog metadata, and a `statement` part and a
 `source-chapter` prop on every control:
 
 ```yaml
@@ -79,6 +79,9 @@ catalog:
       - name: source-document
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "source-file.pdf"
+      - name: cascade-level                 # declared by the owner of the regulation
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "industry"
   groups:
     - id: bs-ki-2
       controls:

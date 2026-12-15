@@ -42,6 +42,9 @@ catalog:
       - name: source-document
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "example-it-guideline"
+      - name: cascade-level
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: "company"
       - name: applicability-dimension
         ns: https://oscal4rail.openrailassociation.org/ns
         value: "scope"
@@ -94,6 +97,11 @@ What the parts mean:
 - **`country`, `language`, `source-document`** in the metadata and **`source-chapter`** on
   every control are mandatory OSCAL4Rail props. For a catalog written as code,
   `source-document` names the guideline the catalog publishes.
+- **`cascade-level`** is mandatory too: the level of the regulatory cascade the catalog
+  belongs to, here `company` for an organisation's own guideline. It is your declaration,
+  one of `international`, `eu`, `national`, `agency`, `industry`, `company`, `system`
+  ([catalog format §5](../reference/catalog-format.md)). A catalog has no status prop
+  while it is current; `lifecycle-status` is added only when it is, for example, withdrawn.
 - **`ns`** on each of these props is the OSCAL4Rail namespace. NIST allows only a short,
   closed list of prop names without a namespace (`label`, `sort-id`, `alt-identifier` and a
   few more); every other name needs an `ns`. `validate.py --nist-names` checks it

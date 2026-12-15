@@ -32,6 +32,9 @@ catalog:
     - name: source-document
       ns: https://oscal4rail.openrailassociation.org/ns
       value: EXAMPLE_DE.pdf
+    - name: cascade-level
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: company
     links:
     - rel: alternate
       href: ./example-fr.yaml

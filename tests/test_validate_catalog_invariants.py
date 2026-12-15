@@ -27,8 +27,11 @@ def _child(cid="ex-1.1.1", chapter="1.1.1", prose="Child statement."):
 
 
 def test_reference_catalog_satisfies_the_invariants(repo):
+    # BS-KI lacks the core prop cascade-level (ADR-025 D6); its value is the owner's declaration
+    # and is not set by the framework (ADR-007, catalogs/bs-ki/README.md). Every other invariant holds.
     result = validate.validate_file(repo / BS_KI, strict=True)
-    assert result["o4r_pass"]["status"] == "pass", result["o4r_pass"]["errors"]
+    errors = result["o4r_pass"]["errors"]
+    assert errors and all("prop-cascade-level" in e for e in errors), errors
 
 
 # --- section 2: the id encodes the source chapter ------------------------------
@@ -140,3 +143,46 @@ def test_invariants_are_not_applied_to_foreign_catalogs(example_catalog, write_y
     result = validate.validate_file(write_yaml("c.yaml", example_catalog), strict=True, foreign=True)
     assert result["o4r_pass"]["status"] == "skipped"
 
+
+
+# --- section 5: core props (ADR-025 D2, D6) -------------------------------------------
+
+O4R_NS = "https://oscal4rail.openrailassociation.org/ns"
+
+
+def _meta_props(catalog):
+    return catalog["catalog"]["metadata"]["props"]
+
+
+def test_a_catalog_without_cascade_level_fails(example_catalog, write_yaml):
+    props = _meta_props(example_catalog)
+    props[:] = [p for p in props if p["name"] != "cascade-level"]
+    result = _o4r(example_catalog, write_yaml)
+    assert result["status"] == "fail"
+    assert any("prop-cascade-level" in e for e in result["errors"]), result["errors"]
+
+
+def test_cascade_level_takes_a_value_of_the_vocabulary(example_catalog, write_yaml):
+    next(p for p in _meta_props(example_catalog) if p["name"] == "cascade-level")["value"] = "federal"
+    result = _o4r(example_catalog, write_yaml)
+    assert result["status"] == "fail"
+    assert any("'federal'" in e for e in result["errors"]), result["errors"]
+
+
+def test_a_catalog_without_lifecycle_status_is_current_and_passes(example_catalog, write_yaml):
+    assert not any(p["name"] == "lifecycle-status" for p in _meta_props(example_catalog))
+    assert _o4r(example_catalog, write_yaml)["status"] == "pass"
+
+
+@pytest.mark.parametrize("value", ["experimental", "deprecated", "superseded", "withdrawn"])
+def test_lifecycle_status_takes_one_of_the_four_values(example_catalog, write_yaml, value):
+    _meta_props(example_catalog).append({"name": "lifecycle-status", "ns": O4R_NS, "value": value})
+    assert _o4r(example_catalog, write_yaml)["status"] == "pass"
+
+
+@pytest.mark.parametrize("value", ["active", "current", "modified"])
+def test_lifecycle_status_rejects_other_values(example_catalog, write_yaml, value):
+    _meta_props(example_catalog).append({"name": "lifecycle-status", "ns": O4R_NS, "value": value})
+    result = _o4r(example_catalog, write_yaml)
+    assert result["status"] == "fail"
+    assert any(f"'{value}'" in e for e in result["errors"]), result["errors"]

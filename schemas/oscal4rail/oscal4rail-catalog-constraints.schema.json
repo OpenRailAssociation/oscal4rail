@@ -16,10 +16,12 @@
           "properties": {
             "props": {
               "type": "array",
+              "items": { "$ref": "#/$defs/metadata-prop" },
               "allOf": [
                 { "contains": { "$ref": "#/$defs/prop-country" } },
                 { "contains": { "$ref": "#/$defs/prop-language" } },
-                { "contains": { "$ref": "#/$defs/prop-source-document" } }
+                { "contains": { "$ref": "#/$defs/prop-source-document" } },
+                { "contains": { "$ref": "#/$defs/prop-cascade-level" } }
               ]
             }
           }
@@ -66,6 +68,29 @@
         "name": { "const": "source-document" },
         "value": { "type": "string", "minLength": 1 }
       }
+    },
+    "prop-cascade-level": {
+      "description": "Core prop (ADR-025 D6, catalog-format.md §5): the level of the regulatory cascade the catalog belongs to, a value of the cascade-level vocabulary (cascade-as-profiles.md §4). Mandatory; the value is the owner's declaration (ADR-007).",
+      "type": "object",
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "const": "cascade-level" },
+        "value": { "enum": ["international", "eu", "national", "agency", "industry", "company", "system"] }
+      }
+    },
+    "metadata-prop": {
+      "description": "Conditional checks on a catalog metadata prop: cascade-level takes a value of the cascade-level vocabulary; the optional lifecycle-status (ADR-025 D2) takes one of the four lifecycle values. A catalog without lifecycle-status is current.",
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "properties": { "name": { "const": "cascade-level" } }, "required": ["name"] },
+          "then": { "required": ["value"], "properties": { "value": { "enum": ["international", "eu", "national", "agency", "industry", "company", "system"] } } }
+        },
+        {
+          "if": { "properties": { "name": { "const": "lifecycle-status" } }, "required": ["name"] },
+          "then": { "required": ["value"], "properties": { "value": { "enum": ["experimental", "deprecated", "superseded", "withdrawn"] } } }
+        }
+      ]
     },
     "prop-source-chapter": {
       "type": "object",

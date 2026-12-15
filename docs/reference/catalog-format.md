@@ -194,10 +194,9 @@ a different declared version without failing the run ([ADR-013](../adr/ADR-013-v
 
 ## 5. Metadata profile layers (incl. the organization-specific block)
 
-> **Partly in force.** This section rests on
-> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md) (accepted). Only the parts marked as
-> applying already are in force; the core-props clause is not yet (see the status note on
-> the core props below).
+> **Status.** This section rests on [ADR-009](../adr/ADR-009-adaptive-metadata-model.md)
+> as amended by [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md). The core props and the `ns` rule are enforced by the
+> tools; the jurisdiction and org layers are specified, no tool checks them yet.
 
 The mandatory props in §4 are the **core** provenance fields. Beyond them,
 OSCAL4Rail uses **one** metadata model that adapts by *layering profiles*, never by
@@ -211,7 +210,7 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 
 | Layer | `ns` (pattern) | Who owns it | What it carries |
 |---|---|---|---|
-| **Core** | `…/ns` | OSCAL4Rail | Sector-wide, jurisdiction-neutral: `cascade-level`, `rule-format`, `lifecycle-status`, `provenance-ref` (**not yet in force**, see the status note below) |
+| **Core** | `…/ns` | OSCAL4Rail | Sector-wide, jurisdiction-neutral: `cascade-level` (mandatory), `lifecycle-status` (optional) ([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)) |
 | **Jurisdiction** | `…/ns/jurisdiction/<country-code>` | Owner SSOT (generated) | Country/regime-specific props and enums: `theme-maingroup`, `theme-subgroup`, `legal-space`, `scope-structure` |
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
@@ -233,24 +232,23 @@ the concrete company fields and values — is owned by the adopting organization
 “kept in the adopting organization’s private repository, not here” (ADR-009). The
 framework MUST NOT author or silently extend an owner’s org-specific vocabulary.
 
-**Invariant (target state).** Core props are mandatory on every catalog. Jurisdiction
-and org props are optional at the framework level and become mandatory only when the
+**Invariant.** A catalog **MUST** carry the core prop `cascade-level`, with a value of the
+`cascade-level` vocabulary ([cascade-as-profiles.md §4](./cascade-as-profiles.md)). The core
+prop `lifecycle-status` is optional; if present, its value **MUST** be one of
+`experimental`, `deprecated`, `superseded`, `withdrawn`, and a catalog without it is current.
+Jurisdiction and org props are optional at the framework level and become mandatory only when the
 corresponding profile is selected. No extension may collide with a NIST field name;
 all extensions live under an `ns`. A prop or part whose name NIST does not define for its
 context **MUST** carry an `ns`.
 
-> **Status: the core-props clause is not yet in force**
-> ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
-> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md) (accepted).
-> Neither the constraints schema nor the validator enforces it, and the PoC catalog
-> BS-KI does not carry the core props. Enforcing it would require values such as the
-> `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
-> framework (ADR-007). The clause takes effect together with a
-> constraints-schema rule, a validator test and the owner's values in the catalogs that
-> are to carry them ([#125](https://github.com/OpenRailAssociation/oscal4rail/issues/125)).
-> Open point of ADR-009: the core prop `lifecycle-status` overlaps with the
-> lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
-> layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
+> **The core props ([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)).** `cascade-level` is the level of the regulatory
+> cascade the catalog belongs to; its value is the owner's declaration and is not set by the
+> framework (ADR-007). `lifecycle-status` says what happened to the catalog as an entry,
+> with the words of the control status (§7.1, [ADR-022](../adr/ADR-022-lifecycle-nist-status.md)).
+> It states no validity, which comes from the rules layer (ADR-022), and it is not derived
+> to the controls or from them. Both are checked by the constraints schema.
+> `catalogs/bs-ki` does not carry `cascade-level` (historical proof of concept,
+> `catalogs/bs-ki/README.md`).
 > The rule that every extension lives under an `ns` is in force and checked by
 > `tools/validate.py --nist-names` ([ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md));
 > the CI gate runs it on every versioned catalog and example except `catalogs/bs-ki`
