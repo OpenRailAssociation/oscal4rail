@@ -84,7 +84,7 @@ example catalogs belongs to the respective governance owner.
 | `failure-modes.md` | reference | maintainers, reviewers | how layers can fail and what protects | current for L3 (re-observed 2026-12-03); L4 not yet written |
 | `adr/README.md` | reference | ADR authors | ADR conventions: status values, relations | current |
 | `adr/TEMPLATE.md` | reference | ADR authors | ADR template: header table with the summary of the decision first, decision, context, criteria, alternatives with a Pugh matrix, consequences | current |
-| `adr/ADR-001` … `adr/ADR-024` | explanation | maintainers | architecture decisions; ADR-021, ADR-023 and ADR-024 follow the structure of the template, the others are brought to it in [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) | as declared in each ADR |
+| `adr/ADR-001` … `adr/ADR-025` | explanation | maintainers | architecture decisions; ADR-021, ADR-023, ADR-024 and ADR-025 follow the structure of the template, the others are brought to it in [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) | as declared in each ADR |
 | `examples/scenarios.md` | explanation | decision makers | use cases | illustrative |
 | `examples/assessment-walkthrough.md` | tutorial | assessors, tool builders | an assessment against BS-KI, end to end | as declared in the document |
 | `experiments/rulemapping-pilot.md` | explanation | maintainers | Rulemapping builder pilot (BS-KI 2.1) | historical |

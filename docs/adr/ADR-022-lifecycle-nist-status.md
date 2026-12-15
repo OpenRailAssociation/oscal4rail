@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 **Status:** Accepted
 
-**Relations:** amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md)
+**Relations:** amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md)
 
 **Date:** 2026-11-11 (proposed) · 2026-12-02 (accepted)
 

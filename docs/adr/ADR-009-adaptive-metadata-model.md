@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**Relations:** refined-by [ADR-024](./ADR-024-oscal4rail-namespace.md)
+**Relations:** refined-by [ADR-024](./ADR-024-oscal4rail-namespace.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md)
 
 **Date:** 2026-10-01
 

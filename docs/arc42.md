@@ -568,6 +568,7 @@ or Deprecated. Relations between ADRs (amends, supersedes, refines) are stated i
 | [ADR-022](adr/ADR-022-lifecycle-nist-status.md) | Lifecycle: retire controls with the NIST `status` values, never delete them; control status and rule status are separate | Accepted | 2026-12-02 |
 | [ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md) | NIST metaschema name constraints: closed name lists derived from the pinned release (resolved metaschema modules, SHA-256), enforced in the NIST pass; NIST tooling is revisited when NIST provides it; no third-party dependency | Accepted | 2026-12-14 |
 | [ADR-024](adr/ADR-024-oscal4rail-namespace.md) | One OSCAL4Rail namespace, `https://oscal4rail.openrailassociation.org/ns`, on a domain of the OpenRail Association; sub-paths for the change report and the ADR-009 blocks; unversioned; defined once in the tools; retired forms not recognised | Accepted | 2026-12-14 |
+| [ADR-025](adr/ADR-025-one-lifecycle-pattern-and-core-props.md) | One lifecycle pattern for catalog, control and rule (optional status, absent = current, the four NIST words; rule status without `active`), read alike in the change and assessment layers; core props `cascade-level` (mandatory) and `lifecycle-status` | Accepted | 2026-12-15 |
 
 > **Note.** The Rules-Layer (Layer 2) format decision is settled: [ADR-016](adr/ADR-016-rules-format-decision-criteria.md)
 > fixed the evaluation grid and concluded "build the own format, do not adopt";

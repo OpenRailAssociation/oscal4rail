@@ -98,6 +98,7 @@ pages:
   adr/ADR-022-lifecycle-nist-status.md: { path: reference/architecture/adr/adr-022, weight: 22 }
   adr/ADR-023-nist-metaschema-name-constraints.md: { path: reference/architecture/adr/adr-023, weight: 23 }
   adr/ADR-024-oscal4rail-namespace.md: { path: reference/architecture/adr/adr-024, weight: 24 }
+  adr/ADR-025-one-lifecycle-pattern-and-core-props.md: { path: reference/architecture/adr/adr-025, weight: 25 }
 
   # reference: examples
   examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
