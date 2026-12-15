@@ -71,11 +71,11 @@ example catalogs belongs to the respective governance owner.
 | `how-to/generate-documents.md` | how-to | governance owners, tool builders | render a catalog for owner review | current (run 2026-12-03) |
 | `how-to/integrate-agents.md` | how-to | agent builders | load and query catalogs in agents | current (run 2026-12-02; uses no framework tool) |
 | `how-to/migrate-existing-governance.md` | how-to | governance owners | start from existing documents: extraction gives a draft, never a publication | current (run 2026-12-02; `change.py` file mode unchanged by v0.9) |
-| `how-to/select-and-tailor-with-profiles.md` | how-to | system owners, organisations | baseline of a system as a profile: generate from the rules, tailor with decision records, validate, resolve | current (run 2026-12-03); ADR-021 accepted; authority floor depends on the `cascade-level` core prop of ADR-009 (not yet in force, #125) |
+| `how-to/select-and-tailor-with-profiles.md` | how-to | system owners, organisations | baseline of a system as a profile: generate from the rules, tailor with decision records, validate, resolve | current (run 2026-12-03); ADR-021 accepted |
 | `how-to/verify-it-systems.md` | how-to | system owners | self-assessment of a system | outdated: uses tools that do not exist; to be rewritten on the Assessment layer |
 | `reference/catalog-format.md` | reference | catalog authors, tool builders | Layer 1 catalog profile | draft |
 | `reference/cascade-as-profiles.md` | reference | catalog authors | regulatory cascade as profile chain | draft |
-| `reference/profile-projection.md` | reference | catalog authors, tool builders | Layer 1 profile projection and tailoring | as declared (ADR-021 accepted; authority floor depends on the `cascade-level` core prop of ADR-009, not yet in force, #125) |
+| `reference/profile-projection.md` | reference | catalog authors, tool builders | Layer 1 profile projection and tailoring | as declared (ADR-021 accepted) |
 | `reference/rules-layer.md` | reference | catalog authors, tool builders | Layer 2 | as declared in the document |
 | `reference/change-format.md` | reference | tool builders | Layer 3 | as declared in the document |
 | `reference/assessment-format.md` | reference | tool builders, assessors | Layer 4 | draft |

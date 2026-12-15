@@ -151,10 +151,10 @@ how many rule-sets of adopting organisations exist outside this repository.
   four values. Rules schema: `status` optional, no `active`, no `active: bool`.
   `tools/evaluate.py` and `tools/validate.py`: a rule without status is in force.
   `tools/change.py`: a rule gaining or losing a status is a lifecycle change, as for a control.
-  `tools/change.py` also detects a change of the catalog `lifecycle-status` (D7).
-  `tools/evaluate.py` skips the controls of a catalog that is not current when no rule-set is
-  used (D8). The authority floor (profile-projection.md §7.2) can be evaluated once
-  `cascade-level` is enforced.
+  `tools/change.py` also detects a change of the catalog `lifecycle-status` (D7). No
+  reference tool assesses without a rule-set yet, so D8 is stated in assessment-format.md §6
+  and not checked by a tool. With `cascade-level` mandatory, `tools/validate.py` checks the
+  authority floor (profile-projection.md §7.2) for a decision record on an authority basis.
 - **Artifacts.** Every rule-set drops `active` from its status vocabulary; every OSCAL4Rail
   catalog declares `cascade-level`. The synthetic examples are changed in this repository;
   `catalogs/bs-ki` stays unchanged (historical proof of concept, `catalogs/bs-ki/README.md`).

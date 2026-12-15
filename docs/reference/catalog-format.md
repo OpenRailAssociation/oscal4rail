@@ -681,7 +681,8 @@ Honest status, so the spec does not overstate precision:
    declared (§6.3) only for catalogs whose class paths all have the same length.
 2. **Context vocabulary** is likewise observed from BS-KI. A second catalog (e.g.
    TSI Telematics) is needed to confirm the model generalizes.
-3. **Core props (§5)** are specified but not yet in force, pending ADR-009 (#81).
+3. **Core props (§5)** are in force ([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md));
+   `catalogs/bs-ki` does not declare `cascade-level`, which is the owner's declaration.
 
 ---
 

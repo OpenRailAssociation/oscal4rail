@@ -187,9 +187,9 @@ Stated as a contract (EARS, unwanted behaviour):
 Example: an authority at `company` level cannot exclude a control of a norm at `national`
 level, such as a statutory requirement for a critical-infrastructure system. The check is
 Layer 4 work (#105 builds the evaluation it needs). **Dependency:** the cascade level of
-the norm is the catalog's `cascade-level` core prop, which is specified but not yet in force
-([catalog-format.md §5](../reference/catalog-format.md), ADR-009); until it is, the floor
-cannot be evaluated for a catalog that does not declare it, and an evaluator reports that as
+the norm is the catalog's `cascade-level` core prop, mandatory since [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md)
+([catalog-format.md §5](../reference/catalog-format.md)); for a catalog that does not declare
+it, the floor cannot be evaluated, and an evaluator reports that as
 a technical error, not as a finding.
 
 ### D10: Scoping decisions such as critical infrastructure
@@ -343,8 +343,7 @@ Reading and limits:
 - A new OSCAL4Rail-native artifact, the profile basis (like the rule-set, it has no NIST base
   schema of its own; its `metadata` is the NIST assembly).
 - A new optional rule field, `tailorable`.
-- The authority floor depends on the catalog's `cascade-level`, which is not yet in force
-  ([ADR-009](./ADR-009-adaptive-metadata-model.md), [#125](https://github.com/OpenRailAssociation/oscal4rail/issues/125)).
+- The authority floor depends on the catalog's `cascade-level`, mandatory since [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md).
 - The generator of profile A and the checks of the floor are Layer 4 work.
 
 ### Follow-ups

@@ -212,6 +212,35 @@ def test_the_imported_profile_must_be_generated(world):
     assert any("not a generated profile" in e for e in errors), errors
 
 
+def _set_catalog_level(docs, level):
+    _set(docs["example-catalog.yaml"]["catalog"]["metadata"]["props"], "cascade-level", level)
+
+
+def test_the_authority_floor_rejects_an_exclusion_of_a_higher_norm(world):
+    """§7.3, first case: a norm at national level, an authority at company level (PP-13)."""
+    errors = _errors(world("b.yaml", lambda d: _set_catalog_level(d, "national")))
+    assert any("decision record for control ex-1.3: authority floor: the norm is at cascade level 'national'"
+               in e for e in errors), errors
+
+
+def test_the_authority_floor_admits_an_exclusion_at_the_same_level(world):
+    """§7.3, second case: an internal guideline at company level, an authority at company level."""
+    assert world("b.yaml", lambda d: _set_catalog_level(d, "company"))["ok"]
+
+
+def test_the_authority_floor_admits_an_authority_above_the_norm(world):
+    def higher_authority(docs):
+        _set_catalog_level(docs, "national")
+        _set(docs["basis.yaml"]["profile-basis"]["metadata"]["roles"][1]["props"], "authority-level", "eu")
+    assert world("b.yaml", higher_authority)["ok"]
+
+
+def test_the_authority_floor_does_not_apply_to_a_risk_basis(world):
+    # ex-1.2 is excluded on a risk basis: its admissibility is the tailorable rule, not an authority level
+    errors = _errors(world("b.yaml", lambda d: _set_catalog_level(d, "international")))
+    assert not any("ex-1.2: authority floor" in e for e in errors), errors
+
+
 def test_no_check_on_the_legal_validity_of_an_authority(world):
     # any cited text is accepted as the basis: the framework checks that it is cited, not what it says
     def odd_basis(docs):

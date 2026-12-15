@@ -299,13 +299,16 @@ contract-register:
     - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
   - id: PP-13
     source: docs/reference/profile-projection.md
-    clause: An evaluator **MUST** report such an exclusion as invalid
-    enforced-by: none yet (the Layer 4 evaluator, tools/evaluate.py)
-    status: not-enforced
-    issue: '#125'
-    remarks: The authority floor compares the cascade level of the norm with the authority-level of the
-      role. The cascade level of a norm is the catalog's core prop `cascade-level` (catalog-format.md
-      §5), which is not yet in force.
+    clause: A validator or evaluator **MUST** report such an exclusion as invalid.
+    enforced-by: tools/validate.py (projection_profile_consistency, authority floor)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_the_authority_floor_rejects_an_exclusion_of_a_higher_norm
+    - tests/test_validate_projection.py::test_the_authority_floor_admits_an_exclusion_at_the_same_level
+    - tests/test_validate_projection.py::test_the_authority_floor_admits_an_authority_above_the_norm
+    - tests/test_validate_projection.py::test_the_authority_floor_does_not_apply_to_a_risk_basis
+    remarks: The cascade level of the norm is the catalog's core prop `cascade-level` (CAT-21). A catalog
+      without it (catalogs/bs-ki) is not checked.
   # --- change-format.md -------------------------------------------------------------
   - id: CHG-01
     source: docs/reference/change-format.md

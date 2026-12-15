@@ -5,8 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Profile Projection and Tailoring — reference
 
-**Status:** Accepted ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md)); the
-authority floor is limited until the core prop `cascade-level` of ADR-009 is enforced (see §10) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
+**Status:** Accepted ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md)) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
 (Assessment) as consumer · **Base:** NIST OSCAL Profile model
 
 This reference states how an organisation answers, from one source, *which controls apply
@@ -196,8 +195,10 @@ lie in the role's validity. Whether an authority is legally valid is outside the
 > **THEN** the exclusion is invalid.
 
 "Above" follows `international` > `eu` > `national` > `agency` > `industry` > `company` >
-`system`. An evaluator **MUST** report such an exclusion as invalid (PP-13, not yet enforced: Layer 4
-work that needs the `cascade-level` of the norm, #125).
+`system`. The cascade level of the norm is the catalog's core prop `cascade-level`
+([catalog-format.md §5](./catalog-format.md)). A validator or evaluator **MUST** report such an
+exclusion as invalid. That the rule of *c* applies in *x* follows from profile A, which
+selected *c* for the context.
 
 ### 7.3 Two neutral cases
 
@@ -227,18 +228,14 @@ matches, the context is complete, the classification equals the rule; for B, the
 A is generated and named by uuid, every exclusion has a record and every record an
 exclusion, the record's roles and parties are declared, the risk class exists and the rule
 is tailorable for a risk basis, and the authority role cites a basis and covers the control
-and the decision date for an authority basis. A profile basis is validated with its
+and the decision date for an authority basis, and the authority floor holds (§7.2). A profile basis is validated with its
 metadata against the NIST metadata definition.
 
 ## 10. Known inconsistencies (open points of ADR-021)
 
-1. **The authority floor depends on a prop not yet in force.** The cascade level of a norm
-   is the catalog's `cascade-level` core prop ([catalog-format.md §5](./catalog-format.md),
-   ADR-009; the core-props clause is not yet in force, #125). Until it is in force, the floor cannot be evaluated for a catalog
-   that does not declare it.
-2. **Scales are declared by the rule-set only.** An organisation that needs a scale the
+1. **Scales are declared by the rule-set only.** An organisation that needs a scale the
    rule-set does not declare cannot bind a risk class to it.
-3. **Profile A without a rule-set.** Deriving profile A from the L1 applicability matrix
+2. **Profile A without a rule-set.** Deriving profile A from the L1 applicability matrix
    alone (§3.2) needs the context dimensions of the catalog to be declared; the generator
    (`tools/evaluate.py profile`, [assessment-format.md §8.4](./assessment-format.md))
    requires a rule-set for now.

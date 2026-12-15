@@ -103,14 +103,22 @@ carries a presumption of compliance). A finding states how compliance is claimed
 
 Without `means-of-compliance`, the finding makes no claim about the means.
 
-## 6. What is assessed (lifecycle, ADR-022)
+## 6. What is assessed (lifecycle, ADR-022, ADR-025)
 
-- **With a rule-set**, validity is taken from the rules layer: a rule whose
-  `status.lifecycle` is `active` or `deprecated` is in force and is evaluated; a rule that
-  is `experimental`, `superseded` or `withdrawn` is not in force and does not apply.
-- **Without a rule-set**, a control with the NIST `status` `experimental` (not yet
-  required), `superseded` or `withdrawn` is not assessed; a `deprecated` control is.
-- The control status and the rule status are not cross-checked (content, ADR-019 D8).
+Catalog, control and rule follow one lifecycle pattern
+([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)): a missing status means
+current, and the values are `experimental`, `deprecated`, `superseded`, `withdrawn`.
+
+- **With a rule-set**, validity is taken from the rules layer only: a rule without status
+  (reported as `current`) or with the lifecycle `deprecated` is in force and is evaluated; a
+  rule that is `experimental`, `superseded` or `withdrawn` is not in force and does not
+  apply. The catalog and the control status do not change this.
+- **Without a rule-set**, the assessment reads the control status and the status of its
+  catalog alike: a control is not assessed when its own `status` or the `lifecycle-status`
+  of its catalog is `experimental`, `superseded` or `withdrawn`; it is assessed when both
+  are absent or `deprecated`. No status is written or derived; the assessment reads both
+  (ADR-025 D8). No reference tool assesses without a rule-set yet.
+- The levels are not cross-checked (content, ADR-019 D8, ADR-025 D5).
 
 ## 7. Validation
 

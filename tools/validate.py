@@ -197,6 +197,10 @@ def _o4r_props(props: list, name: str) -> list[dict]:
     return [p for p in props or [] if isinstance(p, dict) and p.get("name") == name and p.get("ns") == O4R_NS]
 
 
+# The cascade-level vocabulary, most significant first (cascade-as-profiles.md §4).
+CASCADE_LEVELS = ("international", "eu", "national", "agency", "industry", "company", "system")
+
+
 def separation_violation(data: dict) -> str | None:
     """ADR-018 §10: a document must not mix a catalog/profile and a rule-set."""
     nist_roots = [k for k in NIST_SCHEMA_MAP if k in data]
@@ -860,6 +864,9 @@ def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
                                       "catalog of the imported profile", errs)
     rules = _rules_by_control(rule_set) if rule_set else {}
     catalog_version = str((catalog.get("metadata") or {}).get("version")) if catalog is not None else None
+    # the authority floor (profile-projection.md §7.2): the cascade level of the norm, the catalog's core prop
+    norm_level = (_o4r_prop((catalog.get("metadata") or {}).get("props"), "cascade-level")
+                  if catalog is not None else None)
     version = str(meta.get("version"))
     for record in records:
         rp = record.get("props") or []
@@ -897,6 +904,13 @@ def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
             start, end = _o4r_prop(rprops, "valid-from"), _o4r_prop(rprops, "valid-until")
             if day and ((start and day < start) or (end and day > end)):
                 errs.append(f"{where}: decision-date {day} is outside the validity of '{role.get('id')}'")
+            # the control was selected by profile A, so its rule applies in the context (§7.2)
+            role_level = _o4r_prop(rprops, "authority-level")
+            if norm_level in CASCADE_LEVELS and role_level in CASCADE_LEVELS \
+                    and CASCADE_LEVELS.index(norm_level) < CASCADE_LEVELS.index(role_level):
+                errs.append(f"{where}: authority floor: the norm is at cascade level '{norm_level}', above the "
+                            f"authority-level '{role_level}' of '{role.get('id')}'; the exclusion is invalid "
+                            "(profile-projection.md §7.2)")
     return errs
 
 
