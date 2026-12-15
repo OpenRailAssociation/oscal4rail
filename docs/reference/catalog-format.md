@@ -194,10 +194,10 @@ a different declared version without failing the run ([ADR-013](../adr/ADR-013-v
 
 ## 5. Metadata profile layers (incl. the organization-specific block)
 
-> **Provisional.** This section rests on
-> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is *Proposed*. It describes
-> the intended model; only the parts marked as applying already are in force (see the
-> status note on the core props below).
+> **Partly in force.** This section rests on
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md) (accepted). Only the parts marked as
+> applying already are in force; the core-props clause is not yet (see the status note on
+> the core props below).
 
 The mandatory props in §4 are the **core** provenance fields. Beyond them,
 OSCAL4Rail uses **one** metadata model that adapts by *layering profiles*, never by
@@ -241,13 +241,14 @@ context **MUST** carry an `ns`.
 
 > **Status: the core-props clause is not yet in force**
 > ([#81](https://github.com/OpenRailAssociation/oscal4rail/issues/81)). It rests on
-> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md), which is still *Proposed (Draft)*.
+> [ADR-009](../adr/ADR-009-adaptive-metadata-model.md) (accepted).
 > Neither the constraints schema nor the validator enforces it, and the PoC catalog
 > BS-KI does not carry the core props. Enforcing it would require values such as the
 > `cascade-level` of BS-KI, which are the owner's declaration and are not set by the
-> framework (ADR-007). The clause takes effect when ADR-009 is accepted, together with a
+> framework (ADR-007). The clause takes effect together with a
 > constraints-schema rule, a validator test and the owner's values in the catalogs that
-> are to carry them. Open point for ADR-009: the core prop `lifecycle-status` overlaps with the
+> are to carry them ([#125](https://github.com/OpenRailAssociation/oscal4rail/issues/125)).
+> Open point of ADR-009: the core prop `lifecycle-status` overlaps with the
 > lifecycle that ADR-022 places on the control (NIST prop `status`) and in the rules
 > layer; ADR-009 has to state what a catalog-level lifecycle adds, or drop the prop.
 > The rule that every extension lives under an `ns` is in force and checked by

@@ -10,10 +10,17 @@ The `**Status:**` line carries exactly one word:
 
 | Status | Meaning |
 |---|---|
-| `Proposed` | under discussion; specs and tools that rely on it mark the dependency as provisional |
+| `Proposed` | under discussion in an open pull request; not mergeable |
 | `Accepted` | in force |
 | `Superseded` | replaced by a later ADR (named in `**Relations:**`) |
 | `Deprecated` | no longer recommended, not replaced |
+
+**The merge accepts.** The pull request is the proposal and its review is the discussion;
+merging it accepts the ADR. An ADR on `main` is therefore `Accepted`, and it changes its
+status only to `Superseded` or `Deprecated`, by a later decision. `Proposed` exists only in
+an open pull request; the sync check fails on it, so an ADR cannot be merged as `Proposed`.
+What a decision leaves open is stated in the ADR and tracked as an issue; it does not
+keep the ADR in `Proposed`.
 
 Explanations of a status (what was amended when, what is still open) go into a separate
 `**Status note:**` line or into a dated amendment note, never into the status line.

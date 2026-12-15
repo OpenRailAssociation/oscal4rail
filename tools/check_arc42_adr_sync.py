@@ -12,6 +12,8 @@ For every ADR file it checks the conventions of docs/adr/README.md:
 - the `**Status:**` line of the file is exactly one word of the status vocabulary
   (Proposed, Accepted, Superseded, Deprecated), and the status cell of the row is
   the same word;
+- the status is not `Proposed`: merging an ADR accepts it, so `Proposed` exists only
+  in an open pull request and fails the check there;
 - every relation in the `**Relations:**` line (amends, supersedes, refines and
   their inverses) names an existing ADR, and that ADR states the inverse relation.
 
@@ -111,6 +113,10 @@ def find_problems(adr_dir: Path, arc42_text: str) -> tuple[list[str], list[str]]
             problems.append(
                 f"{name}: status '{declared.group(1)}' is not one word of "
                 f"{sorted(STATUS_VOCABULARY)}; put explanations into a '**Status note:**' line")
+        elif declared.group(1) == "Proposed":
+            problems.append(
+                f"{name}: status 'Proposed'; merging an ADR accepts it, so an ADR on main is "
+                f"'Accepted' (see docs/adr/README.md)")
         for rel in relations(text):
             if isinstance(rel, str):
                 problems.append(f"{name}: malformed relation '{rel}' (see docs/adr/README.md)")

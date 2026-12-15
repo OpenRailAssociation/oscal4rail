@@ -1,8 +1,6 @@
 # ADR-010: Configurable Authority Meta-Model
 
-**Status:** Proposed
-
-**Status note:** Draft.
+**Status:** Accepted
 
 **Date:** 2026-10-01
 

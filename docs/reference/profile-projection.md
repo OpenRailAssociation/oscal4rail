@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Profile Projection and Tailoring — reference
 
 **Status:** Accepted ([ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md)); the
-authority floor is limited until ADR-009 is decided (see §10) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
+authority floor is limited until the core prop `cascade-level` of ADR-009 is enforced (see §10) · **Layer:** 1 (Catalog, profiles) with Layer 2 (Rules) as source and Layer 4
 (Assessment) as consumer · **Base:** NIST OSCAL Profile model
 
 This reference states how an organisation answers, from one source, *which controls apply
@@ -216,7 +216,7 @@ metadata against the NIST metadata definition.
 
 1. **The authority floor depends on a prop not yet in force.** The cascade level of a norm
    is the catalog's `cascade-level` core prop ([catalog-format.md §5](./catalog-format.md),
-   ADR-009, Proposed). Until it is in force, the floor cannot be evaluated for a catalog
+   ADR-009; the core-props clause is not yet in force, #125). Until it is in force, the floor cannot be evaluated for a catalog
    that does not declare it.
 2. **Scales are declared by the rule-set only.** An organisation that needs a scale the
    rule-set does not declare cannot bind a risk class to it.
@@ -224,4 +224,3 @@ metadata against the NIST metadata definition.
    alone (§3.2) needs the context dimensions of the catalog to be declared; the generator
    (`tools/evaluate.py profile`, [assessment-format.md §8.4](./assessment-format.md))
    requires a rule-set for now.
-4. **ADR-021 is Proposed**; this reference is provisional with it.

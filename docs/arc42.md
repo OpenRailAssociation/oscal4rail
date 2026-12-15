@@ -538,7 +538,8 @@ All architecture decisions are recorded as ADRs under [`docs/adr/`](adr/), one f
 ADR; the file is the authoritative text. **This table is the master list**: every ADR
 file MUST appear here with the status its file declares, checked by
 `tools/check_arc42_adr_sync.py`. Status vocabulary: Proposed, Accepted, Superseded,
-Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in both ADRs
+Deprecated; merging an ADR accepts it, so every ADR in this table is Accepted, Superseded
+or Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in both ADRs
 (see [docs/adr/README.md](adr/README.md)).
 
 | ADR | Title | Status | Date |
@@ -551,9 +552,9 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | [ADR-006](adr/ADR-006-oscal4rail-vs-rulemapping.md) | OSCAL4Rail and Rulemapping — Complementarity or Competition? | Accepted | 2026-06-25 |
 | [ADR-007](adr/ADR-007-tooling-foundation.md) | Tooling foundation and Framework ≠ Content: lightweight Python core; compliance-trestle as reference ecosystem; oscal-deep-diff superseded for L3 by ADR-019 (amended 2026-12-02) | Accepted | 2026-12-02 |
 | [ADR-008](adr/ADR-008-reproducible-schema-acquisition.md) | Reproducible Schema Acquisition and OSCAL Version Policy (pinned v1.2.3) | Accepted | 2026-09-29 |
-| [ADR-009](adr/ADR-009-adaptive-metadata-model.md) | Adaptive Metadata Model (one schema, 4 orthogonal dimensions) | Proposed | 2026-10-01 |
-| [ADR-010](adr/ADR-010-configurable-authority-meta-model.md) | Configurable Authority Meta-Model (parallel streams, many-to-many) | Proposed | 2026-10-01 |
-| [ADR-011](adr/ADR-011-generated-catalog-index.md) | Generated Catalog Index (`index.json`) | Proposed | 2026-10-01 |
+| [ADR-009](adr/ADR-009-adaptive-metadata-model.md) | Adaptive Metadata Model (one schema, 4 orthogonal dimensions) | Accepted | 2026-10-01 |
+| [ADR-010](adr/ADR-010-configurable-authority-meta-model.md) | Configurable Authority Meta-Model (parallel streams, many-to-many) | Accepted | 2026-10-01 |
+| [ADR-011](adr/ADR-011-generated-catalog-index.md) | Generated Catalog Index (`index.json`) | Accepted | 2026-10-01 |
 | [ADR-012](adr/ADR-012-canonical-serialization.md) | Canonical Serialization — YAML leading, JSON/XML generated | Accepted | 2026-10-16 |
 | [ADR-013](adr/ADR-013-validator-consolidation.md) | Consolidated Validator (two-pass, auto-mapped O4R constraints, report beside file) | Accepted | 2026-10-20 |
 | [ADR-014](adr/ADR-014-rules-layer-placement.md) | Rules-Layer Placement — separate linked logic artifact, version-coupled via `metadata.version` | Accepted | 2026-10-27 |
@@ -603,7 +604,7 @@ Deprecated. Relations between ADRs (amends, supersedes, refines) are stated in b
 | TD-3 | `oscal-cli convert` YAML↔JSON↔XML roundtrip not yet verified end-to-end in this repo | – | Low | Verify and wire into CI ([ADR-012](adr/ADR-012-canonical-serialization.md), #5/#14) |
 | TD-5 | Version-equality check across layers not yet implemented in the validator | – | Medium | Implement in `oscal4rail validate`, enforce in CI as hard failure ([ADR-014](adr/ADR-014-rules-layer-placement.md), #5/#14) |
 | TD-6 | Rules-Layer format | – | Resolved | Format selected and specified OSCAL-native ([ADR-016](adr/ADR-016-rules-format-decision-criteria.md) grid, [ADR-018](adr/ADR-018-rules-format-oscal-native.md) spec) |
-| TD-7 | ADR-009/010/011 still in Draft (Proposed) | – | Low | Elaborate and move to Accepted as the metadata/authority/index work matures |
+| TD-7 | ADR-009/010/011 left in Proposed after their merge | – | Resolved | Accepted: the merge of an ADR accepts it ([docs/adr/README.md](adr/README.md), #131); enforcing the core props of ADR-009 is #125 |
 
 ---
 

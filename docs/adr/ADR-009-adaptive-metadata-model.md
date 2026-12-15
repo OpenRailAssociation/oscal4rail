@@ -1,8 +1,6 @@
 # ADR-009: Adaptive Metadata Model — One Schema, Rail-Sector Specific, Jurisdiction- and Organization-Adaptable
 
-**Status:** Proposed
-
-**Status note:** Draft.
+**Status:** Accepted
 
 **Relations:** refined-by [ADR-024](./ADR-024-oscal4rail-namespace.md)
 
