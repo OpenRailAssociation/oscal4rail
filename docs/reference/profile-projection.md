@@ -66,6 +66,9 @@ resolution yields the catalog that applies to the system. Profile A is written b
 
 `metadata.links[rel="profile-basis"]` names the profile basis when a risk class is used.
 
+The context of profile A **MUST** be complete, and `rule-set-version` **MUST** be the
+`metadata.version` of the rule-set that `rule-set-href` resolves to.
+
 ### 3.2 Selection
 
 `imports[0]` names the catalog and selects with `include-controls` the controls whose rule
@@ -85,9 +88,12 @@ its declared axes ([rules-layer.md §3](./rules-layer.md)):
 | `binding`, `rank`, `polarity` | the modality's semantics axes |
 | `tailorable` | the rule's `tailorable` field (`false` if absent) |
 
+Every classification prop **MUST** equal the value of the rule that decided, and `rule-id`
+**MUST** name a rule of the control.
+
 ### 3.4 The verbatim boundary
 
-A projection profile never changes the owner's text on resolution:
+A projection profile **MUST NOT** change the owner's text on resolution:
 
 - no `modify.alters[].removes`;
 - an `alters[].adds` entry carries `props` only, never `parts`, `title`, `params` or
@@ -109,6 +115,8 @@ record.
 
 `metadata.props`: `profile-kind: organisational`, `generated-profile-uuid` (the uuid of
 the A it imports); `metadata.links[rel="profile-basis"]`. `imports[0].href` points at A.
+The imported profile **MUST** be a generated profile, and `generated-profile-uuid` **MUST**
+be its uuid.
 
 A decision record is a `back-matter.resources[]` entry with the prop
 `o4r-artifact: tailoring-decision`:
@@ -125,7 +133,14 @@ A decision record is a `back-matter.resources[]` entry with the prop
 | `risk-class` | for `basis: risk` | a class id of the profile basis |
 | `authority-role` | for `basis: authority` | a role id of the profile basis |
 
-- **Risk basis**: admissible only if a rule of the control declares `tailorable: true`.
+Every excluded control **MUST** have a decision record, and every decision record **MUST**
+name an excluded control. A record **MUST** carry the fields marked as required. Its
+`catalog-version` **MUST** be the version of the catalog the imported profile selects from,
+and its `profile-version` the version of profile B. The roles and parties a record names
+**MUST** be declared in the profile basis.
+
+- **Risk basis**: a rule of the control **MUST** declare `tailorable: true`, and the
+  `risk-class` **MUST** be a class of the profile basis.
 - **Authority basis**: the role's basis, scope and validity are taken from the profile
   basis, not repeated in the record.
 - **Sign-off**: the record says who signed off and when; the evidence is the signed commit
@@ -148,8 +163,8 @@ profile-basis:
 ```
 
 A system classified with a class receives the class's `dimensions` and, as a dimension
-named like the scale, the bound value. A class bound to an undeclared scale or to a value
-outside the scale is an error. The framework defines no class name and hard-codes no role.
+named like the scale, the bound value. A class **MUST** be bound to a scale the rule-set
+declares and to a value of that scale. The framework defines no class name and hard-codes no role.
 
 ## 7. Authority and the authority floor
 
@@ -167,9 +182,11 @@ OSCAL4Rail namespace; who holds it is a NIST `responsible-party`:
 | `valid-until` | optional | ISO date, not before `valid-from` |
 | `occasion` | optional | the occasion the authority is limited to |
 
-The framework checks form: the fields are present, the level is in the vocabulary, the
-roles and parties a record names are declared, the scope covers the control, the decision
-date lies in the validity. Whether an authority is legally valid is outside the framework.
+The framework checks form only. An authority role **MUST** carry the required props, its
+`authority-level` **MUST** be a value of the `cascade-level` vocabulary, and `valid-until`
+**MUST NOT** be before `valid-from`. For a record on an authority basis, the
+`authority-scope` of the role **MUST** cover the control, and the decision date **MUST**
+lie in the role's validity. Whether an authority is legally valid is outside the framework.
 
 ### 7.2 The authority floor (contract)
 
@@ -179,7 +196,8 @@ date lies in the validity. Whether an authority is legally valid is outside the 
 > **THEN** the exclusion is invalid.
 
 "Above" follows `international` > `eu` > `national` > `agency` > `industry` > `company` >
-`system`. The check is Layer 4 work.
+`system`. An evaluator **MUST** report such an exclusion as invalid (PP-13, not yet enforced: Layer 4
+work that needs the `cascade-level` of the norm, #125).
 
 ### 7.3 Two neutral cases
 

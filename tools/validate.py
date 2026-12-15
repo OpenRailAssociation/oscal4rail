@@ -850,15 +850,25 @@ def _organisational_profile_consistency(profile: dict, path: Path) -> list[str]:
     parties = {p.get("uuid") for p in bmeta.get("parties") or []}
     classes = {c.get("id") for c in (basis.get("risk-classes") or {}).get("classes") or []}
     rule_set = None
+    catalog = None
     if generated is not None and a_path is not None:
         rule_set, _ = _load_linked(a_path, _o4r_prop((generated.get("metadata") or {}).get("props"), "rule-set-href"),
                                    "rule-set", "rule-set of the imported profile", errs)
+        a_imports = generated.get("imports") or []
+        if a_imports:
+            catalog, _ = _load_linked(a_path, a_imports[0].get("href"), "catalog",
+                                      "catalog of the imported profile", errs)
     rules = _rules_by_control(rule_set) if rule_set else {}
+    catalog_version = str((catalog.get("metadata") or {}).get("version")) if catalog is not None else None
     version = str(meta.get("version"))
     for record in records:
         rp = record.get("props") or []
         cid = _o4r_prop(rp, "control-id")
         where = f"decision record for control {cid}"
+        recorded_version = _o4r_prop(rp, "catalog-version")
+        if catalog_version is not None and recorded_version is not None and str(recorded_version) != catalog_version:
+            errs.append(f"{where}: catalog-version '{recorded_version}' != version '{catalog_version}' of the "
+                        f"catalog the imported profile selects from (ADR-021 D6)")
         for field in ("responsible-role", "authority-role"):
             role_id = _o4r_prop(rp, field)
             if role_id is not None and role_id not in roles:

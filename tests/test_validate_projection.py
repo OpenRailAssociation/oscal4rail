@@ -192,6 +192,8 @@ def _set(props, name, value):
     (_b(lambda p: _set(_record_props(p, 0), "signed-off-by", ORG.replace("f9", "aa", 1))), "signed-off-by"),
     (_b(lambda p: _set(_record_props(p, 0), "risk-class", "critical")), "risk-class 'critical' is not a class"),
     (_b(lambda p: _set(_record_props(p, 0), "profile-version", "0.9")), "profile-version '0.9'"),
+    (_b(lambda p: _set(_record_props(p, 0), "catalog-version", "0.9")),
+     "decision record for control ex-1.2: catalog-version '0.9' != version '1.0' of the catalog"),
     (_b(lambda p: _set(_record_props(p, 1), "decision-date", "2028-01-01")), "is outside the validity of 'board'"),
     (lambda d: _set(d["basis.yaml"]["profile-basis"]["metadata"]["roles"][1]["props"], "authority-scope", "ex-1.1"),
      "the control is not in the authority-scope of 'board'"),

@@ -184,6 +184,109 @@ contract-register:
     status: enforced
     tests:
     - tests/test_assessment_profile.py::test_compliance_level_and_nist_state_agree
+  # --- profile-projection.md -------------------------------------------------------
+  - id: PP-01
+    source: docs/reference/profile-projection.md
+    clause: The context of profile A **MUST** be complete
+    enforced-by: oscal4rail-profile-projection-constraints.schema.json (context present); tools/validate.py (projection_profile_consistency) (complete, rule-set version)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_a_generated_profile_must_match_its_rule_set
+    - tests/test_profile_projection_schema.py::test_negative_fixture_fails_for_its_reason
+  - id: PP-02
+    source: docs/reference/profile-projection.md
+    clause: Every classification prop **MUST** equal the value of the rule that decided
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_a_generated_profile_must_match_its_rule_set
+  - id: PP-03
+    source: docs/reference/profile-projection.md
+    clause: A projection profile **MUST NOT** change the owner's text on resolution
+    enforced-by: oscal4rail-profile-projection-constraints.schema.json (no removes, adds of props only, no set-parameters)
+    status: enforced
+    tests:
+    - tests/test_profile_projection_schema.py::test_negative_fixture_fails_for_its_reason
+    - tests/test_profile_projection_example.py::test_the_resolved_statement_is_the_upstream_text_verbatim
+  - id: PP-04
+    source: docs/reference/profile-projection.md
+    clause: The imported profile **MUST** be a generated profile
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_the_imported_profile_must_be_generated
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-05
+    source: docs/reference/profile-projection.md
+    clause: Every excluded control **MUST** have a decision record
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-06
+    source: docs/reference/profile-projection.md
+    clause: A record **MUST** carry the fields marked as required.
+    enforced-by: oscal4rail-profile-projection-constraints.schema.json
+    status: enforced
+    tests:
+    - tests/test_profile_projection_schema.py::test_a_decision_record_without_a_required_field_fails
+    - tests/test_profile_projection_schema.py::test_a_decision_record_without_rationale_fails
+    - tests/test_profile_projection_schema.py::test_a_risk_basis_needs_the_risk_class
+    - tests/test_profile_projection_schema.py::test_an_authority_basis_needs_the_authority_role
+  - id: PP-07
+    source: docs/reference/profile-projection.md
+    clause: '`catalog-version` **MUST** be the version of the catalog the imported profile selects from'
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-08
+    source: docs/reference/profile-projection.md
+    clause: The roles and parties a record names **MUST** be declared in the profile basis.
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-09
+    source: docs/reference/profile-projection.md
+    clause: 'a rule of the control **MUST** declare `tailorable: true`'
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-10
+    source: docs/reference/profile-projection.md
+    clause: A class **MUST** be bound to a scale the rule-set declares and to a value of that scale.
+    enforced-by: tools/validate.py (profile_basis_consistency)
+    status: enforced
+    tests:
+    - tests/test_profile_basis.py::test_a_class_bound_to_an_undeclared_scale_is_an_error
+    - tests/test_profile_basis.py::test_a_class_bound_to_a_value_outside_the_scale_is_an_error
+  - id: PP-11
+    source: docs/reference/profile-projection.md
+    clause: An authority role **MUST** carry the required props
+    enforced-by: tools/validate.py (profile_basis_consistency)
+    status: enforced
+    tests:
+    - tests/test_profile_basis.py::test_an_authority_role_needs_basis_level_scope_and_validity
+    - tests/test_profile_basis.py::test_the_authority_level_uses_the_cascade_level_vocabulary
+    - tests/test_profile_basis.py::test_validity_must_not_end_before_it_starts
+  - id: PP-12
+    source: docs/reference/profile-projection.md
+    clause: the `authority-scope` of the role **MUST** cover the control
+    enforced-by: tools/validate.py (projection_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_an_organisational_profile_is_checked_across_artifacts
+  - id: PP-13
+    source: docs/reference/profile-projection.md
+    clause: An evaluator **MUST** report such an exclusion as invalid
+    enforced-by: none yet (the Layer 4 evaluator, tools/evaluate.py)
+    status: not-enforced
+    issue: '#125'
+    remarks: The authority floor compares the cascade level of the norm with the authority-level of the
+      role. The cascade level of a norm is the catalog's core prop `cascade-level` (catalog-format.md
+      §5), which is not yet in force.
   # --- rules-layer.md ---------------------------------------------------------------
   - id: RUL-01
     source: docs/reference/rules-layer.md
