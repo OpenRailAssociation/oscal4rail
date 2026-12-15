@@ -25,7 +25,7 @@ def _superseded_ruleset(old_rules):
     new_rules = copy.deepcopy(old_rules)
     rule_set = new_rules["rule-set"]
     rule_set["vocabularies"]["status"]["replaced"] = {
-        "active": False, "lifecycle": "superseded", "superseded-by": "ex-1.2",
+        "lifecycle": "superseded", "superseded-by": "ex-1.2",
     }
     next(r for r in rule_set["rules"] if r["rule-id"] == "ex-1.1")["status"] = "replaced"
     return new_rules

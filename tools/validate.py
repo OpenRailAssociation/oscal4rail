@@ -534,7 +534,7 @@ def applicability_agreement(rule_set: dict, catalog_doc: dict) -> tuple[list[str
                 if (b or {}).get("lifecycle") in evaluate.IN_FORCE}
     space = list(itertools.product(*(sorted(values[d]) for d in dims)))
     for cid in sorted(set(classes) & set(by_control)):
-        rules = [r for r in by_control[cid] if r.get("status") in in_force]
+        rules = [r for r in by_control[cid] if r.get("status") is None or r.get("status") in in_force]
         if not rules:
             continue
         for point in space:
@@ -593,7 +593,7 @@ def ruleset_consistency(data: dict, rule_set_path: Path) -> list[str]:
         rid = r.get("rule-id", "?")
         if r.get("modality") not in mod:
             errs.append(f"rule {rid}: modality '{r.get('modality')}' not declared in vocabularies.modality")
-        if r.get("status") not in st:
+        if r.get("status") is not None and r.get("status") not in st:
             errs.append(f"rule {rid}: status '{r.get('status')}' not declared in vocabularies.status")
         for e in r.get("enforcement", []) or []:
             if e not in enf:

@@ -4,7 +4,7 @@ linkTitle: "Select and tailor with profiles"
 weight: 9
 o4rlinkbase: docs/how-to/select-and-tailor-with-profiles.md
 o4rtranslationof: docs/how-to/select-and-tailor-with-profiles.md
-o4rsourcesha256: f14e1eba6f378788a34c6540c8cc44901e3bbba3701b8df6f3c00894dec15110
+o4rsourcesha256: 4293c2cab048aecfdf4b96ab11a365c62b290ad1c1fb0f4fa8c3adec2fdfdf1c
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -115,7 +115,7 @@ Ausgabe (Auszug):
   rules:
   - rule-id: ex-1.1
     control-id: ex-1.1
-    lifecycle: active
+    lifecycle: current
     applies: true
     decided-by: applies-when
     expression: context('location') = 'stop' and context('transport') = 'rail'

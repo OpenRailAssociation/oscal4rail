@@ -51,7 +51,7 @@ words, the catalog declares what they mean, and the agent reads only the fixed a
 | `rule-id` | MUST | stable, semantic ID, never reused |
 | `control-id` | MUST | the L1 control this rule governs |
 | `modality` | MUST | obligation **strength** (declared label; bound to `binding` + `rank`) |
-| `status` | MUST | lifecycle (declared label; bound to `active` + a fixed `lifecycle` axis, §3.1.1) |
+| `status` | MAY | lifecycle (declared label; bound to a fixed `lifecycle` axis, §3.2); a rule without `status` is in force ([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)) |
 | `applies-when` | MAY | decision logic (Metapath Subset v1, §5) |
 | `rule-group` + `choice` | MAY | obligation **relation** (`all` / `one-of` / `one-or-more`) |
 | `parameters` | MAY | calibratable, optionally dated thresholds |
@@ -62,7 +62,7 @@ words, the catalog declares what they mean, and the agent reads only the fixed a
 | `remarks` | MAY | owner prose, always allowed; never the machine signal |
 
 **Publication.** A `rule-id` is never reused: a rule is retired with its lifecycle `status`
-(§3.1.1), never deleted, and keeps governing the same control. `tools/validate.py --strict
+(§3.2), never deleted, and keeps governing the same control. `tools/validate.py --strict
 --previous <previous rule-set>` fails if a `rule-id` of the previous published version is
 missing or governs another control. That an id keeps its *meaning* is the owner's judgement and
 is not checked (contract register entry RUL-02).
@@ -81,22 +81,21 @@ Obligation has two independent dimensions — do not conflate them:
 
 ### 3.2 Status lifecycle axis
 
-`status` carries, besides `active: bool`, a fixed `lifecycle` axis the agent reads instead
-of the owner's word. The words are the NIST OSCAL control status values wherever the
-meaning is the same ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md)); `active` has no
-NIST word:
+The rule lifecycle follows the pattern NIST OSCAL uses for the control, as the control and
+the catalog do ([ADR-022](../adr/ADR-022-lifecycle-nist-status.md), [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)): the
+status is optional, and a rule without `status` is in force. A declared status label is
+bound to a fixed `lifecycle` axis the agent reads instead of the owner's word; its value
+**MUST** be one of the four NIST control status values below. There is no word for "in
+force"; tools report a rule without status as `current`.
 
 | `lifecycle` | Meaning |
 |---|---|
 | `experimental` | not yet in force (until ADR-022: `draft`) |
-| `active` | in force |
 | `deprecated` | still binding for existing (legacy) systems, **not** to be used for new ones |
 | `superseded` | replaced by another rule; carries `superseded-by: <rule-id>` |
 | `withdrawn` | retired without replacement |
 
-`active: bool` and `lifecycle` are consistent by convention (`active` is `true` for
-`experimental`/`active`/`deprecated` where the rule may still bind something, and `false` for
-`withdrawn`; `superseded` depends on whether the superseding rule carries the obligation).
+A rule is in force when it has no status or its lifecycle is `deprecated`.
 A `deprecated` rule is the typical legacy case: pair it with an `applies-when` that
 restricts it to legacy scope, so the rule stays in force only where it must. This axis is
 what the Change Impact Layer (L3) reads to classify a change of a rule's lifecycle (see
@@ -111,7 +110,7 @@ together (content, ADR-019 D8).
 ### 3.3 Why this is both owner-defined and agent-interpretable
 
 The agent never interprets the owner's words. It reads the declared **semantics axis**
-(`binding`, `rank`, `active`, `lifecycle`, `kind`, `choice`), which is fixed and small.
+(`binding`, `rank`, `polarity`, `lifecycle`, `kind`, `choice`), which is fixed and small.
 This keeps
 the format adaptive (any regulation's vocabulary) and deterministic (one machine
 meaning). The owner's wording survives verbatim in labels and `remarks`.

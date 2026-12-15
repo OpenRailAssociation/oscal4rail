@@ -109,7 +109,7 @@ Output (excerpt):
   rules:
   - rule-id: ex-1.1
     control-id: ex-1.1
-    lifecycle: active
+    lifecycle: current
     applies: true
     decided-by: applies-when
     expression: context('location') = 'stop' and context('transport') = 'rail'

@@ -29,8 +29,9 @@ def test_catalog_ref_identity_must_match_the_catalog_uuid(example_catalog, examp
     assert any("identity mismatch" in e for e in errors)
 
 
-def test_a_rule_needs_rule_id_control_id_modality_and_status(example_catalog, example_rules, write_yaml):
-    for field in ("rule-id", "control-id", "modality", "status"):
+def test_a_rule_needs_rule_id_control_id_and_modality(example_catalog, example_rules, write_yaml):
+    # status is optional: a rule without status is in force (ADR-025 D3)
+    for field in ("rule-id", "control-id", "modality"):
         rules = copy.deepcopy(example_rules)
         del rules["rule-set"]["rules"][0][field]
         errors = _ruleset(example_catalog, rules, write_yaml)["o4r_pass"]["errors"]

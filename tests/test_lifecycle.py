@@ -122,20 +122,41 @@ def _ruleset_result(example_catalog, example_rules, write_yaml):
 
 
 def test_rule_lifecycle_experimental_is_accepted(example_catalog, example_rules, write_yaml):
-    example_rules["rule-set"]["vocabularies"]["status"]["pilot"] = {"active": False, "lifecycle": "experimental"}
+    example_rules["rule-set"]["vocabularies"]["status"]["pilot"] = {"lifecycle": "experimental"}
     result = _ruleset_result(example_catalog, example_rules, write_yaml)
     assert _o4r(result)["status"] == "pass", _o4r(result)["errors"]
 
 
 def test_rule_lifecycle_draft_is_rejected(example_catalog, example_rules, write_yaml):
-    example_rules["rule-set"]["vocabularies"]["status"]["pilot"] = {"active": False, "lifecycle": "draft"}
+    example_rules["rule-set"]["vocabularies"]["status"]["pilot"] = {"lifecycle": "draft"}
     result = _ruleset_result(example_catalog, example_rules, write_yaml)
     assert _o4r(result)["status"] == "fail"
     assert any("'draft'" in e for e in _o4r(result)["errors"])
 
 
+def test_rule_lifecycle_active_is_rejected(example_catalog, example_rules, write_yaml):
+    """There is no word for in force: a rule without status is in force (ADR-025 D3)."""
+    example_rules["rule-set"]["vocabularies"]["status"]["in-force"] = {"lifecycle": "active"}
+    result = _ruleset_result(example_catalog, example_rules, write_yaml)
+    assert _o4r(result)["status"] == "fail"
+    assert any("'active'" in e for e in _o4r(result)["errors"]), _o4r(result)["errors"]
+
+
+def test_the_active_bool_axis_is_rejected(example_catalog, example_rules, write_yaml):
+    example_rules["rule-set"]["vocabularies"]["status"]["pilot"] = {"active": False, "lifecycle": "experimental"}
+    result = _ruleset_result(example_catalog, example_rules, write_yaml)
+    assert _o4r(result)["status"] == "fail"
+
+
+def test_a_rule_without_status_is_valid(example_catalog, example_rules, write_yaml):
+    for rule in example_rules["rule-set"]["rules"]:
+        rule.pop("status", None)
+    result = _ruleset_result(example_catalog, example_rules, write_yaml)
+    assert _o4r(result)["status"] == "pass", _o4r(result)["errors"]
+
+
 def test_rule_superseded_needs_superseded_by(example_catalog, example_rules, write_yaml):
-    example_rules["rule-set"]["vocabularies"]["status"]["replaced"] = {"active": False, "lifecycle": "superseded"}
+    example_rules["rule-set"]["vocabularies"]["status"]["replaced"] = {"lifecycle": "superseded"}
     result = _ruleset_result(example_catalog, example_rules, write_yaml)
     assert any("superseded-by" in e for e in _o4r(result)["errors"])
 

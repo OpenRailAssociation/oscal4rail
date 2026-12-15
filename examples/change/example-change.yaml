@@ -1,5 +1,5 @@
 mapping-collection:
-  uuid: 381f3d99-89df-58a1-a2e7-480de9ffc929
+  uuid: 40c4dd9e-b4ff-5775-9db8-5f7a6d6ec92a
   metadata:
     title: 'Change report: examples/rules/example-catalog.yaml -> examples/change/v1.1/example-catalog.yaml'
     last-modified: '2026-12-02T12:00:00Z'
@@ -13,7 +13,7 @@ mapping-collection:
       deterministically from the OSCAL4Rail L2 semantics axis (ADR-019). Derived artifact;
       the catalog is the source of truth.
   mappings:
-  - uuid: 5dc19075-9621-540d-adf7-7e9166bd0fd8
+  - uuid: e7d54166-643b-552c-8af5-6b1431853064
     source-resource:
       type: catalog
       href: examples/rules/example-catalog.yaml
@@ -30,7 +30,7 @@ mapping-collection:
     - name: o4r-artifact
       value: change-report
     maps:
-    - uuid: 4a5abd54-680e-50e0-a458-fe1235ba9bc2
+    - uuid: 68edb6ec-b6a5-52a8-a5ba-39769e62fd65
       ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: content-changed
       sources:
@@ -48,7 +48,7 @@ mapping-collection:
         value: stop.bus
       - name: also-changed
         value: rule.applies-when
-    - uuid: f2d2c584-68fc-5454-bea3-cf261189b76d
+    - uuid: 99136e25-cb4e-5d48-a955-c9a2d71148c5
       ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: tightened
       sources:
@@ -68,7 +68,7 @@ mapping-collection:
         value: '2'
       - name: new-rank
         value: '1'
-    - uuid: 99123c3c-ca90-5cbb-b22b-5a6ccc10cbb6
+    - uuid: 826fbbc7-61aa-5738-8b60-eaa995d8c486
       ns: https://oscal4rail.openrailassociation.org/ns/change
       relationship: withdrawn
       sources:
@@ -87,7 +87,7 @@ mapping-collection:
       - name: new-lifecycle
         value: withdrawn
     target-gap-summary:
-      uuid: 32de0995-766a-5ae0-9ad2-a9e3667dbe15
+      uuid: b450cd8b-02f4-5e21-90cf-2698dbfa433b
       unmapped-controls:
       - with-ids:
         - ex-1.4

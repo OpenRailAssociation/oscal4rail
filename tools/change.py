@@ -176,7 +176,10 @@ class RuleSet:
         return self.rules_by_control.get(cid, {})
 
     def lifecycle(self, rule: dict) -> dict:
-        return self.status.get(rule.get("status"), {}) if rule.get("status") is not None else {}
+        """The lifecycle binding of a rule; a rule without status is current (ADR-025 D3, D7)."""
+        if rule.get("status") is None:
+            return {"lifecycle": CURRENT}
+        return self.status.get(rule.get("status"), {})
 
     def strength(self, rule: dict) -> dict:
         return self.modality.get(rule.get("modality"), {}) if rule.get("modality") is not None else {}
@@ -193,8 +196,10 @@ class Classification:
 
 # --- classification (change-format.md sections 4.2 to 4.5) ----------------------------
 
+# A missing status is recorded as `current` on every level: catalog, control, rule (ADR-025 D7).
+CURRENT = "current"
 _LIFECYCLE_CATEGORY = {
-    "active": "activated", None: "activated", "experimental": "experimental",
+    CURRENT: "activated", "experimental": "experimental",
     "deprecated": "deprecated", "superseded": "superseded", "withdrawn": "withdrawn",
 }
 
@@ -227,9 +232,9 @@ def _findings(*, old_control: dict, new_control: dict,
             found.append(("rule.status.lifecycle", _LIFECYCLE_CATEGORY[ln], "lifecycle", props))
 
     # 2. control lifecycle (L1, NIST prop `status`, no rule-set needed)
-    co, cn = _control_status(old_control), _control_status(new_control)
+    co, cn = _control_status(old_control) or CURRENT, _control_status(new_control) or CURRENT
     if co != cn and cn in _LIFECYCLE_CATEGORY:
-        props = [_p("old-lifecycle", co or "current"), _p("new-lifecycle", cn or "current")]
+        props = [_p("old-lifecycle", co), _p("new-lifecycle", cn)]
         if cn == "superseded" and _control_successor(new_control):
             props.append(_p("superseded-by", _control_successor(new_control)))
         found.append(("control.status", _LIFECYCLE_CATEGORY[cn], "lifecycle", props))

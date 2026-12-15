@@ -21,14 +21,9 @@ rule-set:
         rank: 2
         polarity: required
     status:
-      active:
-        active: true
-        lifecycle: active
       retired:
-        active: false
         lifecycle: withdrawn
       legacy-only:
-        active: true
         lifecycle: deprecated
     enforcement:
       check:
@@ -59,7 +54,6 @@ rule-set:
   - rule-id: ex-1.1
     control-id: ex-1.1
     modality: binding
-    status: active
     enforcement:
     - check
     applies-when:
@@ -68,7 +62,6 @@ rule-set:
   - rule-id: ex-1.2
     control-id: ex-1.2
     modality: binding
-    status: active
     enforcement:
     - check
     - review

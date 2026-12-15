@@ -89,7 +89,7 @@
             },
             "status": {
               "type": "object",
-              "description": "Rule lifecycle. Each declared label maps to: active (bool) and optionally the fixed lifecycle axis (ADR-018 point 8, ADR-022).",
+              "description": "Rule lifecycle. Each declared label maps to the fixed lifecycle axis (ADR-018 point 8, ADR-022, ADR-025). A rule without status is in force.",
               "minProperties": 1,
               "additionalProperties": {
                 "$ref": "#/$defs/status-binding"
@@ -180,22 +180,18 @@
     "status-binding": {
       "type": "object",
       "required": [
-        "active"
+        "lifecycle"
       ],
       "additionalProperties": false,
       "properties": {
-        "active": {
-          "type": "boolean"
-        },
         "remarks": {
           "type": "string"
         },
         "lifecycle": {
           "type": "string",
-          "description": "Fixed framework lifecycle axis for a status label, aligned with the NIST OSCAL control status values (ADR-022). 'experimental' = not yet in force (NIST: a pilot or proposed control; not yet required); 'active' = in force (no NIST word); 'deprecated' = still binding for existing (legacy) systems but not for new ones; 'superseded' = replaced by another rule (see superseded-by); 'withdrawn' = retired without replacement. The rule status is a lifecycle of its own, separate from the control status prop in the catalog.",
+          "description": "Fixed framework lifecycle axis for a status label, aligned with the NIST OSCAL control status values (ADR-022). 'experimental' = not yet in force (NIST: a pilot or proposed control; not yet required); 'deprecated' = still binding for existing (legacy) systems but not for new ones; 'superseded' = replaced by another rule (see superseded-by); 'withdrawn' = retired without replacement. The rule status is a lifecycle of its own, separate from the control status prop in the catalog. There is no value for 'in force': a rule without status is in force (ADR-025 D3).",
           "enum": [
             "experimental",
-            "active",
             "deprecated",
             "superseded",
             "withdrawn"
@@ -324,8 +320,7 @@
       "required": [
         "rule-id",
         "control-id",
-        "modality",
-        "status"
+        "modality"
       ],
       "additionalProperties": false,
       "properties": {
@@ -341,7 +336,7 @@
         },
         "status": {
           "type": "string",
-          "description": "A label declared in vocabularies.status."
+          "description": "Optional: a label declared in vocabularies.status. A rule without status is in force (ADR-025 D3)."
         },
         "applies-when": {
           "$ref": "#/$defs/applies-when"

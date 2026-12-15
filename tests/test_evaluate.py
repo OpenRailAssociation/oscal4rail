@@ -16,14 +16,13 @@ PROJECTION = "examples/profiles/projection"
 
 def _rule_set(expression, **extra):
     return {"metadata": {"version": "1.0"},
-            "vocabularies": {"status": {"active": {"active": True, "lifecycle": "active"},
-                                        "pilot": {"active": False, "lifecycle": "experimental"},
-                                        "legacy": {"active": True, "lifecycle": "deprecated"}},
+            "vocabularies": {"status": {"pilot": {"lifecycle": "experimental"},
+                                        "legacy": {"lifecycle": "deprecated"}},
                              "ordinal-scales": {"protection": ["normal", "high", "very-high"]}},
             "parameters": [{"id": "threshold", "values": [{"from": "2024-01-01", "value": 50},
                                                           {"from": "2026-01-01", "value": 30}]},
                            {"id": "start", "value": "2026-06-01"}],
-            "rules": [{"rule-id": "ex-1.1", "control-id": "ex-1.1", "status": "active",
+            "rules": [{"rule-id": "ex-1.1", "control-id": "ex-1.1",
                        "applies-when": {"expression": expression}, **extra}]}
 
 
@@ -85,12 +84,15 @@ def test_an_incomplete_context_is_rejected_with_the_missing_dimensions():
     assert exc.value.missing == ["a", "c"]
 
 
-@pytest.mark.parametrize("status,expected", [("active", True), ("legacy", True), ("pilot", False)])
-def test_only_rules_in_force_apply(status, expected):
+@pytest.mark.parametrize("status,lifecycle,expected", [(None, "current", True), ("legacy", "deprecated", True),
+                                                       ("pilot", "experimental", False)])
+def test_only_rules_in_force_apply(status, lifecycle, expected):
+    """A rule without status is in force and reported as current (ADR-025 D3, D7)."""
     rule_set = _rule_set("context('a') = 'x'")
-    rule_set["rules"][0]["status"] = status
+    if status is not None:
+        rule_set["rules"][0]["status"] = status
     entry = evaluate.applies(rule_set, {"a": "x"}, "2026-12-02")[0]
-    assert entry["applies"] is expected
+    assert entry["applies"] is expected and entry["lifecycle"] == lifecycle
     assert entry["decided-by"] == ("applies-when" if expected else "lifecycle")
 
 

@@ -3,7 +3,7 @@ title: "How-To: Requirements maschinell auswertbar machen"
 weight: 7
 o4rlinkbase: docs/how-to/make-rules-machine-evaluable.md
 o4rtranslationof: docs/how-to/make-rules-machine-evaluable.md
-o4rsourcesha256: 50ae3b42b02ba0ac5aa18b6eecdc2a82b7a52f8898fdca756083d5a2b86a89e6
+o4rsourcesha256: 39c741abd976512a6e65e9364a9b6c84df1a6aa19837808b4e9aa5aad123e7bf
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -72,16 +72,17 @@ Maschinen lesen
         binding: false
         rank: 2
         polarity: required
-    status:
-      in-force:
-        active: true
-        lifecycle: active
     enforcement:
       automated-check:
         kind: deterministic
       human-review:
         kind: agentic
 ```
+
+Eine Rule ohne `status` ist in Kraft. Ein Status-Vokabular deklarieren Sie nur, wenn eine Rule
+zurückgezogen wird oder noch nicht in Kraft ist; seine Labels werden an die Lifecycle-Wörter
+`experimental`, `deprecated`, `superseded` und `withdrawn` gebunden
+([rules layer §3.2](../reference/rules-layer.md)).
 
 `enforcement` deklariert, wie eine Rule geprüft werden soll: `deterministic` (eine Maschine
 entscheidet), `decision-model` oder `agentic` (ein Agent oder eine Person urteilt). Es ist eine
@@ -112,10 +113,6 @@ rule-set:
         binding: false
         rank: 2
         polarity: required
-    status:
-      in-force:
-        active: true
-        lifecycle: active
     enforcement:
       automated-check:
         kind: deterministic
@@ -131,7 +128,6 @@ rule-set:
     - rule-id: itg-1.3-production
       control-id: itg-1.3
       modality: mandatory
-      status: in-force
       enforcement:
         - automated-check
       applies-when:
@@ -146,7 +142,6 @@ rule-set:
     - rule-id: itg-1.3-test
       control-id: itg-1.3
       modality: recommended
-      status: in-force
       enforcement:
         - human-review
       applies-when:

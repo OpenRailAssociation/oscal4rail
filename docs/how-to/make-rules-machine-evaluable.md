@@ -65,16 +65,16 @@ Take the obligation words from your catalog, so the owner recognises them:
         binding: false
         rank: 2
         polarity: required
-    status:
-      in-force:
-        active: true
-        lifecycle: active
     enforcement:
       automated-check:
         kind: deterministic
       human-review:
         kind: agentic
 ```
+
+A rule without `status` is in force. Declare a status vocabulary only when a rule is retired or
+not yet in force; its labels are bound to the lifecycle words `experimental`, `deprecated`,
+`superseded` and `withdrawn` ([rules layer §3.2](../reference/rules-layer.md)).
 
 `enforcement` declares how a rule is meant to be checked: `deterministic` (a machine
 decides), `decision-model` or `agentic` (an agent or a person judges). It is a
@@ -105,10 +105,6 @@ rule-set:
         binding: false
         rank: 2
         polarity: required
-    status:
-      in-force:
-        active: true
-        lifecycle: active
     enforcement:
       automated-check:
         kind: deterministic
@@ -124,7 +120,6 @@ rule-set:
     - rule-id: itg-1.3-production
       control-id: itg-1.3
       modality: mandatory
-      status: in-force
       enforcement:
         - automated-check
       applies-when:
@@ -139,7 +134,6 @@ rule-set:
     - rule-id: itg-1.3-test
       control-id: itg-1.3
       modality: recommended
-      status: in-force
       enforcement:
         - human-review
       applies-when:

@@ -108,10 +108,10 @@ def test_control_lifecycle_categories(example_catalog, old_status, new_status, c
 
 def test_activation_of_a_rule_is_reported(example_catalog, example_rules):
     old = copy.deepcopy(example_rules)
-    old["rule-set"]["vocabularies"]["status"]["pilot"] = {"active": True, "lifecycle": "experimental"}
+    old["rule-set"]["vocabularies"]["status"]["pilot"] = {"lifecycle": "experimental"}
     _rule(old, "ex-1.1")["status"] = "pilot"
     new = copy.deepcopy(old)
-    _rule(new, "ex-1.1")["status"] = "active"
+    del _rule(new, "ex-1.1")["status"]  # a rule without status is in force (ADR-025 D3)
     m = _one(_build(example_catalog, example_catalog, old, new))
     assert (m["relationship"], _props(m, "changed-field")) == ("activated", ["rule.status.lifecycle"])
     assert _props(m, "rule-id") == ["ex-1.1"]

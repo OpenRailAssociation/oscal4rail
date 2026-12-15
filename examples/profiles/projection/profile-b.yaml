@@ -11,7 +11,7 @@ profile:
       value: organisational
     - name: generated-profile-uuid
       ns: https://oscal4rail.openrailassociation.org/ns
-      value: 7f4cfd4b-5adc-5950-8555-a24bc3032cbe
+      value: 2849ee7c-27b5-5be7-974d-25375204d167
     links:
     - href: profile-basis.yaml
       rel: profile-basis

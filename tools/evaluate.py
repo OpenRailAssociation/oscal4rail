@@ -11,7 +11,8 @@ Answers the deterministic questions of the Assessment Layer
   evaluate.py profile --rules R --context X -o P      the generated profile A (ADR-021 D2)
 
 Two outcomes per rule: it applies or it does not. A rule applies if it is in force
-(rule lifecycle `active` or `deprecated`, ADR-022) and its `applies-when` evaluates to
+(no status, reported as lifecycle `current`, or lifecycle `deprecated`; ADR-022, ADR-025)
+and its `applies-when` evaluates to
 true; a rule without `applies-when` applies when in force. The context must be complete:
 every dimension an in-force rule reads with context('...') has a value; otherwise the
 input is rejected with the names of the missing dimensions and nothing is written.
@@ -39,7 +40,9 @@ import yaml
 import metapath_subset
 from o4r_common import O4R_NS, AmbiguousScalarError, iter_controls, load_document, pinned_oscal_version
 
-IN_FORCE = ("active", "deprecated")
+# A rule without status is in force and reported as `current` (ADR-025 D3, D7); `deprecated` still binds.
+CURRENT = "current"
+IN_FORCE = (CURRENT, "deprecated")
 _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _UUID_NS = _uuid.uuid5(_uuid.NAMESPACE_URL, O4R_NS + "/evaluate")
 
@@ -172,6 +175,9 @@ class _Evaluator:
 # --- applies ------------------------------------------------------------------------
 
 def _lifecycle(rule_set: dict, rule: dict) -> str | None:
+    """The lifecycle of a rule: `current` without status, else the axis of its status label."""
+    if rule.get("status") is None:
+        return CURRENT
     binding = ((rule_set.get("vocabularies") or {}).get("status") or {}).get(rule.get("status")) or {}
     return binding.get("lifecycle")
 
