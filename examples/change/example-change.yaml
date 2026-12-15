@@ -20,12 +20,16 @@ mapping-collection:
       props:
       - name: catalog-version
         value: '1.0'
+      - name: lifecycle
+        value: current
     target-resource:
       type: catalog
       href: examples/change/v1.1/example-catalog.yaml
       props:
       - name: catalog-version
         value: '1.1'
+      - name: lifecycle
+        value: current
     props:
     - name: o4r-artifact
       value: change-report

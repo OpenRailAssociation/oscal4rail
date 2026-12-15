@@ -115,6 +115,7 @@ def test_activation_of_a_rule_is_reported(example_catalog, example_rules):
     m = _one(_build(example_catalog, example_catalog, old, new))
     assert (m["relationship"], _props(m, "changed-field")) == ("activated", ["rule.status.lifecycle"])
     assert _props(m, "rule-id") == ["ex-1.1"]
+    assert (_props(m, "old-lifecycle"), _props(m, "new-lifecycle")) == (["experimental"], ["current"])
 
 
 def test_a_widened_applies_when_is_reported(example_catalog, example_rules):
@@ -235,3 +236,52 @@ def test_the_new_example_version_passes_the_publication_check(repo):
     result = validate.validate_file(repo / "examples/change/v1.1/example-catalog.yaml", strict=True,
                                     previous=repo / "examples/rules/example-catalog.yaml")
     assert result["ok"], result["o4r_pass"]["errors"]
+
+
+# --- the catalog's own lifecycle (ADR-025 D7) -------------------------------------------
+
+def _with_catalog_status(catalog, value):
+    doc = copy.deepcopy(catalog)
+    doc["catalog"]["metadata"]["props"].append(
+        {"name": "lifecycle-status", "ns": o4r_common.O4R_NS, "value": value})
+    return doc
+
+
+def _mapping(report):
+    return report["mapping-collection"]["mappings"][0]
+
+
+def _resource_lifecycle(mapping, side):
+    return _props(mapping[side], "lifecycle")
+
+
+def test_a_catalog_without_status_is_recorded_as_current(example_catalog):
+    mapping = _mapping(_build(example_catalog, example_catalog))
+    assert _resource_lifecycle(mapping, "source-resource") == ["current"]
+    assert _resource_lifecycle(mapping, "target-resource") == ["current"]
+    assert _props(mapping, "catalog-change") == []
+
+
+@pytest.mark.parametrize("old,new,category", [
+    (None, "withdrawn", "withdrawn"),
+    (None, "deprecated", "deprecated"),
+    ("experimental", None, "activated"),
+    ("deprecated", "superseded", "superseded"),
+])
+def test_a_change_of_the_catalog_status_uses_the_lifecycle_categories(example_catalog, old, new, category):
+    before = _with_catalog_status(example_catalog, old) if old else example_catalog
+    after = _with_catalog_status(example_catalog, new) if new else example_catalog
+    report = _build(before, after)
+    mapping = _mapping(report)
+    assert _props(mapping, "catalog-change") == [category]
+    assert _resource_lifecycle(mapping, "source-resource") == [old or "current"]
+    assert _resource_lifecycle(mapping, "target-resource") == [new or "current"]
+    # not derived to the controls (ADR-025 D5)
+    assert _changed(report) == []
+
+
+def test_the_change_report_with_a_catalog_change_validates(example_catalog, write_yaml):
+    import validate
+    report = _build(example_catalog, _with_catalog_status(example_catalog, "withdrawn"))
+    result = validate.validate_file(write_yaml("r.yaml", report), strict=True)
+    assert result["ok"], (result["nist_pass"]["errors"], result["o4r_pass"]["errors"])

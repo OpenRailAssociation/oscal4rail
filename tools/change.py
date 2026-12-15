@@ -43,7 +43,7 @@ try:
 except ImportError:
     sys.exit("PyYAML required: pip install pyyaml")
 
-from o4r_common import O4R_CHANGE_NS, AmbiguousScalarError, iter_controls, load_document, load_text, pinned_oscal_version
+from o4r_common import O4R_CHANGE_NS, O4R_NS, AmbiguousScalarError, iter_controls, load_document, load_text, pinned_oscal_version
 
 
 # The default OSCAL namespace of a prop without `ns`.
@@ -208,6 +208,14 @@ def _p(name: str, value) -> dict:
     return {"name": name, "value": str(value)}
 
 
+def _catalog_lifecycle(cat: dict) -> str:
+    """The catalog's `lifecycle-status` (OSCAL4Rail ns), `current` without it (ADR-025 D2, D7)."""
+    for p in ((cat.get("catalog") or {}).get("metadata") or {}).get("props") or []:
+        if isinstance(p, dict) and p.get("name") == "lifecycle-status" and p.get("ns") in (None, O4R_NS):
+            return str(p.get("value"))
+    return CURRENT
+
+
 def _findings(*, old_control: dict, new_control: dict,
               old_rules: RuleSet | None, new_rules: RuleSet | None, cid: str) -> list[tuple]:
     """Every changed field of one control, in the precedence of change-format.md 4.2.
@@ -346,14 +354,19 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label, src_ve
             entry["props"] = result.props
         maps.append(entry)
     added = sorted(set(new_ctrls) - set(old_ctrls))
+    # the catalog's own lifecycle, recorded on both resources; not derived to the controls (ADR-025 D5, D7)
+    old_life, new_life = _catalog_lifecycle(old_cat), _catalog_lifecycle(new_cat)
+    mapping_props = [_p("o4r-artifact", "change-report")]
+    if old_life != new_life and new_life in _LIFECYCLE_CATEGORY:
+        mapping_props.append(_p("catalog-change", _LIFECYCLE_CATEGORY[new_life]))
 
     mapping = {
         "uuid": _uuid_for(digest, "mapping"),
         "source-resource": {"type": "catalog", "href": src_label,
-                            "props": [_p("catalog-version", src_ver or "unknown")]},
+                            "props": [_p("catalog-version", src_ver or "unknown"), _p("lifecycle", old_life)]},
         "target-resource": {"type": "catalog", "href": tgt_label,
-                            "props": [_p("catalog-version", tgt_ver or "unknown")]},
-        "props": [_p("o4r-artifact", "change-report")],
+                            "props": [_p("catalog-version", tgt_ver or "unknown"), _p("lifecycle", new_life)]},
+        "props": mapping_props,
         "maps": maps,
     }
     if added:

@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 
 **Status note:** VCS-native L3, Git-core, framework-defines-interface, 2026-11-05.
 
-**Relations:** refines [ADR-007](./ADR-007-tooling-foundation.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md)
+**Relations:** refines [ADR-007](./ADR-007-tooling-foundation.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md)
 
 **Date:** 2026-11-05
 

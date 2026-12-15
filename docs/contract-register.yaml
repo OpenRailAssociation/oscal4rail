@@ -306,6 +306,24 @@ contract-register:
     remarks: The authority floor compares the cascade level of the norm with the authority-level of the
       role. The cascade level of a norm is the catalog's core prop `cascade-level` (catalog-format.md
       §5), which is not yet in force.
+  # --- change-format.md -------------------------------------------------------------
+  - id: CHG-01
+    source: docs/reference/change-format.md
+    clause: a missing status **MUST** be recorded as `current`, for a catalog, a control and a rule alike.
+    enforced-by: tools/change.py (CURRENT); oscal4rail-change.schema.json (prop-catalog-lifecycle)
+    status: enforced
+    tests:
+    - tests/test_change_detection.py::test_a_catalog_without_status_is_recorded_as_current
+    - tests/test_change_detection.py::test_activation_of_a_rule_is_reported
+    - tests/test_lifecycle.py::test_control_status_transition_is_detected_without_rules
+  - id: CHG-02
+    source: docs/reference/change-format.md
+    clause: A change of it **MUST** be reported as the mapping prop `catalog-change`, with the category of the new state.
+    enforced-by: tools/change.py (build_mapping); oscal4rail-change.schema.json (prop-catalog-change)
+    status: enforced
+    tests:
+    - tests/test_change_detection.py::test_a_change_of_the_catalog_status_uses_the_lifecycle_categories
+    - tests/test_change_detection.py::test_the_change_report_with_a_catalog_change_validates
   # --- rules-layer.md ---------------------------------------------------------------
   - id: RUL-01
     source: docs/reference/rules-layer.md

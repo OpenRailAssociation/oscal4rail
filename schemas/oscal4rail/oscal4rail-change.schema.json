@@ -49,6 +49,7 @@
         },
         "props": {
           "type": "array",
+          "items": { "$ref": "#/$defs/prop-catalog-change" },
           "description": "Mapping-level O4R props. MUST declare the O4R change namespace marker so a consumer can recognise this as an OSCAL4Rail change report.",
           "contains": { "$ref": "#/$defs/prop-o4r-change-marker" }
         },
@@ -91,15 +92,36 @@
     },
     "versioned-resource": {
       "type": "object",
-      "description": "A NIST mapping-resource-reference to a compared catalog state, carrying its version via an O4R prop so the version coupling (ADR-014) is explicit in the report.",
+      "description": "A NIST mapping-resource-reference to a compared catalog state, carrying its version via an O4R prop so the version coupling (ADR-014) is explicit in the report, and the catalog's lifecycle ('current' without lifecycle-status, ADR-025 D7).",
       "required": ["type", "href", "props"],
       "properties": {
         "type": { "type": "string" },
         "href": { "type": "string" },
         "props": {
           "type": "array",
-          "contains": { "$ref": "#/$defs/prop-catalog-version" }
+          "allOf": [
+            { "contains": { "$ref": "#/$defs/prop-catalog-version" } },
+            { "contains": { "$ref": "#/$defs/prop-catalog-lifecycle" } }
+          ]
         }
+      }
+    },
+    "prop-catalog-lifecycle": {
+      "type": "object",
+      "description": "The lifecycle of the compared catalog state: its lifecycle-status, or 'current' when it has none (ADR-025 D7).",
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "const": "lifecycle" },
+        "value": { "enum": ["current", "experimental", "deprecated", "superseded", "withdrawn"] }
+      }
+    },
+    "prop-catalog-change": {
+      "type": "object",
+      "description": "Conditional on a mapping prop named catalog-change: the lifecycle category of a change of the catalog's own lifecycle, named by the new state (change-format.md section 4.3, ADR-025 D7).",
+      "if": { "properties": { "name": { "const": "catalog-change" } }, "required": ["name"] },
+      "then": {
+        "required": ["value"],
+        "properties": { "value": { "enum": ["activated", "experimental", "deprecated", "superseded", "withdrawn"] } }
       }
     },
     "o4r-change-map": {

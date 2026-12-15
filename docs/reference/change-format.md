@@ -73,6 +73,7 @@ in both states, these fields are compared, and only these:
 
 | Layer | `changed-field` | What is compared |
 |---|---|---|
+| L1 | `catalog.lifecycle-status` | the catalog's OSCAL4Rail prop `lifecycle-status` (no prop = current), once per report (§4.3) |
 | L1 | `control.status` | the NIST control prop `status` (no prop = current), with the `superseded-by` link ([catalog-format.md §7.1](./catalog-format.md)) |
 | L1 | `control.statement` | every part named `statement`, with its sub-parts at any depth and its `language` props (prose and structure) |
 | L1 | `control.title` | the verbatim control title |
@@ -98,7 +99,7 @@ categories group into four disjoint change dimensions, plus `unchanged`:
 | Dimension | Category | How it is expressed | Meaning |
 |---|---|---|---|
 | existence | `added` | `target-gap-summary` | the control exists in the new version, not in the old |
-| lifecycle | `activated` | `map/@relationship` | the rule or the control entered into force (lifecycle `active` for a rule; no `status` prop for a control) |
+| lifecycle | `activated` | `map/@relationship` | the rule or the control entered into force (no status: it is current) |
 | lifecycle | `experimental` | `map/@relationship` | the rule or the control moved to `experimental`: not yet in force |
 | lifecycle | `deprecated` | `map/@relationship` | the rule or the control moved to `deprecated`: still in force for existing (legacy) systems, not to be used for new ones |
 | lifecycle | `superseded` | `map/@relationship` | the rule or the control was replaced (carries `superseded-by`) |
@@ -140,22 +141,31 @@ nothing that changed is hidden behind the primary category.
 > `changed-field` prop says which one changed. No tool checks whether they fit together
 > (ADR-019 D8).
 
-### 4.3 Lifecycle: from the rule status and from the control status
+### 4.3 Lifecycle: from the catalog, the control and the rule status
 
-The category of a lifecycle change is named by the **new** state:
+Catalog, control and rule follow one lifecycle pattern ([ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md)): the status is
+optional, a missing status means current, and the values are the same four words. The
+category of a lifecycle change is named by the **new** state, on every level:
 
-| New state (rule `status.lifecycle` / control `status`) | Category |
+| New state (catalog `lifecycle-status` / control `status` / rule `status.lifecycle`) | Category |
 |---|---|
-| `active` / no `status` prop (current) | `activated` |
+| no status (current) | `activated` |
 | `experimental` | `experimental` |
 | `deprecated` | `deprecated` |
 | `superseded` (rule: with `superseded-by: <rule-id>`; control: with a `superseded-by` link) | `superseded` |
 | `withdrawn` | `withdrawn` |
 
 `activated` is how a rule or control that is already present **enters into force**, for
-example `experimental` → `active`. It is a two-sided change (a map), not `added`, because
-the control exists on both sides. The old and new state are recorded in `old-lifecycle` /
-`new-lifecycle`; a control without a `status` prop is recorded as `current`.
+example from `experimental` to no status. It is a two-sided change (a map), not `added`,
+because the control exists on both sides. The old and new state are recorded in
+`old-lifecycle` / `new-lifecycle`; a missing status **MUST** be recorded as `current`, for a
+catalog, a control and a rule alike.
+
+**The catalog.** The lifecycle of each compared catalog state is recorded as the prop
+`lifecycle` on `source-resource` and `target-resource`, beside `catalog-version`. A change of
+it **MUST** be reported as the mapping prop `catalog-change`, with the category of the new
+state. It is not derived to the controls (ADR-025 D5): each control's map is classified by
+its own fields.
 
 A `deprecated` rule typically also carries an `applies-when` restricting it to legacy
 scope; L3 reports that restriction as part of the impact (who is still bound).
@@ -284,7 +294,7 @@ It is not a free format. The same artifact is both the human-readable report and
 agent-readable diff, and it is what L4 re-assessment consumes.
 
 - **Form**: a `mapping-collection` with `source-resource` (old) and `target-resource`
-  (new), each carrying its catalog version (ADR-014 coupling). The report is a **complete
+  (new), each carrying its catalog version (ADR-014 coupling) and its lifecycle (§4.3). The report is a **complete
   version mapping** (ADR-019 D7 as amended for #72): **every control present in both
   states is one `map`**, `unchanged` where no compared field changed. This keeps every
   report valid NIST OSCAL, which requires at least one map per mapping, also for a release

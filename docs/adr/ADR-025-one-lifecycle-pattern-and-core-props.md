@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 | **ADR number** | 025 |
 | **Status** | Accepted |
 | **Summary of the decision** | Catalog, control and rule follow the pattern NIST OSCAL uses for the control: the lifecycle status is optional, its absence means current, and the values are the same four NIST words (`experimental`, `deprecated`, `superseded`, `withdrawn`). The rule status therefore becomes optional and loses the value `active` and the axis `active: bool`. The core props of a catalog are `cascade-level` (mandatory) and `lifecycle-status` (optional); `provenance-ref` and `rule-format` are dropped. No status is derived from another level; the change layer and the assessment layer treat the three levels alike. |
-| **Relations** | amends [ADR-009](./ADR-009-adaptive-metadata-model.md); amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-022](./ADR-022-lifecycle-nist-status.md) |
+| **Relations** | amends [ADR-009](./ADR-009-adaptive-metadata-model.md); amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md); amends [ADR-022](./ADR-022-lifecycle-nist-status.md) |
 | **Affected** | Layers 1 to 4: `docs/reference/catalog-format.md` §5, `docs/reference/rules-layer.md` §3, `docs/reference/change-format.md` §4, `docs/reference/assessment-format.md` §6, `schemas/oscal4rail/oscal4rail-catalog-constraints.schema.json`, `schemas/oscal4rail/oscal4rail-rules.schema.json`, `tools/validate.py`, `tools/evaluate.py`, `tools/change.py`, every rule-set and every OSCAL4Rail catalog |
 | **Deciders** | Jens Grote |
 | **Date** | 2026-12-15 |
