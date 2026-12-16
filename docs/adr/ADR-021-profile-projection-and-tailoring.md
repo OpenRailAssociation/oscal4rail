@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 | **ADR number** | 021 |
 | **Status** | Accepted |
 | **Summary of the decision** | Which controls apply to a system is derived once, from the rule-set and a complete context, into a generated profile A. The organisation tailors it in its own profile B, where every exclusion has a decision record with a basis (risk class or authority) and a sign-off. A profile never changes the owner's verbatim statement, and the authority floor is checked in Layer 4. The framework fixes the mechanism, not any organisation's risk classes, roles or decisions. |
-| **Relations** | refines [ADR-018](./ADR-018-rules-format-oscal-native.md) |
+| **Relations** | refines [ADR-018](./ADR-018-rules-format-oscal-native.md); amended-by [ADR-026](./ADR-026-owner-approval-in-the-artifact.md) |
 | **Affected** | `docs/reference/profile-projection.md`, `tools/validate.py` (projection profiles), `tools/evaluate.py` (Layer 4), `schemas/oscal4rail/` |
 | **Deciders** | Jens Grote |
 | **Date** | 2026-12-14 |
