@@ -40,7 +40,20 @@ python3 tools/generate_doc.py --stdout path/to/catalog.yaml
 
 # write to a custom path
 python3 tools/generate_doc.py -o out.md path/to/catalog.yaml
+
+# mark what changed against the previous version (the owner re-verifies the delta)
+python3 tools/generate_doc.py --verify --previous old/catalog.yaml path/to/catalog.yaml
 ```
+
+**Changes against the previous version (`--previous`):** the document gets a section
+"Änderungen gegenüber Version …" with every changed or added control and its category, and
+each of these controls is marked where it appears. The classification is the one of the change
+layer (`tools/change.py`, [change format §4](../reference/change-format.md)), so the review
+document and the change report name the same changes. The section states what the comparison
+does not cover: guidance, parameters, other props, links and metadata are not compared
+([failure modes](../failure-modes.md), L3-1), and changes to rules are in the change report of
+the rule-set. A control that was deleted instead of retired is an error, as in the change layer
+([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md) D6).
 
 **Output location:** by default, the rendered Markdown is written to
 `_rendered/<name>.md` inside the catalog directory. This directory is
@@ -91,6 +104,10 @@ Beyond controls:
 - Catalog metadata (title, version, country, language, source URL, publication
   and modification date, OSCAL version, remarks, links) as a header block; any
   other metadata prop appears in a generic table too.
+- "Verantwortung und Freigabe": the roles and parties, and the owner's approval of the
+  version, or the note that the version is not approved
+  ([catalog format §4.3](../reference/catalog-format.md)).
+- With `--previous`, the changes against the previous version (see Usage).
 - Groups with their own parts, parameters, links and props; controls directly
   under the catalog.
 - Back-matter resources (title, UUID, description, citation, file references,

@@ -3,7 +3,7 @@ title: "How-To: Einen Catalog verfassen und veröffentlichen"
 weight: 6
 o4rlinkbase: docs/how-to/author-a-catalog.md
 o4rtranslationof: docs/how-to/author-a-catalog.md
-o4rsourcesha256: 249c42ed24cef9aa40366a0c2abe2852465d3c90ffe999c65adf40b558b2e492
+o4rsourcesha256: dd09aa142ef64b49d875892f11f319348f18bd099c832d6a172c092552292ff1
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -156,6 +156,9 @@ Erhöhen Sie bei jeder veröffentlichten Änderung `metadata.version` und setzen
 
 Es gelten dieselben acht Schritte. Zusätzlich:
 
+- generieren Sie das Review-Dokument mit `--previous <Vorversion>`, damit der Owner sieht,
+  welche Controls sich geändert haben, und nur diese erneut prüft
+  ([How-to: generate documents](./generate-documents.md));
 - halten Sie IDs stabil; ein geändertes Requirement behält seine ID;
 - nehmen Sie ein Requirement über seinen Rule-Status (`deprecated`, `superseded`,
   `withdrawn`) außer Kraft, statt es zu löschen, damit nachgelagerte Owner eine Spur behalten

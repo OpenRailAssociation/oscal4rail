@@ -3,7 +3,7 @@ title: "How-To: Menschenlesbare Dokumente aus einem OSCAL-Catalog generieren"
 weight: 20
 o4rlinkbase: docs/how-to/generate-documents.md
 o4rtranslationof: docs/how-to/generate-documents.md
-o4rsourcesha256: c63af4982dadaa8d89aca8be34d1b833ebfacb59226e7e633b2d1d5e20570397
+o4rsourcesha256: 54c5f38336922e4e500e8ab37bf291930afb2c5f7590589127526466b714bdaf
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -49,7 +49,20 @@ python3 tools/generate_doc.py --stdout path/to/catalog.yaml
 
 # write to a custom path
 python3 tools/generate_doc.py -o out.md path/to/catalog.yaml
+
+# mark what changed against the previous version (the owner re-verifies the delta)
+python3 tools/generate_doc.py --verify --previous old/catalog.yaml path/to/catalog.yaml
 ```
+
+**Änderungen gegenüber der Vorversion (`--previous`):** Das Dokument erhält einen Abschnitt
+"Änderungen gegenüber Version …" mit jedem geänderten oder hinzugekommenen Control und seiner
+Kategorie, und jedes dieser Controls ist dort markiert, wo es erscheint. Die Klassifikation ist
+die des Change-Layers (`tools/change.py`, [change format §4](../reference/change-format.md)),
+sodass Review-Dokument und Change Report dieselben Änderungen nennen. Der Abschnitt sagt, was der
+Vergleich nicht abdeckt: Guidance, Parameter, weitere Props, Links und Metadaten werden nicht
+verglichen ([failure modes](../failure-modes.md), L3-1), und Änderungen an Rules stehen im
+Change Report des Rule-Sets. Ein gelöschtes statt zurückgezogenes Control ist ein Fehler, wie im
+Change-Layer ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md) D6).
 
 **Ausgabeort:** Standardmäßig wird das gerenderte Markdown nach `_rendered/<name>.md` im
 Catalog-Verzeichnis geschrieben. Dieses Verzeichnis ist git-ignoriert (generiert, nicht
@@ -98,6 +111,10 @@ Für jedes Control:
 - Catalog-Metadaten (Titel, Version, Land, Sprache, Quell-URL, Veröffentlichungs- und
   Änderungsdatum, OSCAL-Version, Remarks, Links) als Kopfblock; jedes andere Metadaten-Prop
   erscheint zusätzlich in einer generischen Tabelle.
+- "Verantwortung und Freigabe": die Rollen und Parteien und die Freigabe der Version durch den
+  Owner, oder der Hinweis, dass die Version nicht freigegeben ist
+  ([catalog format §4.3](../reference/catalog-format.md)).
+- Mit `--previous` die Änderungen gegenüber der Vorversion (siehe Verwendung).
 - Groups mit eigenen Parts, Parametern, Links und Props; Controls direkt unter dem Catalog.
 - Back-Matter-Resources (Titel, UUID, Beschreibung, Zitation, Dateireferenzen, Props) in einem
   abschließenden Abschnitt "Ressourcen".

@@ -298,3 +298,63 @@ def test_an_action_that_is_not_an_approval_fails_verification():
     catalog["metadata"]["actions"][0]["type"] = "request-changes"
     findings = generate_doc.verify_roundtrip(catalog, generate_doc.generate_markdown(catalog))
     assert any("action type `request-changes` is not rendered" in f["problem"] for f in findings), findings
+
+
+# --- the delta against the previous version (ADR-026 D6) ---------------------------------
+
+def _v11_catalog():
+    return yaml.safe_load((REPO / "examples/change/v1.1/example-catalog.yaml").read_text(encoding="utf-8"))["catalog"]
+
+
+def test_the_review_document_marks_the_changes_against_the_previous_version():
+    previous, catalog = _example_catalog(), _v11_catalog()
+    changes = generate_doc.changes_against(previous, catalog)
+    markdown = generate_doc.generate_markdown(catalog, changes=changes)
+    assert "## Änderungen gegenüber Version 1.0" in markdown
+    assert "| ex-1.1 | content-changed | control.applicability |" in markdown
+    assert "| ex-1.3 | withdrawn | control.status |" in markdown
+    assert "| ex-1.4 | added |  |" in markdown
+    assert "> **Geändert gegenüber Version 1.0:** withdrawn (control.status)" in markdown
+    assert "> **Neu in Version 1.1**" in markdown
+    # the marks do not disturb the round trip
+    assert generate_doc.verify_roundtrip(catalog, markdown) == []
+
+
+def test_the_classification_is_the_one_of_the_change_layer():
+    import change
+    previous, catalog = _example_catalog(), _v11_catalog()
+    report = change.build_mapping({"catalog": previous}, {"catalog": catalog}, None, None, "a", "b", "1.0", "1.1")
+    changed = {m["targets"][0]["id-ref"]: m["relationship"]
+               for m in report["mapping-collection"]["mappings"][0]["maps"] if m["relationship"] != "unchanged"}
+    ours = {cid: cat for cid, (cat, _) in generate_doc.changes_against(previous, catalog)["controls"].items()
+            if cat != "added"}
+    assert ours == changed
+
+
+def test_the_document_states_what_the_comparison_does_not_cover():
+    # failure mode L3-1: guidance, params, other props and links are not compared
+    catalog = _example_catalog()
+    markdown = generate_doc.generate_markdown(catalog, changes=generate_doc.changes_against(catalog, catalog))
+    assert "Kein Control hat sich in den verglichenen Feldern geändert." in markdown
+    assert "Guidance, Parameter, weitere Props, Links und Metadaten vergleicht der Change-Layer nicht" in markdown
+
+
+def test_without_previous_there_is_no_change_section():
+    assert "Änderungen gegenüber" not in generate_doc.generate_markdown(_v11_catalog())
+
+
+def test_cli_previous(tmp_path):
+    out = tmp_path / "review.md"
+    result = _cli("--verify", "--quiet", "-o", str(out), "--previous", str(REPO / "examples/rules/example-catalog.yaml"),
+                  str(REPO / "examples/change/v1.1/example-catalog.yaml"))
+    assert result.returncode == 0, result.stderr
+    assert "> **Neu in Version 1.1**" in out.read_text(encoding="utf-8")
+
+
+def test_cli_previous_with_a_deleted_control_fails(tmp_path):
+    catalog = _example_catalog()
+    catalog["groups"][0]["controls"].pop()   # a control is retired, never deleted (ADR-022)
+    src = tmp_path / "cat.yaml"
+    src.write_text(yaml.safe_dump({"catalog": catalog}, allow_unicode=True), encoding="utf-8")
+    result = _cli("--quiet", "--stdout", "--previous", str(REPO / "examples/rules/example-catalog.yaml"), str(src))
+    assert result.returncode == 1 and "--previous:" in result.stderr

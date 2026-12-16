@@ -151,6 +151,9 @@ A rule-set bound to the catalog carries the same `metadata.version`
 
 The same eight steps apply. In addition:
 
+- generate the review document with `--previous <previous version>`, so the owner sees which
+  controls changed and re-verifies only those
+  ([How-to: generate documents](./generate-documents.md));
 - keep IDs stable; a changed requirement keeps its ID;
 - retire a requirement through its rule status (`deprecated`, `superseded`, `withdrawn`)
   instead of deleting it, so that downstream owners keep a trace

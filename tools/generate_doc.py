@@ -387,7 +387,7 @@ def _render_approval(meta: dict) -> list[str]:
     return lines
 
 
-def _render_control(ctrl: dict, depth: int, catalog_path: str) -> list[str]:
+def _render_control(ctrl: dict, depth: int, catalog_path: str, changes: dict | None = None) -> list[str]:
     """Render one control, and its child controls, as Markdown at the given heading depth."""
     cid = ctrl.get("id", "?")
     title = ctrl.get("title", "")
@@ -400,6 +400,7 @@ def _render_control(ctrl: dict, depth: int, catalog_path: str) -> list[str]:
     # Source reference (so the owner can navigate back to the YAML)
     lines.append(f"> 📍 `{catalog_path}` · ID: `{cid}`")
     lines.append("")
+    lines += _render_change_marker(cid, changes)
 
     # Lifecycle (ADR-022): a retired control must not be mistaken for a current one.
     status = next((p.get("value") for p in props if p.get("name") == "status"
@@ -443,12 +444,12 @@ def _render_control(ctrl: dict, depth: int, catalog_path: str) -> list[str]:
                                  single={"source-chapter", "status"})
 
     for child in ctrl.get("controls") or []:
-        lines += _render_control(child, depth + 1, catalog_path)
+        lines += _render_control(child, depth + 1, catalog_path, changes)
 
     return lines
 
 
-def _render_group(group: dict, depth: int, catalog_path: str) -> list[str]:
+def _render_group(group: dict, depth: int, catalog_path: str, changes: dict | None = None) -> list[str]:
     """Render a group (chapter) and its controls/subgroups recursively."""
     gid = group.get("id", "")
     title = group.get("title", "")
@@ -462,10 +463,10 @@ def _render_group(group: dict, depth: int, catalog_path: str) -> list[str]:
     lines += _render_extra_props(group.get("props") or [], set(), "Weitere Eigenschaften", depth + 1)
 
     for ctrl in group.get("controls") or []:
-        lines += _render_control(ctrl, depth + 1, catalog_path)
+        lines += _render_control(ctrl, depth + 1, catalog_path, changes)
 
     for sub in group.get("groups") or []:
-        lines += _render_group(sub, depth + 1, catalog_path)
+        lines += _render_group(sub, depth + 1, catalog_path, changes)
 
     return lines
 
@@ -495,14 +496,84 @@ def _render_back_matter(back_matter: dict) -> list[str]:
     return lines
 
 
-def generate_markdown(catalog: dict, catalog_path: str = "") -> str:
-    """Translate an OSCAL catalog dict to structured Markdown."""
+def changes_against(previous: dict, catalog: dict) -> dict:
+    """Classify every control against the previous version, with the change layer (ADR-026 D6).
+
+    Uses the classification of `tools/change.py` (change-format.md §4), so the review document and
+    the change report name the same changes. Raises `change.ChangeError` for an input the change
+    layer cannot represent (for example a deleted control).
+    """
+    import change  # the change layer; imported here so the generator runs without it otherwise
+    old_version = str((previous.get("metadata") or {}).get("version", ""))
+    new_version = str((catalog.get("metadata") or {}).get("version", ""))
+    report = change.build_mapping({"catalog": previous}, {"catalog": catalog}, None, None,
+                                  "previous", "current", old_version, new_version)
+    mapping = report["mapping-collection"]["mappings"][0]
+    controls: dict[str, tuple[str, list[str]]] = {}
+    for m in mapping.get("maps") or []:
+        if m.get("relationship") != "unchanged":
+            fields = [p["value"] for p in m.get("props") or [] if p.get("name") in ("changed-field", "also-changed")]
+            controls[m["targets"][0]["id-ref"]] = (m["relationship"], fields)
+    for item in (mapping.get("target-gap-summary") or {}).get("unmapped-controls") or []:
+        for cid in item.get("with-ids") or []:
+            controls[cid] = ("added", [])
+    catalog_change = next((p["value"] for p in mapping.get("props") or [] if p.get("name") == "catalog-change"), None)
+    return {"previous-version": old_version, "version": new_version, "controls": controls,
+            "catalog-change": catalog_change}
+
+
+def _render_changes(changes: dict | None) -> list[str]:
+    """The overview of the changes against the previous version (ADR-026 D6)."""
+    if changes is None:
+        return []
+    prev = changes["previous-version"]
+    lines = [f"## Änderungen gegenüber Version {prev}", ""]
+    if changes.get("catalog-change"):
+        lines += [f"> Der Catalog selbst: **{changes['catalog-change']}** (Lifecycle, change-format.md §4.3)", ""]
+    if not changes["controls"]:
+        lines += ["Kein Control hat sich in den verglichenen Feldern geändert.", ""] + _CHANGE_SCOPE
+        return lines
+    lines += ["| Control | Änderung | Geänderte Felder |", "|---|---|---|"]
+    for cid in sorted(changes["controls"]):
+        category, fields = changes["controls"][cid]
+        lines.append(f"| {_cell(cid)} | {_cell(category)} | {_cell(', '.join(fields))} |")
+    lines += [""]
+    lines += _CHANGE_SCOPE
+    return lines
+
+
+# What the overview covers, stated in the document (change-format.md §4.1, failure mode L3-1).
+_CHANGE_SCOPE = [
+    "Verglichen sind Status, Statement, Titel und Applicability der Controls (change-format.md §4.1). "
+    "Guidance, Parameter, weitere Props, Links und Metadaten vergleicht der Change-Layer nicht; "
+    "Änderungen daran zeigt der Git-Diff. Änderungen an Rules zeigt der Change Report des Rule-Sets.",
+    "",
+]
+
+
+def _render_change_marker(cid: str, changes: dict | None) -> list[str]:
+    if not changes or cid not in changes["controls"]:
+        return []
+    category, fields = changes["controls"][cid]
+    if category == "added":
+        return [f"> **Neu in Version {changes['version']}**", ""]
+    detail = f" ({', '.join(fields)})" if fields else ""
+    return [f"> **Geändert gegenüber Version {changes['previous-version']}:** {category}{detail}", ""]
+
+
+def generate_markdown(catalog: dict, catalog_path: str = "", changes: dict | None = None) -> str:
+    """Translate an OSCAL catalog dict to structured Markdown.
+
+    With `changes` (from `changes_against`), the document marks what changed against the previous
+    version, so the owner re-verifies the delta (ADR-026 D6).
+    """
     lines = _render_metadata(catalog.get("metadata", {}))
+    lines += _render_changes(changes)
     lines += _render_params(catalog.get("params") or [])
     for g in catalog.get("groups") or []:
-        lines += _render_group(g, 2, catalog_path)
+        lines += _render_group(g, 2, catalog_path, changes)
     for ctrl in catalog.get("controls") or []:
-        lines += _render_control(ctrl, 2, catalog_path)
+        lines += _render_control(ctrl, 2, catalog_path, changes)
     lines += _render_back_matter(catalog.get("back-matter") or {})
 
     return "\n".join(lines)
@@ -729,6 +800,9 @@ def main(argv: list[str]) -> int:
                     help="check the rendering: every element is rendered (or named), and each prose, "
                          "title and applicability row appears in its own section")
     ap.add_argument("--quiet", action="store_true", help="suppress informational messages")
+    ap.add_argument("--previous", metavar="FILE",
+                    help="previous version of the catalog: mark in the document what changed against it, "
+                         "with the categories of the change layer (ADR-026 D6)")
     args = ap.parse_args(argv)
 
     # Surface the custom-renderer status: a "note" (file absent) only when not
@@ -751,7 +825,26 @@ def main(argv: list[str]) -> int:
         print(f"⚠️  {src}: no 'catalog' root element found", file=sys.stderr)
         return 1
 
-    md = generate_markdown(catalog, catalog_path=str(src))
+    changes = None
+    if args.previous:
+        prev_path = Path(args.previous)
+        if not prev_path.exists():
+            print(f"⚠️  {prev_path}: file not found", file=sys.stderr)
+            return 1
+        with open(prev_path, encoding="utf-8") as f:
+            prev_data = yaml.safe_load(f)
+        previous = prev_data.get("catalog") if isinstance(prev_data, dict) else None
+        if not previous:
+            print(f"⚠️  {prev_path}: no 'catalog' root element found", file=sys.stderr)
+            return 1
+        import change
+        try:
+            changes = changes_against(previous, catalog)
+        except change.ChangeError as exc:
+            print(f"⚠️  --previous: {exc}", file=sys.stderr)
+            return 1
+
+    md = generate_markdown(catalog, catalog_path=str(src), changes=changes)
 
     if args.stdout:
         print(md)
