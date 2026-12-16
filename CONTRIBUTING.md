@@ -56,15 +56,18 @@ uses **one canonical serialization and generates the others** — see
 1. Fork the repository
 2. Create a branch: `feat/catalog-<name>-<language>` (e.g. `feat/catalog-tsi-tat-en`)
 3. Create the YAML (see the [getting-started tutorial](docs/tutorials/getting-started.md))
-4. Validate: `python3 tools/validate.py --strict catalogs/<your-catalog>.yaml`
+4. Validate: `python3 tools/validate.py --strict --draft catalogs/<your-catalog>.yaml`
+   (`--draft` until the owner's approval is recorded, see below)
 5. Add source files to the PR description (or link to them)
 6. Submit a PR with title: `feat(catalog): add <regulation> <language>`
 
 ### Required fields
 
 The OSCAL4Rail constraints (`tools/validate.py --strict`) require `country`, `language`,
-`source-document` and `cascade-level` in the catalog metadata, and a `statement` part and a
-`source-chapter` prop on every control:
+`source-document` and `cascade-level` in the catalog metadata, the owner's approval of the
+version in `metadata.actions` ([catalog format §4.3](docs/reference/catalog-format.md); with
+`--draft` a missing approval is a note), and a `statement` part and a `source-chapter` prop on
+every control:
 
 ```yaml
 catalog:
@@ -135,7 +138,7 @@ of several types meets all of them.
 | **ADR** | written from [`docs/adr/TEMPLATE.md`](docs/adr/TEMPLATE.md) with all consequence fields filled; status and relations as in [`docs/adr/README.md`](docs/adr/README.md); linked from arc42 §9 (`python3 tools/check_arc42_adr_sync.py` passes); `docs/documentation-map.md` and `website/data/docs-map.yaml` updated |
 | **Spec** (`docs/reference/`) | every new or changed MUST clause has an entry in the contract register ([`docs/contract-register.yaml`](docs/contract-register.yaml), checked by `tools/check_contract_register.py`) with its enforcement status (enforced by which tool and test, or not yet and why); examples in the spec are verbatim and validate; `docs/failure-modes.md` updated if a failure mode changes |
 | **Tool** (`tools/`) | a test under `tests/` that fails without the change and passes with it; a tool that enforces a clause adds or updates the test for exactly that clause and names it in the contract register; `--help` and the how-to describe the same behaviour |
-| **Example / catalog** | validates with `tools/validate.py --strict`; rule text verbatim from the source; source document named; the governance owner's sign-off is recorded or the example is marked as not official |
+| **Example / catalog** | validates with `tools/validate.py --strict`; rule text verbatim from the source; source document named; the governance owner's approval is recorded in the artifact (catalog format §4.3), or the example is marked as illustrative |
 | **Documentation** | commands run against `main` as written; status at the top if a page is outdated, illustrative or historical; `docs/documentation-map.md` and `website/data/docs-map.yaml` updated for new or moved files |
 
 ### Review methods

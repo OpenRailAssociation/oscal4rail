@@ -48,8 +48,9 @@ the profile version in the version control system" (profile-projection.md §5) i
 **D5. A published version carries its approval; a draft is checked without it.** With
 `--strict`, the validator fails a catalog or a rule-set that has no approval action for its
 `metadata.version`. With `--strict --draft`, every other check runs as before and a missing
-approval is reported as a note, not as an error; an approval that is present is checked in
-full. Reason: a version published without the owner's approval would otherwise pass every
+approval is reported as a note, not as an error, and so is an approval of another version
+(the previous one, before the owner approves the new version); the form of every approval is
+checked in full. Reason: a version published without the owner's approval would otherwise pass every
 check unnoticed, while a draft before the owner's review is not an error but an
 intermediate state. A pull request validates with `--draft`; the published state (the
 default branch, a release) validates without it.

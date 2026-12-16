@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail in Ihrer Organisation einführen"
 weight: 5
 o4rlinkbase: docs/how-to/adopt-in-your-organisation.md
 o4rtranslationof: docs/how-to/adopt-in-your-organisation.md
-o4rsourcesha256: b97d0f896e440e4b3d72b17d406741a974b3b5afc7b743f1405343b8e19c5dbb
+o4rsourcesha256: dd125a3ce49b57542c991b28d09285d31d4ee2ae678374b59a84e029a5108745
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -115,8 +115,10 @@ BASE="${1:?base ref, e.g. origin/main}"
 O4R=vendor/oscal4rail/tools
 PY="${PYTHON:-python3}"
 
-# 1. Validate every artifact (NIST schema + OSCAL4Rail constraints).
-git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
+# 1. Validate every artifact (NIST schema + OSCAL4Rail constraints). --draft: a version under
+#    review may not carry the owner's approval yet; that is a note here. The published state on
+#    the default branch is validated without --draft, where a missing approval fails (ADR-026).
+git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --draft --report none
 
 # 2. Change report for every catalog whose catalog or rule-set file changed
 #    (only if the catalog already existed in BASE).
@@ -172,7 +174,12 @@ legen Sie dieses Verzeichnis auf den Python-Pfad, zum Beispiel
 aus und nutzt sein neutrales Layout.
 
 Schützen Sie den Main Branch: Änderungen nur über einen Request, mit der Freigabe des Owners
-(siehe [How-to: author a catalog](./author-a-catalog.md), Schritt 7).
+im Artefakt (siehe [How-to: author a catalog](./author-a-catalog.md), Schritt 7). Auf dem Main
+Branch validieren Sie ohne `--draft`, damit eine veröffentlichte Version ohne Freigabe scheitert:
+
+```bash
+git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
+```
 
 ## 6. Die Consumer anbinden {#6-connect-the-consumers}
 

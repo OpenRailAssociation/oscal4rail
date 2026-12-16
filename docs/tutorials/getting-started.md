@@ -110,14 +110,16 @@ What the parts mean:
 ## Step 3: Validate
 
 ```bash
-python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
-# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
+python3 tools/validate.py --strict --draft --nist-names --report none my-catalog/my-first-catalog.yaml
+# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)  [draft: this version is not approved yet (ADR-026)]
 ```
 
-`--strict` adds the OSCAL4Rail constraint pass to the NIST schema pass. Without
-`--report none`, the validator writes a Markdown and a YAML report beside the file; read
-it when a check fails. A green result means "well-formed and conformant", not "the
-content is right": that is the owner's review in the next step.
+`--strict` adds the OSCAL4Rail constraint pass to the NIST schema pass. `--draft` says that
+the catalog is still a draft: the owner has not approved it yet, and the validator reports that
+as a note instead of an error (step 5). Without `--report none`, the validator writes a
+Markdown and a YAML report beside the file; read it when a check fails. A green result means
+"well-formed and conformant", not "the content is right": that is the owner's review in the
+next step.
 
 ## Step 4: Generate the review document
 
@@ -133,11 +135,54 @@ python3 tools/generate_doc.py --verify -o my-catalog/review.md my-catalog/my-fir
 ```
 
 The tool first prints a note that no custom renderer is configured; that is expected.
-Open `my-catalog/review.md`: this is what the owner reads and approves.
+Open `my-catalog/review.md`: this is what the owner reads and approves. Under
+"Verantwortung und Freigabe" it notes that version 1.0 is not approved yet.
 
-## Step 5: Change the catalog and see the change
+## Step 5: Record the owner's approval
 
-Keep the current version, then add a second requirement:
+The owner approves a version in the catalog itself
+([catalog format §4.3](../reference/catalog-format.md)). Add these entries to `metadata`, after
+`props` and with the same indentation, and replace the two placeholders with generated UUIDs
+(the same party UUID in both places):
+
+```yaml
+    roles:
+      - id: governance-owner
+        title: "Governance owner"
+    parties:
+      - uuid: "YOUR-PARTY-UUID"
+        type: organization
+        name: "Example Organisation"
+    actions:
+      - uuid: "YOUR-ACTION-UUID"
+        date: "2026-12-15T00:00:00Z"
+        type: approval
+        system: http://csrc.nist.gov/ns/oscal
+        props:
+          - name: catalog-version
+            ns: https://oscal4rail.openrailassociation.org/ns
+            value: "1.0"
+        responsible-parties:
+          - role-id: governance-owner
+            party-uuids:
+              - "YOUR-PARTY-UUID"
+```
+
+Validate without `--draft`: version 1.0 is now approved.
+
+```bash
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
+# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
+```
+
+The approval names who approved which version, and when. It is part of the catalog, so it
+travels with it, wherever the repository is hosted. Which roles approve, and by which process,
+is your organisation's decision.
+
+## Step 6: Change the catalog and see the change
+
+Keep the current version, then set `version: "1.1"` in the metadata and add a second
+requirement:
 
 ```bash
 cp my-catalog/my-first-catalog.yaml my-catalog/my-first-catalog.v1.yaml
@@ -163,10 +208,10 @@ Append this control to `controls` (after `itg-1.1`, same indentation):
               class: "system.production"
 ```
 
-Validate again, then compare the two versions:
+Validate the draft of version 1.1, then compare the two versions:
 
 ```bash
-python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --draft --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 
@@ -174,6 +219,9 @@ python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catal
 1 change(s):
   itg-1.2: added (changed: control-existence)
 ```
+
+The validator notes that the approval still names version 1.0: the draft of 1.1 needs the
+owner's approval, recorded as in step 5 with `value: "1.1"`.
 
 In a real repository the two versions are Git commits, and the comparison runs on every
 merge or pull request ([How-to: adopt OSCAL4Rail](../how-to/adopt-in-your-organisation.md)).

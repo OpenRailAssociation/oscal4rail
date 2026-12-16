@@ -29,6 +29,30 @@ catalog:
     remarks: Illustrative, self-contained example catalog for the Rules Layer (L2).
       Framework uses OSCAL 1.2.3 (ADR-008). BS-KI 1.1.3 was only an initial-verification
       idea source, not a framework test artifact.
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 3e0c996e-2b15-52f5-b9f7-22aac0ac61bb
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 3e0c996e-2b15-52f5-b9f7-22aac0ac61bb
+    actions:
+    - uuid: 2fabdfed-bba7-5cd8-8e1d-db649f0eaec3
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 3e0c996e-2b15-52f5-b9f7-22aac0ac61bb
   groups:
   - id: ex-1
     title: Accessibility (illustrative)

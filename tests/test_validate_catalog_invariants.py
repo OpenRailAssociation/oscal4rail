@@ -27,11 +27,12 @@ def _child(cid="ex-1.1.1", chapter="1.1.1", prose="Child statement."):
 
 
 def test_reference_catalog_satisfies_the_invariants(repo):
-    # BS-KI lacks the core prop cascade-level (ADR-025 D6); its value is the owner's declaration
-    # and is not set by the framework (ADR-007, catalogs/bs-ki/README.md). Every other invariant holds.
+    # BS-KI lacks the core prop cascade-level (ADR-025 D6) and the owner's approval (ADR-026 D5); both
+    # are the owner's declaration and are not set by the framework (ADR-007, catalogs/bs-ki/README.md).
+    # Every other invariant holds.
     result = validate.validate_file(repo / BS_KI, strict=True)
     errors = result["o4r_pass"]["errors"]
-    assert errors and all("prop-cascade-level" in e for e in errors), errors
+    assert errors and all("prop-cascade-level" in e or "is not approved" in e for e in errors), errors
 
 
 # --- section 2: the id encodes the source chapter ------------------------------

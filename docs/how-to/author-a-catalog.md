@@ -86,8 +86,13 @@ every result, whoever wrote it.
 ## Step 4: Validate
 
 ```bash
-python3 vendor/oscal4rail/tools/validate.py --strict catalogs/<regulation>/<lang>/<name>.yaml
+python3 vendor/oscal4rail/tools/validate.py --strict --draft catalogs/<regulation>/<lang>/<name>.yaml
 ```
+
+`--draft` checks the catalog before the owner's approval: everything is checked, and a
+missing approval of the version is reported as a note
+(`[draft: this version is not approved yet]`). Without `--draft`, a catalog without the
+approval of its version fails (step 7).
 
 The validator checks the NIST schema and the OSCAL4Rail constraints and writes a report
 (Markdown and YAML) beside the file; `--report none` suppresses it
@@ -121,13 +126,13 @@ In the merge or pull request the owner reads:
 3. the **Git diff** (for parts the change report does not compare, such as guidance, see
    [failure modes](../failure-modes.md), L3-1).
 
-The owner then approves the request, and the commit that the owner approves carries a
-sign-off (`git commit -s`, Developer Certificate of Origin). Together they record who
-confirmed which version, and when.
-
-> **Interim rule.** A dedicated sign-off mechanism bound to a catalog version is still
-> being specified ([#77](https://github.com/OpenRailAssociation/oscal4rail/issues/77)).
-> Until then, the request approval plus the signed-off commit is the record.
+The owner then records the approval in the catalog itself: an approval action in
+`metadata.actions` that names the owner's role and party, the date and the version
+([catalog format §4.3](../reference/catalog-format.md), [ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)).
+The record travels with the catalog and depends on no feature of the version control system or
+the forge (DCO trailer, signed commit, approval of the request); these may be part of your
+process, but they are not the record. Who approves, and how, is your organisation's decision.
+After the approval, the catalog validates without `--draft`.
 
 ## Step 8: Merge is publication
 

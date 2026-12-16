@@ -83,7 +83,11 @@ O4R_SCHEMA_MAP = {
 
 # O4R-native roots whose `metadata` is the NIST metadata assembly: their NIST pass
 # checks that metadata against the pinned NIST definition (ADR-021 D5).
-NIST_METADATA_ROOTS = {"profile-basis": ("oscal-profile.json", "oscal-profile-oscal-metadata:metadata")}
+NIST_METADATA_ROOTS = {
+    "profile-basis": ("oscal-profile.json", "oscal-profile-oscal-metadata:metadata"),
+    # the rule-set has NIST-style metadata, which carries the owner's approval action (ADR-026 D2)
+    "rule-set": ("oscal-catalog.json", "oscal-catalog-oscal-metadata:metadata"),
+}
 
 # A NIST mapping-collection is an OSCAL4Rail change report (ADR-019) if one of its
 # mappings carries this marker prop; otherwise it is an ordinary control mapping.
@@ -195,6 +199,61 @@ def _o4r_prop(props: list, name: str) -> str | None:
 
 def _o4r_props(props: list, name: str) -> list[dict]:
     return [p for p in props or [] if isinstance(p, dict) and p.get("name") == name and p.get("ns") == O4R_NS]
+
+
+# The NIST system of the action type `approval` (NIST OSCAL metadata, `oscal-metadata-action-type-values`).
+NIST_OSCAL_NS = "http://csrc.nist.gov/ns/oscal"
+
+
+def approval_violations(metadata: dict, version_prop: str, draft: bool = False) -> tuple[list[str], list[str]]:
+    """The owner's approval of this version: a NIST approval action in the metadata (ADR-026 D2, D5).
+
+    Every approval action names a declared role and declared parties, a date, and the version it
+    approves, which is `metadata.version`. Without such an action the version is not approved: an
+    error, or with `draft` a note; with `draft` an approval of another version (the previous one,
+    before the new approval) is a note too. The form of every approval is checked in any case. Who may approve is the organisation's process (ADR-026 D8).
+    Returns (errors, notes).
+    """
+    errors: list[str] = []
+    notes: list[str] = []
+    roles = {r.get("id") for r in metadata.get("roles") or [] if isinstance(r, dict)}
+    parties = {p.get("uuid") for p in metadata.get("parties") or [] if isinstance(p, dict)}
+    version = str(metadata.get("version"))
+    approved = False
+    for action in metadata.get("actions") or []:
+        if not isinstance(action, dict) or action.get("type") != "approval" or action.get("system") != NIST_OSCAL_NS:
+            continue
+        where = f"[approval {action.get('uuid')}]"
+        if not action.get("date"):
+            errors.append(f"{where} has no date (ADR-026 D2)")
+        responsible = action.get("responsible-parties") or []
+        if not responsible:
+            errors.append(f"{where} names no responsible party (ADR-026 D2)")
+        for rp in responsible:
+            if rp.get("role-id") not in roles:
+                errors.append(f"{where} role '{rp.get('role-id')}' is not declared in metadata.roles")
+            for party in rp.get("party-uuids") or []:
+                if party not in parties:
+                    errors.append(f"{where} party '{party}' is not declared in metadata.parties")
+        approves = _o4r_prop(action.get("props"), version_prop)
+        if approves is None:
+            errors.append(f"{where} names no {version_prop}; an approval approves one version (ADR-026 D2)")
+        elif str(approves) != version:
+            stale = (f"{where} approves version '{approves}', the document is version '{version}'; "
+                     "an approval applies to the version that carries it (ADR-026 D2)")
+            if draft:
+                notes.append(stale + "; the new version needs its approval (reported as a note with --draft)")
+            else:
+                errors.append(stale)
+        else:
+            approved = True
+    missing = (f"version '{version}' is not approved: no metadata.actions entry of type 'approval' with "
+               f"{version_prop} '{version}' (ADR-026 D5)")
+    if approved:
+        return errors, notes
+    if draft:
+        return errors, notes + [missing + "; reported as a note with --draft"]
+    return errors + [missing], notes
 
 
 # The cascade-level vocabulary, most significant first (cascade-as-profiles.md §4).
@@ -1011,7 +1070,7 @@ def projection_profile_consistency(data: dict, path: Path) -> list[str]:
 
 
 def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Path | None = None,
-                  names: bool = False) -> dict:
+                  names: bool = False, draft: bool = False) -> dict:
     """Validate one file, return a structured result (the report record).
 
     `foreign` declares the artifact as OSCAL that is not an OSCAL4Rail artifact
@@ -1025,10 +1084,14 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
 
     `names` also checks the names of props and parts without an `ns` against the closed name lists
     of the NIST metaschema (ADR-023). Only these lists are checked, and the report says so.
+
+    `draft` checks a catalog or rule-set before the owner's approval: with `strict`, a missing
+    approval of its version is a note instead of an error (ADR-026 D5).
     """
     result: dict = {
         "file": str(path),
         "previous": str(previous) if previous is not None else None,
+        "draft": draft,
         "model": None,
         "subtype": None,
         "nist_pass": {"status": "error", "schema": None, "errors": [], "skipped_constraints": {}},
@@ -1138,6 +1201,12 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
         else:
             o4r_errors, result["o4r_pass"]["skipped_constraints"] = _run_schema(o4r_schema, data)
             # catalog: invariants JSON Schema cannot express (catalog-format.md §2)
+            if subtype == "catalog" or model == "rule-set":
+                approval_errors, approval_notes = approval_violations(
+                    (data.get(model) or {}).get("metadata") or {},
+                    "catalog-version" if subtype == "catalog" else "rule-set-version", draft)
+                o4r_errors = o4r_errors + approval_errors
+                result["o4r_pass"]["notes"] = result["o4r_pass"]["notes"] + approval_notes
             if subtype == "catalog":
                 o4r_errors = o4r_errors + catalog_consistency(data)
                 o4r_errors = o4r_errors + reference_language_violations(data)
@@ -1179,7 +1248,7 @@ def validate_file(path: Path, strict: bool, foreign: bool = False, previous: Pat
                         agreement_errors, agreement_notes = applicability_agreement(
                             data.get("rule-set") or {}, catalog_doc)
                         o4r_errors = o4r_errors + agreement_errors
-                        result["o4r_pass"]["notes"] = agreement_notes
+                        result["o4r_pass"]["notes"] = result["o4r_pass"]["notes"] + agreement_notes
             if model == "profile-basis":
                 o4r_errors = o4r_errors + profile_basis_consistency(data, path)
             if subtype == "assessment-results":
@@ -1255,6 +1324,7 @@ def render_markdown(report: dict) -> str:
         f"- **Model:** `{r['model']}`",
         f"- **Subtype:** `{r.get('subtype')}`",
         *([f"- **Previous published version:** `{r['previous']}`"] if r.get("previous") else []),
+        *(["- **Draft:** checked before the owner's approval (`--draft`, ADR-026 D5)"] if r.get("draft") else []),
         f"- **Overall:** {'✅ PASS' if r['ok'] else '❌ FAIL'}",
         "",
         "## NIST base schema (pass 1)",
@@ -1340,6 +1410,9 @@ def _print_summary(result: dict, quiet: bool) -> None:
         extra.append(f"O4R skipped: {result['o4r_pass']['reason']}")
     if result["nist_names"]["status"] == "fail":
         extra.append(f"{len(result['nist_names']['errors'])} name(s) outside the NIST lists (see report)")
+    if result.get("draft") and any("is not approved" in n or "approves version" in n
+                                   for n in result["o4r_pass"].get("notes") or []):
+        extra.append("draft: this version is not approved yet (ADR-026)")
     not_evaluated = sum(
         sum((result[p].get("skipped_constraints") or {}).values()) for p in ("nist_pass", "o4r_pass"))
     if not_evaluated:
@@ -1364,6 +1437,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--report", choices=["none", "file"], default="file",
                     help="write a per-file report (Markdown + YAML) beside the artifact (default: file)")
     ap.add_argument("--quiet", action="store_true", help="suppress per-file stdout summary")
+    ap.add_argument("--draft", action="store_true",
+                    help="with --strict: check a catalog or rule-set before the owner's approval; a missing "
+                         "approval of its version is a note instead of an error (ADR-026 D5)")
     ap.add_argument("--previous", metavar="FILE",
                     help="previous published version of the catalog or rule-set (one file only); with "
                          "--strict, a control id (catalog, ADR-022) or rule-id (rule-set) of that version "
@@ -1371,6 +1447,8 @@ def main(argv: list[str]) -> int:
     args = ap.parse_args(argv)
     if args.previous and len(args.files) != 1:
         ap.error("--previous compares one catalog or rule-set with its previous version; give exactly one file")
+    if args.draft and not args.strict:
+        ap.error("--draft relaxes a check of the OSCAL4Rail pass; use it together with --strict")
     if args.previous and not args.strict:
         ap.error("--previous is part of the OSCAL4Rail pass; use it together with --strict")
     previous = Path(args.previous) if args.previous else None
@@ -1385,7 +1463,7 @@ def main(argv: list[str]) -> int:
             all_ok = False
             continue
         result = validate_file(path, strict=args.strict, foreign=args.foreign, previous=previous,
-                               names=args.nist_names)
+                               names=args.nist_names, draft=args.draft)
         if args.report == "file":
             md, js = write_reports(result, strict=args.strict, foreign=args.foreign)
             if not args.quiet:

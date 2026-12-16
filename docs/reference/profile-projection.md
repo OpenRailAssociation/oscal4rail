@@ -142,8 +142,9 @@ and its `profile-version` the version of profile B. The roles and parties a reco
   `risk-class` **MUST** be a class of the profile basis.
 - **Authority basis**: the role's basis, scope and validity are taken from the profile
   basis, not repeated in the record.
-- **Sign-off**: the record says who signed off and when; the evidence is the signed commit
-  of the profile version in the version control system.
+- **Sign-off**: the record says who signed off and when, in the artifact. It depends on no
+  feature of a version control system ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)); version control provides the
+  history.
 - **Re-verification of the delta**: one resource per decision, with a stable uuid, so a
   diff of profile B shows exactly which decisions were added, changed or removed.
 

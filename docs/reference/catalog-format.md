@@ -190,6 +190,52 @@ a different declared version without failing the run ([ADR-013](../adr/ADR-013-v
 |---|---|---|
 | `source-chapter` | yes | Original chapter number, carried verbatim; equals the chapter part of the control ID (§2) |
 
+### 4.3 The owner's approval (`metadata.actions`)
+
+A published version of a catalog carries the governance owner's approval in the catalog
+itself, as a NIST OSCAL approval action ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)): NIST defines the action type
+`approval` as "An approval of a document instance's content". The approval depends on no
+feature of a version control system or forge (DCO trailer, signed commit or tag,
+pull-request approval); version control provides the history only. Which roles approve, and
+by which process, is the organisation's decision.
+
+An approval action **MUST** have `type: approval`, `system: http://csrc.nist.gov/ns/oscal`, a
+`date` and at least one `responsible-parties` entry whose `role-id` is declared in
+`metadata.roles` and whose `party-uuids` are declared in `metadata.parties`. It **MUST**
+carry the OSCAL4Rail prop `catalog-version`, equal to `metadata.version`: an approval applies
+to the version that carries it. With `--strict`, a catalog **MUST** carry an approval of its
+version; with `--strict --draft`, a missing approval, or an approval of the previous version,
+is reported as a note, so that a draft can be checked before the owner's review.
+
+```yaml
+  metadata:
+    version: '1.0'
+    roles:
+    - id: governance-owner           # the organisation's role
+      title: Governance owner
+    parties:
+    - uuid: <party uuid>
+      type: organization
+      name: <the organisation or person that approves>
+    actions:
+    - uuid: <action uuid>
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - <party uuid>
+```
+
+The framework checks the form: the action is present, its role and parties are declared, its
+version matches. It does not check that the right person approved; that is the
+organisation's process and its repository permissions.
+
 ---
 
 ## 5. Metadata profile layers (incl. the organization-specific block)

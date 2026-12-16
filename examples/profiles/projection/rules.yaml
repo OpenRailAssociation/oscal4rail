@@ -7,6 +7,30 @@ rule-set:
     remarks: Illustrative rule-set over examples/rules/example-catalog.yaml for the profile
       projection example (ADR-021). Contexts, scale values and rules are placeholders, not
       the content of any organisation or regulation.
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: f832cdab-bc0a-5810-a368-05077f9807a1
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - f832cdab-bc0a-5810-a368-05077f9807a1
+    actions:
+    - uuid: 7b0aca79-2761-5507-8fde-026495417fe2
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: rule-set-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - f832cdab-bc0a-5810-a368-05077f9807a1
   catalog-ref:
     catalog-uuid: 27f245eb-a31a-59b7-a954-6065fff1bda1
     href: ../../rules/example-catalog.yaml

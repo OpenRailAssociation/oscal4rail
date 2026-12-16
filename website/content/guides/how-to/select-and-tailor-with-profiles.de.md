@@ -4,7 +4,7 @@ linkTitle: "Select and tailor with profiles"
 weight: 9
 o4rlinkbase: docs/how-to/select-and-tailor-with-profiles.md
 o4rtranslationof: docs/how-to/select-and-tailor-with-profiles.md
-o4rsourcesha256: 4293c2cab048aecfdf4b96ab11a365c62b290ad1c1fb0f4fa8c3adec2fdfdf1c
+o4rsourcesha256: 7c41364903e629f8a623ea167fac288d6ee9e0f26f83ed43cb9f8402585f8634
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -219,8 +219,8 @@ Catalog-Text, unverändert.
 ## Schritt 8: Review und Freigabe {#step-8-review-and-sign-off}
 
 Profile B und seine Records ändern sich über einen Merge oder Pull Request wie ein Catalog. Der
-Record nennt, wer wann freigegeben hat; der Nachweis ist der signierte Commit dieser
-Profile-Version. Weil jede Entscheidung eine Resource mit stabiler UUID ist, zeigt der Diff von
+Record nennt, wer wann freigegeben hat, in Profile B selbst; das hängt an keiner Funktion des
+Versionskontrollsystems ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)). Weil jede Entscheidung eine Resource mit stabiler UUID ist, zeigt der Diff von
 Profile B genau, welche Entscheidungen hinzugefügt, geändert oder entfernt wurden, und Reviewer
 prüfen nur dieses Delta.
 

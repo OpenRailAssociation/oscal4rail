@@ -5,6 +5,30 @@ rule-set:
     oscal-version: 1.2.3
     last-modified: '2026-11-05T12:00:00Z'
     remarks: Self-contained worked example on OSCAL 1.2.3.
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 3ef678e8-4924-56b1-b456-4bcb58fb75b5
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 3ef678e8-4924-56b1-b456-4bcb58fb75b5
+    actions:
+    - uuid: b75c43d7-1d26-5a2a-862d-14f37a4aa33f
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: rule-set-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 3ef678e8-4924-56b1-b456-4bcb58fb75b5
   catalog-ref:
     catalog-uuid: 27f245eb-a31a-59b7-a954-6065fff1bda1
     href: example-catalog.yaml

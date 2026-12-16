@@ -40,6 +40,14 @@ The catalog's **owner/publisher and regulation are NOT in `catalog-ref`** — th
 the catalog's own `metadata` (e.g. `responsible-party`, source-document props), stated
 once (SSOT). This avoids holding ownership in two places (silent-drift guard).
 
+**The owner's approval.** A rule-set is approved as a catalog is
+([catalog-format.md §4.3](./catalog-format.md), [ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)): a NIST approval action in
+`metadata.actions`, whose OSCAL4Rail prop `rule-set-version` **MUST** equal
+`metadata.version`. With `--strict`, a rule-set **MUST** carry an approval of its version;
+`--strict --draft` reports a missing approval as a note. The metadata of a rule-set is
+checked against the NIST metadata definition, so roles, parties and actions are NIST
+assemblies.
+
 ## 3. The rule-fields convention (ADR-018 §8)
 
 The framework defines the fields; the owner fills them. Controlled fields use

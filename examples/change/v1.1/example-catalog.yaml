@@ -30,6 +30,30 @@ catalog:
       used as the new state of the change example (examples/change/example-change.yaml).
       Changes: ex-1.1 applies in one more context; ex-1.3 is withdrawn and incorporated
       into ex-1.2; ex-1.4 is new.'
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 800e697c-c5da-5993-97b3-6afe960ac0f6
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 800e697c-c5da-5993-97b3-6afe960ac0f6
+    actions:
+    - uuid: 5c6ed38a-bbb6-54f7-b1a4-cc110ae771e4
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.1'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 800e697c-c5da-5993-97b3-6afe960ac0f6
   groups:
   - id: ex-1
     title: Accessibility (illustrative)

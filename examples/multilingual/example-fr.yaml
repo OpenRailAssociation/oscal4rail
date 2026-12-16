@@ -39,6 +39,30 @@ catalog:
     - rel: alternate
       href: ./example-de.yaml
       text: de
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 41b8945c-ff2d-5d55-9ded-3729a0713fd2
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 41b8945c-ff2d-5d55-9ded-3729a0713fd2
+    actions:
+    - uuid: 3f888f1e-fee1-5e24-9bdf-043f2442c01a
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 41b8945c-ff2d-5d55-9ded-3729a0713fd2
   groups:
   - id: example-1
     title: Informations générales

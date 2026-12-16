@@ -60,7 +60,8 @@ def test_o4r_pass_runs_only_with_strict(repo):
 
 def test_rule_set_without_strict_is_not_a_pass(repo):
     result = validate.validate_file(repo / "examples/rules/example-rules.yaml", strict=False)
-    assert result["nist_pass"]["status"] == "skipped"
+    # the NIST pass checks the rule-set metadata against the NIST metadata definition (ADR-026)
+    assert result["nist_pass"]["status"] == "pass"
     assert result["ok"] is False
 
 

@@ -3,7 +3,7 @@ title: "Getting Started mit OSCAL4Rail"
 weight: 10
 o4rlinkbase: docs/tutorials/getting-started.md
 o4rtranslationof: docs/tutorials/getting-started.md
-o4rsourcesha256: c77e50b14a0ec0a838dc517178c96dae856205071694cb3b8e4198b2d63f79bd
+o4rsourcesha256: 5f4dc6ec91c2e292ba4c10208f2f68abe8da8891791e80c882c95a72be31b7b7
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -122,13 +122,15 @@ Was die Teile bedeuten:
 ## Schritt 3: Validieren {#step-3-validate}
 
 ```bash
-python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
-# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
+python3 tools/validate.py --strict --draft --nist-names --report none my-catalog/my-first-catalog.yaml
+# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)  [draft: this version is not approved yet (ADR-026)]
 ```
 
-`--strict` ergänzt den NIST-Schema-Pass um den Pass der OSCAL4Rail-Constraints. Ohne
-`--report none` schreibt der Validator einen Markdown- und einen YAML-Report neben die Datei;
-lesen Sie ihn, wenn eine Prüfung fehlschlägt. Ein grünes Ergebnis bedeutet "wohlgeformt und
+`--strict` ergänzt den NIST-Schema-Pass um den Pass der OSCAL4Rail-Constraints. `--draft` sagt,
+dass der Catalog noch ein Entwurf ist: Der Owner hat ihn noch nicht freigegeben, und der
+Validator meldet das als Hinweis statt als Fehler (Schritt 5). Ohne `--report none` schreibt der
+Validator einen Markdown- und einen YAML-Report neben die Datei; lesen Sie ihn, wenn eine
+Prüfung fehlschlägt. Ein grünes Ergebnis bedeutet "wohlgeformt und
 konform", nicht "der Inhalt ist richtig": Das ist das Review des Owners im nächsten Schritt.
 
 ## Schritt 4: Das Review-Dokument generieren {#step-4-generate-the-review-document}
@@ -145,11 +147,54 @@ python3 tools/generate_doc.py --verify -o my-catalog/review.md my-catalog/my-fir
 ```
 
 Das Tool gibt zuerst einen Hinweis aus, dass kein Custom Renderer konfiguriert ist; das ist
-erwartet. Öffnen Sie `my-catalog/review.md`: Das liest und gibt der Owner frei.
+erwartet. Öffnen Sie `my-catalog/review.md`: Das liest und gibt der Owner frei. Unter
+"Verantwortung und Freigabe" vermerkt es, dass Version 1.0 noch nicht freigegeben ist.
 
-## Schritt 5: Den Catalog ändern und die Änderung sehen {#step-5-change-the-catalog-and-see-the-change}
+## Schritt 5: Die Freigabe des Owners festhalten {#step-5-record-the-owners-approval}
 
-Behalten Sie die aktuelle Version und fügen Sie dann ein zweites Requirement hinzu:
+Der Owner gibt eine Version im Catalog selbst frei
+([catalog format §4.3](../reference/catalog-format.md)). Fügen Sie diese Einträge in `metadata`
+ein, nach `props` und mit derselben Einrückung, und ersetzen Sie die beiden Platzhalter durch
+generierte UUIDs (an beiden Stellen dieselbe Party-UUID):
+
+```yaml
+    roles:
+      - id: governance-owner
+        title: "Governance owner"
+    parties:
+      - uuid: "YOUR-PARTY-UUID"
+        type: organization
+        name: "Example Organisation"
+    actions:
+      - uuid: "YOUR-ACTION-UUID"
+        date: "2026-12-15T00:00:00Z"
+        type: approval
+        system: http://csrc.nist.gov/ns/oscal
+        props:
+          - name: catalog-version
+            ns: https://oscal4rail.openrailassociation.org/ns
+            value: "1.0"
+        responsible-parties:
+          - role-id: governance-owner
+            party-uuids:
+              - "YOUR-PARTY-UUID"
+```
+
+Validieren Sie ohne `--draft`: Version 1.0 ist jetzt freigegeben.
+
+```bash
+python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
+# ✅ my-catalog/my-first-catalog.yaml  (nist=pass, o4r=pass)
+```
+
+Die Freigabe nennt, wer welche Version wann freigegeben hat. Sie ist Teil des Catalogs und
+reist mit ihm, wo auch immer das Repository liegt. Welche Rollen freigeben und nach welchem
+Prozess, entscheidet Ihre Organisation.
+
+## Schritt 6: Den Catalog ändern und die Änderung sehen {#step-6-change-the-catalog-and-see-the-change}
+
+Behalten Sie die aktuelle Version, setzen Sie dann `version: "1.1"` in den Metadaten und fügen
+Sie ein zweites Requirement hinzu:
 
 ```bash
 cp my-catalog/my-first-catalog.yaml my-catalog/my-first-catalog.v1.yaml
@@ -175,10 +220,10 @@ Hängen Sie dieses Control an `controls` an (nach `itg-1.1`, gleiche Einrückung
               class: "system.production"
 ```
 
-Validieren Sie erneut und vergleichen Sie dann die beiden Versionen:
+Validieren Sie den Entwurf von Version 1.1 und vergleichen Sie dann die beiden Versionen:
 
 ```bash
-python3 tools/validate.py --strict --nist-names --report none my-catalog/my-first-catalog.yaml
+python3 tools/validate.py --strict --draft --nist-names --report none my-catalog/my-first-catalog.yaml
 python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catalog/my-first-catalog.yaml --summary
 ```
 
@@ -186,6 +231,9 @@ python3 tools/change.py --from my-catalog/my-first-catalog.v1.yaml --to my-catal
 1 change(s):
   itg-1.2: added (changed: control-existence)
 ```
+
+Der Validator vermerkt, dass die Freigabe noch Version 1.0 nennt: Der Entwurf von 1.1 braucht
+die Freigabe des Owners, festgehalten wie in Schritt 5 mit `value: "1.1"`.
 
 In einem echten Repository sind die beiden Versionen Git-Commits, und der Vergleich läuft bei
 jedem Merge oder Pull Request

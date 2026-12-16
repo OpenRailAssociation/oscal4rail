@@ -212,8 +212,8 @@ catalog text, unchanged.
 ## Step 8: Review and sign off
 
 Profile B and its records change through a merge or pull request like a catalog. The
-record states who signed off and when; the evidence is the signed commit of that profile
-version. Because each decision is one resource with a stable uuid, the diff of profile B
+record states who signed off and when, in profile B itself; it depends on no feature of the
+version control system ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)). Because each decision is one resource with a stable uuid, the diff of profile B
 shows exactly which decisions were added, changed or removed, and reviewers check only
 that delta.
 

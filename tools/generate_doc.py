@@ -98,7 +98,11 @@ _GENERIC_PROP_KEYS = {"name", "value", "ns", "class", "remarks"}
 _HANDLED_KEYS = {
     "catalog": {"uuid", "metadata", "params", "controls", "groups", "back-matter"},
     "metadata": {"title", "version", "published", "last-modified", "oscal-version",
-                 "props", "links", "remarks"},
+                 "props", "links", "remarks", "roles", "parties", "responsible-parties", "actions"},
+    "role": {"id", "title"},
+    "party": {"uuid", "type", "name"},
+    "responsible-party": {"role-id", "party-uuids"},
+    "action": {"uuid", "date", "type", "system", "props", "responsible-parties"},
     "group": {"id", "title", "props", "params", "parts", "links", "controls", "groups"},
     "control": {"id", "title", "props", "params", "parts", "links", "controls"},
     "part": {"id", "name", "title", "prose", "props", "parts", "links"},
@@ -341,6 +345,45 @@ def _render_metadata(meta: dict) -> list[str]:
     lines += _render_links(meta.get("links") or [])
     # Any metadata prop not shown in the info line above, rendered generically.
     lines += _render_extra_props(props, _KNOWN_META_PROPS, "Weitere Metadaten", 2, single=_KNOWN_META_PROPS)
+    lines += _render_approval(meta)
+    return lines
+
+
+def _render_approval(meta: dict) -> list[str]:
+    """Roles, parties and the owner's approval of this version (ADR-026 D2, D6)."""
+    roles = {r.get("id"): r.get("title") or r.get("id") for r in meta.get("roles") or []}
+    parties = {p.get("uuid"): p.get("name") or p.get("uuid") for p in meta.get("parties") or []}
+
+    def names(rps: list[dict]) -> list[tuple[str, str]]:
+        return [(roles.get(rp.get("role-id"), str(rp.get("role-id"))),
+                 ", ".join(parties.get(u, str(u)) for u in rp.get("party-uuids") or []))
+                for rp in rps or []]
+
+    lines = ["## Verantwortung und Freigabe", ""]
+    rows = names(meta.get("responsible-parties") or [])
+    unassigned = [r for r in roles if r not in {rp.get("role-id") for rp in meta.get("responsible-parties") or []}]
+    rows += [(roles[r], "") for r in unassigned]
+    if rows:
+        lines += ["| Rolle | Partei |", "|---|---|"] + [f"| {_cell(r)} | {_cell(p)} |" for r, p in rows] + [""]
+    named = {p for rp in meta.get("responsible-parties") or [] for p in rp.get("party-uuids") or []}
+    named |= {p for a in meta.get("actions") or [] for rp in a.get("responsible-parties") or []
+              for p in rp.get("party-uuids") or []}
+    others = [parties[p] for p in parties if p not in named]
+    if others:
+        lines += ["Weitere Parteien: " + ", ".join(others), ""]
+    approvals = [a for a in meta.get("actions") or [] if a.get("type") == "approval"]
+    version = str(meta.get("version", ""))
+    if approvals:
+        lines += ["| Freigabe der Version | Datum | Rolle | Partei |", "|---|---|---|---|"]
+        for a in approvals:
+            approved = next((str(p.get("value")) for p in a.get("props") or []
+                             if p.get("name") in ("catalog-version", "rule-set-version")), "")
+            for role, party in names(a.get("responsible-parties")) or [("", "")]:
+                lines.append(f"| {_cell(approved)} | {_cell(a.get('date', ''))} | {_cell(role)} | {_cell(party)} |")
+        lines.append("")
+    if not any(str(p.get("value")) == version for a in approvals for p in a.get("props") or []
+               if p.get("name") in ("catalog-version", "rule-set-version")):
+        lines += [f"> **Nicht freigegeben:** Version {version} trägt keine Freigabe (ADR-026).", ""]
     return lines
 
 
@@ -633,6 +676,25 @@ def verify_roundtrip(catalog: dict, markdown: str, catalog_path: str = "") -> li
     check_links(meta.get("links"), "metadata")
     for key in ("title", "remarks"):
         check_text(meta.get(key), meta_section, "metadata", key)
+    for role in meta.get("roles") or []:
+        check_keys(role, "role", f"metadata/role `{role.get('id', '?')}`")
+        check_text(role.get("title") or role.get("id"), meta_section, "metadata", f"role `{role.get('id')}`")
+    for party in meta.get("parties") or []:
+        check_keys(party, "party", f"metadata/party `{party.get('uuid', '?')}`")
+        check_text(party.get("name") or party.get("uuid"), meta_section, "metadata", f"party `{party.get('uuid')}`")
+    for rp in meta.get("responsible-parties") or []:
+        check_keys(rp, "responsible-party", f"metadata/responsible-party `{rp.get('role-id', '?')}`")
+    for action in meta.get("actions") or []:
+        aloc = f"metadata/action `{action.get('uuid', '?')}`"
+        check_keys(action, "action", aloc)
+        if action.get("type") != "approval":
+            report(aloc, f"action type `{action.get('type')}` is not rendered")
+        check_text(action.get("date"), meta_section, "metadata", f"date of action `{action.get('uuid')}`")
+        for p in action.get("props") or []:
+            if p.get("name") not in ("catalog-version", "rule-set-version"):
+                report(f"{aloc}/prop `{p.get('name', '?')}`", "is not rendered")
+        for rp in action.get("responsible-parties") or []:
+            check_keys(rp, "responsible-party", f"{aloc}/responsible-party")
 
     for g in catalog.get("groups") or []:
         check_group(g, "")

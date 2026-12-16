@@ -36,6 +36,30 @@ catalog:
       Illustrative, self-contained example catalog for the Assessment Layer (L4) walking
       skeleton (issue #27). Framework uses OSCAL 1.2.3 (ADR-008). Text is illustrative,
       not a real regulation.
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 7a896cb2-91a1-59eb-8e11-dd04591d9d1b
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 7a896cb2-91a1-59eb-8e11-dd04591d9d1b
+    actions:
+    - uuid: b88680b0-e55c-5bce-9c84-be9c8cb62e39
+      date: '2026-12-15T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 7a896cb2-91a1-59eb-8e11-dd04591d9d1b
   groups:
   - id: ex-1
     title: Security (illustrative)

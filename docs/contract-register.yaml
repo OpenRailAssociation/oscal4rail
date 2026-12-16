@@ -188,6 +188,32 @@ contract-register:
     - tests/test_validate_catalog_invariants.py::test_lifecycle_status_takes_one_of_the_four_values
     - tests/test_validate_catalog_invariants.py::test_lifecycle_status_rejects_other_values
     - tests/test_validate_catalog_invariants.py::test_a_catalog_without_lifecycle_status_is_current_and_passes
+  - id: CAT-23
+    source: docs/reference/catalog-format.md
+    clause: 'An approval action **MUST** have `type: approval`'
+    enforced-by: tools/validate.py (approval_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_approval.py::test_the_form_of_an_approval_is_checked
+    - tests/test_validate_approval.py::test_an_action_of_another_type_is_not_an_approval
+    - tests/test_validate_approval.py::test_a_present_approval_is_checked_in_full_also_in_a_draft
+  - id: CAT-24
+    source: docs/reference/catalog-format.md
+    clause: It **MUST** carry the OSCAL4Rail prop `catalog-version`, equal to `metadata.version`
+    enforced-by: tools/validate.py (approval_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_approval.py::test_an_approval_of_another_version_fails
+    - tests/test_validate_approval.py::test_the_form_of_an_approval_is_checked
+  - id: CAT-25
+    source: docs/reference/catalog-format.md
+    clause: With `--strict`, a catalog **MUST** carry an approval of its version
+    enforced-by: tools/validate.py (approval_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_approval.py::test_an_approved_version_passes
+    - tests/test_validate_approval.py::test_a_version_without_approval_fails
+    - tests/test_validate_approval.py::test_a_draft_without_approval_is_a_note
   # --- assessment-format.md ---------------------------------------------------------
   - id: ASM-01
     source: docs/reference/assessment-format.md
@@ -375,6 +401,23 @@ contract-register:
     - tests/test_lifecycle.py::test_rule_lifecycle_active_is_rejected
     - tests/test_lifecycle.py::test_the_active_bool_axis_is_rejected
     - tests/test_lifecycle.py::test_a_rule_without_status_is_valid
+  - id: RUL-06
+    source: docs/reference/rules-layer.md
+    clause: whose OSCAL4Rail prop `rule-set-version` **MUST** equal
+    enforced-by: tools/validate.py (approval_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_approval.py::test_an_approval_of_another_version_fails
+    - tests/test_validate_approval.py::test_the_form_of_an_approval_is_checked
+  - id: RUL-07
+    source: docs/reference/rules-layer.md
+    clause: With `--strict`, a rule-set **MUST** carry an approval of its version;
+    enforced-by: tools/validate.py (approval_violations)
+    status: enforced
+    tests:
+    - tests/test_validate_approval.py::test_an_approved_version_passes
+    - tests/test_validate_approval.py::test_a_version_without_approval_fails
+    - tests/test_validate_approval.py::test_a_draft_without_approval_is_a_note
   # --- ADR-014 ----------------------------------------------------------------------
   - id: A14-01
     source: docs/adr/ADR-014-rules-layer-placement.md

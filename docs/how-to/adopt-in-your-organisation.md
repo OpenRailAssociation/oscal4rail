@@ -109,8 +109,10 @@ BASE="${1:?base ref, e.g. origin/main}"
 O4R=vendor/oscal4rail/tools
 PY="${PYTHON:-python3}"
 
-# 1. Validate every artifact (NIST schema + OSCAL4Rail constraints).
-git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
+# 1. Validate every artifact (NIST schema + OSCAL4Rail constraints). --draft: a version under
+#    review may not carry the owner's approval yet; that is a note here. The published state on
+#    the default branch is validated without --draft, where a missing approval fails (ADR-026).
+git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --draft --report none
 
 # 2. Change report for every catalog whose catalog or rule-set file changed
 #    (only if the catalog already existed in BASE).
@@ -164,8 +166,13 @@ that directory on the Python path, for example `PYTHONPATH=ci ci/check.sh origin
 ([How-to: generate documents](./generate-documents.md)). Without it, the tool prints a
 note and uses its neutral layout.
 
-Protect the main branch: changes only through a request, with the owner's approval (see
-[How-to: author a catalog](./author-a-catalog.md), step 7).
+Protect the main branch: changes only through a request, with the owner's approval recorded
+in the artifact (see [How-to: author a catalog](./author-a-catalog.md), step 7). On the main
+branch, validate without `--draft`, so that a published version without its approval fails:
+
+```bash
+git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
+```
 
 ## 6. Connect the consumers
 

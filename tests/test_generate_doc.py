@@ -143,7 +143,9 @@ def test_reference_catalog_back_matter_is_rendered():
 
 
 @pytest.mark.parametrize("mutate, expected", [
-    (lambda c: c["metadata"].update(roles=[{"id": "owner", "title": "Owner"}]), "metadata: `roles` is not rendered"),
+    (lambda c: c["metadata"].update(locations=[{"uuid": "x"}]), "metadata: `locations` is not rendered"),
+    (lambda c: c["metadata"].update(parties=[{"uuid": "p", "type": "person", "name": "P", "email-addresses": ["x"]}]),
+     "metadata/party `p`: `email-addresses` is not rendered"),
     (lambda c: c.update(extra="x"), "catalog: `extra` is not rendered"),
     (lambda c: c["groups"][0].update({"class": "x"}), "t-1: `class` is not rendered"),
     (lambda c: _control(c).update({"class": "x"}), "t-1/t-1.1: `class` is not rendered"),
@@ -249,12 +251,12 @@ def test_cli_default_output_matches_the_help_text(tmp_path):
 
 def test_cli_verify_fails_and_names_the_element(tmp_path):
     catalog = _full_catalog()
-    catalog["metadata"]["parties"] = [{"uuid": "x", "type": "organization"}]
+    catalog["metadata"]["locations"] = [{"uuid": "x"}]
     src = tmp_path / "cat.yaml"
     src.write_text(yaml.safe_dump({"catalog": catalog}, allow_unicode=True), encoding="utf-8")
     result = _cli("--verify", "--quiet", str(src))
     assert result.returncode == 1
-    assert "metadata: `parties` is not rendered" in result.stdout
+    assert "metadata: `locations` is not rendered" in result.stdout
 
 
 def test_a_retired_control_shows_its_status_and_successor():
@@ -267,3 +269,32 @@ def test_a_retired_control_shows_its_status_and_successor():
     assert "> Status: **superseded** (NIST OSCAL control status, ADR-022)" in markdown
     assert "superseded-by" in markdown
     assert generate_doc.verify_roundtrip(catalog, markdown) == []
+
+
+# --- the owner's approval (ADR-026 D2, D6) ----------------------------------------------
+
+def _example_catalog():
+    return yaml.safe_load((REPO / "examples/rules/example-catalog.yaml").read_text(encoding="utf-8"))["catalog"]
+
+
+def test_the_review_document_shows_the_approval_of_the_version():
+    catalog = _example_catalog()
+    markdown = generate_doc.generate_markdown(catalog)
+    assert "## Verantwortung und Freigabe" in markdown
+    assert "| 1.0 | 2026-12-15T00:00:00Z | Governance owner (illustrative) | Example Organisation (illustrative) |" in markdown
+    assert "Nicht freigegeben" not in markdown
+    assert generate_doc.verify_roundtrip(catalog, markdown) == []
+
+
+def test_the_review_document_says_when_a_version_is_not_approved():
+    catalog = _example_catalog()
+    catalog["metadata"]["version"] = "1.1"   # the approval names 1.0
+    markdown = generate_doc.generate_markdown(catalog)
+    assert "> **Nicht freigegeben:** Version 1.1 trägt keine Freigabe (ADR-026)." in markdown
+
+
+def test_an_action_that_is_not_an_approval_fails_verification():
+    catalog = _example_catalog()
+    catalog["metadata"]["actions"][0]["type"] = "request-changes"
+    findings = generate_doc.verify_roundtrip(catalog, generate_doc.generate_markdown(catalog))
+    assert any("action type `request-changes` is not rendered" in f["problem"] for f in findings), findings

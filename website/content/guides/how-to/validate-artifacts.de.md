@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: 58a38daddab5f0bc9cf09df9097ebdcbd37f60ba492a85175f4b2ed5baa7ba6a
+o4rsourcesha256: e50339022ff9e41fec0880c82f3b1e7271c0684ce56464b77f8e140445fd05db
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -71,6 +71,9 @@ python3 tools/validate.py --strict --quiet catalogs/**/*.yaml
 
 # do not write report files (stdout summary only)
 python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
+
+# a draft before the owner's approval: a missing approval is a note, not an error (ADR-026)
+python3 tools/validate.py --strict --draft catalogs/<regulation>/<lang>/<name>.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
 python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml

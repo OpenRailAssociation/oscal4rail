@@ -3,7 +3,7 @@ title: "How-To: Einen Catalog verfassen und veröffentlichen"
 weight: 6
 o4rlinkbase: docs/how-to/author-a-catalog.md
 o4rtranslationof: docs/how-to/author-a-catalog.md
-o4rsourcesha256: ee0b63076a13d17e8655a02d368fbdc7e987a6f65b12939defee6e6fd7512c62
+o4rsourcesha256: 249c42ed24cef9aa40366a0c2abe2852465d3c90ffe999c65adf40b558b2e492
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -91,8 +91,12 @@ jedes Ergebnis gilt, wer auch immer es geschrieben hat.
 ## Schritt 4: Validieren {#step-4-validate}
 
 ```bash
-python3 vendor/oscal4rail/tools/validate.py --strict catalogs/<regulation>/<lang>/<name>.yaml
+python3 vendor/oscal4rail/tools/validate.py --strict --draft catalogs/<regulation>/<lang>/<name>.yaml
 ```
+
+`--draft` prüft den Catalog vor der Freigabe des Owners: Alles wird geprüft, und eine fehlende
+Freigabe der Version wird als Hinweis gemeldet (`[draft: this version is not approved yet]`).
+Ohne `--draft` scheitert ein Catalog ohne die Freigabe seiner Version (Schritt 7).
 
 Der Validator prüft das NIST-Schema und die OSCAL4Rail-Constraints und schreibt einen Report
 (Markdown und YAML) neben die Datei; `--report none` unterdrückt ihn
@@ -126,13 +130,13 @@ Im Merge oder Pull Request liest der Owner:
 3. den **Git-Diff** (für Teile, die der Change Report nicht vergleicht, etwa Guidance, siehe
    [failure modes](../failure-modes.md), L3-1).
 
-Danach gibt der Owner den Request frei, und der Commit, den der Owner freigibt, trägt einen
-Sign-off (`git commit -s`, Developer Certificate of Origin). Zusammen halten sie fest, wer
-welche Version wann bestätigt hat.
-
-> **Interim rule.** Ein eigener Sign-off-Mechanismus, der an eine Catalog-Version gebunden
-> ist, wird noch spezifiziert ([#77](https://github.com/OpenRailAssociation/oscal4rail/issues/77)).
-> Bis dahin gilt die Freigabe des Requests plus der signierte Commit als Nachweis.
+Danach hält der Owner die Freigabe im Catalog selbst fest: eine Approval-Action in
+`metadata.actions`, die Rolle und Partei des Owners, das Datum und die Version nennt
+([catalog format §4.3](../reference/catalog-format.md), [ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)).
+Der Nachweis reist mit dem Catalog und hängt an keiner Funktion des Versionskontrollsystems oder
+der Forge (DCO-Trailer, signierter Commit, Freigabe des Requests); diese können Teil Ihres
+Prozesses sein, sind aber nicht der Nachweis. Wer freigibt und wie, entscheidet Ihre
+Organisation. Nach der Freigabe validiert der Catalog ohne `--draft`.
 
 ## Schritt 8: Der Merge ist die Veröffentlichung {#step-8-merge-is-publication}
 
