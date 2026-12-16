@@ -45,9 +45,14 @@ enforced (C3), and a DCO sign-off attests the origin of a contribution, not the 
 and `signed-off-date` in the artifact; the sentence that the evidence is "the signed commit of
 the profile version in the version control system" (profile-projection.md §5) is removed.
 
-**D5. A published version carries its approval.** With `--strict`, the validator fails a
-catalog or a rule-set that has no approval action for its `metadata.version`. Reason: a version published without the
-owner's approval would otherwise pass every check unnoticed.
+**D5. A published version carries its approval; a draft is checked without it.** With
+`--strict`, the validator fails a catalog or a rule-set that has no approval action for its
+`metadata.version`. With `--strict --draft`, every other check runs as before and a missing
+approval is reported as a note, not as an error; an approval that is present is checked in
+full. Reason: a version published without the owner's approval would otherwise pass every
+check unnoticed, while a draft before the owner's review is not an error but an
+intermediate state. A pull request validates with `--draft`; the published state (the
+default branch, a release) validates without it.
 
 **D6. The owner reviews the delta.** `tools/generate_doc.py --previous <file>` marks in the
 review document which controls changed against the previous version, with the categories of
@@ -66,7 +71,9 @@ form of the approval action and its checks. Which roles approve, how many approv
 needs, who may write an approval into the repository, and which review precedes it are the
 organisation's governance process; the framework prescribes none of them (Framework ≠ Content,
 ADR-007). Reason: governance processes differ between organisations, and the owner's authority
-comes from the organisation, not from the framework. This replaces the precondition of #77
+comes from the organisation, not from the framework. The mechanism itself is the decision of
+this open-source framework; an organisation that needs a different mechanism adapts the
+framework in its own fork (Apache-2.0). This replaces the precondition of #77
 that the specification be aligned with a governance owner first: the specification fixes only
 what every organisation needs, and each organisation fills in its process.
 
@@ -147,10 +154,11 @@ an approval action satisfies the documentation an organisation needs for a legal
 - **Specifications.** catalog-format.md and rules-layer.md: the approval action (D2, D5);
   profile-projection.md §5: the sentence on the signed commit removed (D4); author-a-catalog.md:
   the interim rule replaced by the approval action; generate-documents.md: `--previous` (D6).
-- **Tools and tests.** Constraints schema and rules schema: the form of an approval action;
-  `tools/validate.py`: roles and parties declared, version matches, and with `--strict` an
-  approval for the version (D5); `tools/generate_doc.py --previous`. Each normative clause
-  gets a contract register entry.
+- **Tools and tests.** `tools/validate.py`: the form of an approval action (roles and parties
+  declared, version matches), and with `--strict` an approval for the version unless `--draft`
+  is given (D5); the metadata of a rule-set is checked against the NIST metadata definition, as
+  for a profile basis; `tools/generate_doc.py --previous`. Each normative clause gets a contract
+  register entry.
 - **Artifacts.** The synthetic example catalogs and rule-sets carry an illustrative approval
   by an illustrative party. `catalogs/bs-ki` carries none (not a conformance subject).
 - **Breaking change** (D5): a catalog or rule-set without an approval for its version
