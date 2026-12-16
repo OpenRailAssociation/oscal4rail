@@ -460,14 +460,11 @@ contract-register:
   # --- ADR-018 ----------------------------------------------------------------------
   - id: A18-01
     source: docs/adr/ADR-018-rules-format-oscal-native.md
-    clause: the order MUST be declared with the parameter, otherwise ordinal comparison is undefined
+    clause: the order MUST be declared in the rule-set (`vocabularies.ordinal-scales`), otherwise ordinal comparison is undefined
     enforced-by: tools/evaluate.py (stops when ordering values without a declared scale)
-    status: partial
+    status: enforced
     tests:
     - tests/test_evaluate.py::test_a_comparison_that_cannot_work_stops_with_a_technical_error
-    remarks: The order is declared in vocabularies.ordinal-scales of the rule-set, not with the
-      parameter; the evaluator refuses an ordering without a declared scale.
-    issue: '#121'
   - id: A18-02
     source: docs/adr/ADR-018-rules-format-oscal-native.md
     clause: 'Subset v1 — forbidden (EARS: an expression MUST NOT use):'

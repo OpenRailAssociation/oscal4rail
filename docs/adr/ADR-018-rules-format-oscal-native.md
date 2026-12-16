@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 
-**Status note:** Format + fields convention + Subset v1 fixed, 2026-11-05.
+**Status note:** Format + fields convention + Subset v1 fixed, 2026-11-05. Clarified 2026-12-15 (#121): the order of an ordinal vocabulary is declared in the rule-set under `vocabularies.ordinal-scales`, as already specified in [rules-layer.md](../reference/rules-layer.md) §4; no decision changed.
 
 **Relations:** refines [ADR-016](./ADR-016-rules-format-decision-criteria.md); refined-by [ADR-021](./ADR-021-profile-projection-and-tailoring.md); amended-by [ADR-022](./ADR-022-lifecycle-nist-status.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md)
 
@@ -114,8 +114,8 @@ NIST constructs. Introduce no foreign logic language and no bespoke logic contai
    - **Comparison / threshold:** `=`, `!=`, `<`, `<=`, `>`, `>=` over typed literals
      (number, string, boolean, ISO-date).
    - **Ordinal comparison:** `<=`/`>=`/… over a declared ordered vocabulary
-     (e.g. `low < medium < high`); the order MUST be declared with the parameter,
-     otherwise ordinal comparison is undefined.
+     (e.g. `low < medium < high`); the order MUST be declared in the rule-set
+     (`vocabularies.ordinal-scales`), otherwise ordinal comparison is undefined.
    - **Context reference:** `context('<dimension>')` — reads one applicability
      dimension (from the `class` path, §6); no free tree navigation.
    - **Parameter reference:** `param('<id>')` — reads an OSCAL `param` value, including
