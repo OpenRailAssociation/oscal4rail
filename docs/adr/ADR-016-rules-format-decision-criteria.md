@@ -1,24 +1,49 @@
 # ADR-016: Decision Criteria and Scoring Method for the Rules-Layer Format Selection
 
-**Status:** Accepted
+| Field | Entry |
+|---|---|
+| **ADR number** | 016 |
+| **Status** | Accepted |
+| **Summary of the decision** | The rules-layer format candidates are compared on one fixed grid: twelve criteria (K1 to K12, K8 dropped), weights 3 and 2, school grades 1 to 6, the weighted grade average decides, lower is better, no knock-outs fixed in advance. All nine candidates are assessed. The outcome: no candidate is adopted as the format of the rules layer (build, not adopt); named parts of EuroSCAL, OpenFisca, EASA AMC, Catala and Blawx are reused per layer. The own format is specified in ADR-018. |
+| **Relations** | amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md); refined-by [ADR-018](./ADR-018-rules-format-oscal-native.md) |
+| **Affected** | Layer 2 (rules format); the evidence base of ADR-018 |
+| **Deciders** | Jens Grote |
+| **Date** | 2026-10-27 (grid); 2026-10-29 (analyses complete, K4 un-parked) |
+| **Last review and reviewer** | n/a (restructured 2026-12-18, #131; the earlier form is in the Git history) |
+| **Issue** | [#13](https://github.com/OpenRailAssociation/oscal4rail/issues/13) to [#22](https://github.com/OpenRailAssociation/oscal4rail/issues/22), [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) |
 
-**Status note:** Grid + candidate analyses complete, 2026-10-29.
+## Decision and rationale
 
-**Relations:** amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md); refined-by [ADR-018](./ADR-018-rules-format-oscal-native.md)
+**D1. One grid for every candidate.** Twelve criteria with measurement points and weights (high 3,
+medium 2); K8 (owner feasibility) dropped because YAML is canonical
+([ADR-012](./ADR-012-canonical-serialization.md)); K4 (schema validatability) parked until the tool
+evaluation and un-parked on 2026-10-29. Reason: every analysis is comparable and the final decision
+traceable.
 
-**Date:** 2026-10-27 (grid) · 2026-10-29 (analyses complete, K4 un-parked)
+**D2. School grades, weighted average, lower is better, no knock-outs in advance.** Whether a single
+grade becomes a knock-out is decided after the results; the decision looks at the grades per criterion,
+not only the average (Goodhart caveat).
 
-**Deciders:** Jens Grote
+**D3. Build, not adopt.** All nine candidates are assessed; no candidate is adopted as the L2 format.
+Named parts are reused per layer (review outcome below). Rulemapping (⌀ 4.78) is not adopted.
 
-> **Scope of this ADR.** It defines the **evaluation grid and scoring method** and records
-> the **completed analyses** of candidate rules-layer formats (#14–#22). It is now
-> **Accepted**: the grid is fixed, all nine candidates are assessed, K4 is un-parked, and the
-> **review outcome** is recorded below (see *Review outcome*). It remains **not** the final
-> format decision — per the separation agreed with the owner, the **format selection and the
-> own-format specification are a separate, later ADR** (rules-layer spec, #8). This ADR is the
-> traceable evidence base that decision will cite.
+**Not decided here:** the format itself and its specification
+([ADR-018](./ADR-018-rules-format-oscal-native.md), #8).
 
-## Context
+### Decision as recorded (2026-10-29)
+
+Adopt the **scoring method** (school grades 1–6, lower is better; weights 3/2;
+⌀ = Σ(weight × grade) / Σ(weight); no pre-set knock-outs) and the **criteria K1–K12** above
+(K4 un-parked 2026-10-29, K8 dropped) as the grid for the rules-format candidate analyses
+(#14–#22). **All nine candidates are assessed and the review outcome is recorded** (see
+*Review outcome*): **no candidate is adopted as the L2 format (build, not adopt); named parts
+of EuroSCAL, OpenFisca, EASA, Catala and Blawx are reused per layer.** The **format selection
+and own-format specification remain a separate, later ADR** (#8) for which this ADR is the
+evidence base.
+
+## Context and problem
+
+### Problem statement
 
 The Rules Layer (Layer 2) answers "under which conditions does a control apply, and
 with which obligation?". [ADR-014](./ADR-014-rules-layer-placement.md) already fixed
@@ -38,7 +63,7 @@ This separates two things we must never conflate (confirmed with the owner):
   tool/verification story (same class as
   [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md)), **not** this grid.
 
-## Overarching principle (not a criterion)
+### Overarching principle (not a criterion)
 
 Meaningful Human Control is the framework's overarching, untouchable principle and is
 **not** a scored criterion and **not** a per-step gate: the tools and verifiers
@@ -46,7 +71,17 @@ deliver *deterministic, documented, prepared* data (conditions visible, conflict
 surfaced as data); the human decides what to derive from it and bears responsibility,
 including if they automate that derivation downstream.
 
-## Scoring method
+## Purpose
+
+We make this decision in order to
+
+- compare the candidate formats on equal footing, without a confirmation bias from ADR-006,
+- make the format decision traceable to evidence per criterion,
+- keep format and tool on separate axes.
+
+## Constraints and decision criteria
+
+### Scoring method
 
 - Each criterion is graded on the German **school-grade scale 1–6**: **1 = very good**
   (fully met) … **6 = insufficient** (not met). **Lower is better.**
@@ -67,7 +102,7 @@ including if they automate that derivation downstream.
 > criterion. Because knock-outs are not pre-set, the final decision ADR must look at the
 > per-criterion grades, not only the average.
 
-## Criteria
+### Criteria K1 to K12
 
 > K4 is **parked** until the tool evaluation is done (decision 2026-10-27): whether a
 > candidate's schema is actually published and CI-usable depends on findings the tool
@@ -90,7 +125,7 @@ including if they automate that derivation downstream.
 | **K11** | Norm conflict (horizontal axis) | 2 | Conflicts between **competing** requirements are **representable as data**, versioned (ID + version), same pattern as K5/K10, not silently resolved. The format only **surfaces** the conflict; "which applies when" is the **Assessment layer (L4)**, and the human decides. |
 | **K12** | Determinism & auditability | 3 | Same input yields reproducibly the same result (no LLM interpretation in the path); **explainable** (which branch/condition fired); conflicts **surfaced as data**; result **documentable/auditable** (for sign-off, diff, re-verification). This is the layer's reason to exist: "here you have deterministic results." |
 
-### The four relation axes (completeness check, MECE)
+#### The four relation axes (completeness check, MECE)
 
 Relations between requirements are covered on four axes, all using the **same pattern**
 (directed, versioned reference carrying ID + version, as data in YAML/OSCAL):
@@ -102,7 +137,34 @@ Relations between requirements are covered on four axes, all using the **same pa
 | horizontal (conflicting) | competing requirements | K11 (surface only; resolution in L4) |
 | lateral (non-conflicting) | equivalent-to / subset-of / depends-on / complements | NIST Mapping Collection, via K3 |
 
-## Candidate scores (complete — 9/9)
+### Decision criteria
+
+The criteria K1 to K12, their weights and the scoring method are recorded above; they were fixed
+before the candidates were scored.
+
+## Alternatives
+
+The candidates and their verdicts are recorded in the scoreboard and the analyses below. In short:
+
+| Alternative | Assessment |
+|---|---|
+| Adopt EuroSCAL / Clouditor (#19), ⌀ 3.07 | not an L2 format; value as an L4 assessment reference |
+| Adopt Catala (#15), ⌀ 3.22 | reference only; optional executable upstream |
+| Adopt OpenFisca (#21), ⌀ 3.44 | not adopted; parameter and temporal-value reference |
+| Adopt Blawx (#20), ⌀ 3.78 | not adopted; foreign engine, single-person fork |
+| Adopt Rulemapping / RUML (#14), ⌀ 4.78 | not adopted; proprietary single-vendor SaaS |
+| GEMARA (#16), ComplyTime (#17), OECD Law-as-Code (#18), EASA AMC (#22) | assessed, not scored: not an L2 format |
+| **Build an own, OSCAL-native format** | **chosen** (specified in ADR-018) |
+
+### Why there is no Pugh matrix
+
+This ADR uses no Pugh matrix. Its comparison is the weighted grading grid recorded below: every
+candidate is graded per criterion on a 1-to-6 scale, which is finer than the `+`/`S`/`-` of a Pugh
+matrix against a datum. A second, Pugh-style scoring of the same candidates would add nothing and could
+contradict the grades. The datum of a Pugh matrix would be the own format, which the grid does not grade;
+ADR-018 compares the own format's design options with a Pugh matrix of its own.
+
+### Candidate scores (complete — 9/9)
 
 > All nine candidates (#14–#22) are scored/assessed against the grid above,
 > with verbatim evidence. K4 remains **parked** (un-park decision deferred until
@@ -111,7 +173,7 @@ Relations between requirements are covered on four axes, all using the **same pa
 > **lower is better**. The final format selection is a **separate, later ADR**; these
 > scores inform it.
 
-### Scoreboard (fills up as candidates are analyzed)
+#### Scoreboard (fills up as candidates are analyzed)
 
 Grades per criterion; "–" = parked (K4); **⌀ = weighted grade average** Σ(W×G)/Σ(W) on
 the 1.0–6.0 scale (school report, main subjects weigh more); lower is better.
@@ -131,9 +193,9 @@ the 1.0–6.0 scale (school report, main subjects weigh more); lower is better.
 | OECD Law-as-Code (#18) | — | — | — | — | — | — | — | — | — | — | — | **n/a** | assessed, **not scored** (not a format or tool — an international reference/positioning frame); the "why" of O4R → motivation / ADR-005 |
 | EASA AMC / AltMoC (#22) | — | — | — | — | — | — | — | — | — | — | — | **n/a** | assessed, **not scored** (a regulatory means-of-compliance construct, not an L2 format); **adopt the semantics** for L2 obligation + L4 presumption/AltMoC → #10/#8/#26 |
 
-### Scored candidates
+#### Scored candidates
 
-#### #15 Catala (INRIA) — ⌀ = 3.22 (K4 parked)
+##### #15 Catala (INRIA) — ⌀ = 3.22 (K4 parked)
 
 Source: `github.com/CatalaLang/catala` (README, repo metadata), issue #15.
 
@@ -170,7 +232,7 @@ dependency (consistent with the minimal/portable tech-stack principle and the
 
 **Feeds:** #12 (interface / upstream) and #8 (Rules Layer spec — elicitation concept as a pattern).
 
-#### #19 EuroSCAL / Clouditor (MEDINA / EMERALD) — ⌀ = 3.07 (K4 parked)
+##### #19 EuroSCAL / Clouditor (MEDINA / EMERALD) — ⌀ = 3.07 (K4 parked)
 
 Source: Clouditor (`clouditor/clouditor`, Fraunhofer AISEC — README, metadata,
 `api/orchestrator/orchestrator.proto`, `api/assessment/metric.proto`, `policies/rego.go`,
@@ -214,7 +276,7 @@ without adopting the cloud-specific scope. **Differences:** Rego as a non-inhere
 transparent logic language (MHC caveat); uuid IDs. **Feeds:** ADR-005 addendum (EU
 cascade) and #26/#27 (L4 assessment reference).
 
-#### #14 Rulemapping / RUML (Rulemapping Solutions GmbH) — ⌀ = 4.78 (K4 parked)
+##### #14 Rulemapping / RUML (Rulemapping Solutions GmbH) — ⌀ = 4.78 (K4 parked)
 
 Source: ADR-006 and the BS-KI 2.1 Builder pilot (2026-06-25, `docs/experiments/rulemapping/`,
 verbatim XML export analysis); rulemapping.org (retrieved 2026-10-29); SPRIND Law-as-Code;
@@ -265,7 +327,7 @@ open standard, re-score K6 (and the dependent K4/K9) — the grades reflect the 
 which do not support a better grade today. **Feeds:** the ADR-006 amendment note and #8
 (rules spec — as a structural pattern only, not a dependency).
 
-#### #20 Blawx (Lexpedite / Jason Morris) — ⌀ = 3.78 (K4 parked)
+##### #20 Blawx (Lexpedite / Jason Morris) — ⌀ = 3.78 (K4 parked)
 
 Source: `github.com/Lexpedite/blawx` (gh API: license **MIT**, 158★, created 2020-01,
 **last push 2024-11-01**, not archived; languages HTML/JS/Python); `Lexpedite/blawx_mcp`
@@ -313,7 +375,7 @@ lesson), which alone rules out a dependency. **Value retained:** a reference for
 Control guardrail. **Feeds:** #8 (rules spec — as an authoring/elicitation pattern, like
 Catala), **not** a dependency.
 
-#### #21 OpenFisca (digital common; FR-government origin) — ⌀ = 3.44 (K4 parked)
+##### #21 OpenFisca (digital common; FR-government origin) — ⌀ = 3.44 (K4 parked)
 
 Source: `github.com/openfisca/openfisca-core` (gh API: license **AGPL-3.0**, 249★, created
 2013-12, **last push 2026-10-23** — active; Python); country packages active
@@ -362,9 +424,9 @@ model** (`values` per date + `metadata.reference`) is a concrete reference for
 for determinism. **Feeds:** #8 (parameter handling + temporal values), **not** a dependency
 (AGPL + engine-bound logic).
 
-### Assessed but not scored (different problem class)
+#### Assessed but not scored (different problem class)
 
-#### #16 GEMARA (OpenSSF) — assessed, not scored
+##### #16 GEMARA (OpenSSF) — assessed, not scored
 
 Source: `gemaraproj/gemara` (README, metadata), `gemara.openssf.org/model`, issue #16.
 
@@ -406,7 +468,7 @@ OSCAL** (consume O4R/OSCAL catalogs downstream). The only known connector,
 `gemara2oscal`, is **archived and one-directional (GEMARA→OSCAL)**; OSCAL→GEMARA
 readability is **not yet verified** and is an open point for the #26 interop exploration.
 
-#### #17 ComplyTime (complyctl) — assessed, not scored (tooling, not a format)
+##### #17 ComplyTime (complyctl) — assessed, not scored (tooling, not a format)
 
 Source: `complytime/complyctl` (README, metadata), `complytime.dev`, issue #17.
 
@@ -437,7 +499,7 @@ L4 assessment runtime/backend for a consuming assessment agent; **documented in 
 tooling landscape (ADR-015)**, feeds #26/#27 and the consumer side. **Non-goal:** O4R builds
 neither the scan runtime nor the result processing. Full tool entry belongs in ADR-015 (PR #47).
 
-#### #18 OECD Law-as-Code (reference framework) — assessed, not scored (positioning, the "why")
+##### #18 OECD Law-as-Code (reference framework) — assessed, not scored (positioning, the "why")
 
 Source: OECD consultation 2026 "Towards a shared reference framework for law as code"
 (oecd.org); OECD-OPSI "Cracking the Code" / Rules as Code (oecd-opsi.org); issue #18.
@@ -468,7 +530,7 @@ reference frame and vocabulary (Law as Code vs. Rules as Code) that underpins O4
 **Non-goal:** nothing to adopt as an artifact or tool.
 *(Follow-up: reflect the OECD reference in `motivation.md`.)*
 
-#### #22 EASA AMC / AltMoC (means-of-compliance construct) — assessed, not scored
+##### #22 EASA AMC / AltMoC (means-of-compliance construct) — assessed, not scored
 
 Source: EASA "Acceptable Means of Compliance (AMC) and Alternative Means of Compliance
 (AltMoC)" (document library); EASA FAQ 19117 (status of IR / AMC / CS / AltMoC / GM);
@@ -512,7 +574,7 @@ Catala elicitation pattern, under the MHC guardrail. **Feeds:** **#10** (AMC/Alt
 in L2/L4), **#8** (rules spec — obligation typing) and **#26** (Railway Assessment Profile —
 presumption/AltMoC paths). **Non-goal:** nothing to adopt as a format or tool.
 
-## Review outcome (#13 — synthesis over all nine analyses)
+### Review outcome (#13 — synthesis over all nine analyses)
 
 **Bottom line: build the L2 rules format, do not adopt one — but reuse named parts of
 several candidates for specific layers.** No candidate is adoptable *as the L2 rules
@@ -526,7 +588,7 @@ format** and draws **concepts/parts** from the candidates.
 **But "not the L2 format" ≠ "not relevant".** The framework is MECE-decomposed into layers,
 and the analyses show the right building block per part:
 
-### Explicit verdict per candidate (adopt / reuse-partial / reference-only / reject)
+#### Explicit verdict per candidate (adopt / reuse-partial / reference-only / reject)
 
 | Candidate | ⌀ | As L2 format | Concretely for which part/layer | Verdict |
 |-----------|:--:|--------------|----------------------------------|---------|
@@ -540,7 +602,7 @@ and the analyses show the right building block per part:
 | OECD Law-as-Code (#18) | n/a | n/a | **positioning / the "why"** (Law-as-Code vs. Rules-as-Code vocabulary) | reference (positioning) → motivation.md / ADR-005 |
 | EASA AMC / AltMoC (#22) | n/a | n/a | **L4 Assessment semantics (primary) + L2 obligation:** AMC = the regulator-issued solution that makes you **compliant by default** (presumption of compliance); AltMoC = self-chosen path, presumption lost, **demonstrate + prior approval**; plus binding/non-binding obligation typing | **adopt-semantics** → #26/#10/#8 |
 
-### Consequences fed back into layer stories
+#### Consequences fed back into layer stories
 - **#8 (Rules Layer spec):** own OSCAL-native L2 format; reuse OpenFisca's date-versioned
   parameter pattern; Catala/Blawx as elicitation + explainability patterns; adopt EASA
   obligation typing (binding/non-binding).
@@ -553,7 +615,7 @@ and the analyses show the right building block per part:
 - **ADR-006:** amend with the RUML equal-footing re-evaluation result (format not adopted;
   process handover stays valid).
 
-### K4 un-parked (decision 2026-10-29)
+#### K4 un-parked (decision 2026-10-29)
 With nine candidates assessed, K4 (schema validatability, CI) is **un-parked**. It was never
 decisive for any scored candidate relative to the dominant axes (K10 cascade, K3 OSCAL,
 K2 verbatim), so un-parking **does not change the ranking**. The **separate format-selection
@@ -562,12 +624,31 @@ schema (CI-validatable by design) — i.e. the own format is expected to score K
 further supports *build over adopt*. No pre-set knock-outs are introduced retroactively; the
 format ADR reads per-criterion grades, not only averages (Goodhart mitigation).
 
-### Next step (separate ADR, not this one)
+#### Next step (separate ADR, not this one)
 The **format-selection + own-L2-format specification** is a separate, later ADR (rules-layer
 spec, #8), plus `docs/reference/ecosystem-positioning.md` (the comparison matrix as a
 standalone reference). This ADR is their traceable evidence base.
 
-## Open points (resolved on completion, 2026-10-29)
+## Consequences
+
+### Consequences as recorded
+
+#### Positive
+- Every candidate analysis is scored against one comparable, weighted grid, so the
+  final decision is traceable (Definition of Done).
+- Format vs. tool are kept on separate axes, preventing a strong format from being
+  disqualified by a tool's licensing (and vice versa).
+- The four relation axes give an explicit completeness check (MECE).
+
+#### Negative / Risks
+- A weighted sum can mask a failed criterion (Goodhart). Mitigation: the final ADR
+  reviews per-criterion grades, not only totals; knock-outs can be added later.
+- Grades carry subjectivity. Mitigation: each criterion has explicit measurement
+  points, and each analysis must cite verbatim evidence for its grade.
+- K4 parked means a candidate's CI-validatability is not yet in the total; the final
+  ADR must re-score once K4 is un-parked.
+
+### Open points (resolved on completion, 2026-10-29)
 
 - **K4 un-parked** — done (see *Review outcome* → K4 un-parked). Carried into the format ADR.
 - **K6/K9 as knock-outs** — decided **no** retroactive knock-outs; the format ADR reads
@@ -577,35 +658,11 @@ standalone reference). This ADR is their traceable evidence base.
   consistently (K10 = 6 for every RaC candidate confirmed the cascade gap is real, not a
   grid artifact).
 
-## Decision
-
-Adopt the **scoring method** (school grades 1–6, lower is better; weights 3/2;
-⌀ = Σ(weight × grade) / Σ(weight); no pre-set knock-outs) and the **criteria K1–K12** above
-(K4 un-parked 2026-10-29, K8 dropped) as the grid for the rules-format candidate analyses
-(#14–#22). **All nine candidates are assessed and the review outcome is recorded** (see
-*Review outcome*): **no candidate is adopted as the L2 format (build, not adopt); named parts
-of EuroSCAL, OpenFisca, EASA, Catala and Blawx are reused per layer.** The **format selection
-and own-format specification remain a separate, later ADR** (#8) for which this ADR is the
-evidence base.
-
-## Consequences
-
-### Positive
-- Every candidate analysis is scored against one comparable, weighted grid, so the
-  final decision is traceable (Definition of Done).
-- Format vs. tool are kept on separate axes, preventing a strong format from being
-  disqualified by a tool's licensing (and vice versa).
-- The four relation axes give an explicit completeness check (MECE).
-
-### Negative / Risks
-- A weighted sum can mask a failed criterion (Goodhart). Mitigation: the final ADR
-  reviews per-criterion grades, not only totals; knock-outs can be added later.
-- Grades carry subjectivity. Mitigation: each criterion has explicit measurement
-  points, and each analysis must cite verbatim evidence for its grade.
-- K4 parked means a candidate's CI-validatability is not yet in the total; the final
-  ADR must re-score once K4 is un-parked.
+**Review trigger.** Rulemapping is published as an OSI-licensed open standard (re-score the affected criteria), or a new candidate format appears that is OSCAL-native.
 
 ## References
+
+### Sources
 
 - [ADR-012: Canonical Serialization](./ADR-012-canonical-serialization.md) (YAML canonical)
 - [ADR-014: Rules-Layer Placement](./ADR-014-rules-layer-placement.md) (separate linked artifact, version coupling)
@@ -614,3 +671,13 @@ evidence base.
 - [cascade-as-profiles.md](../reference/cascade-as-profiles.md) §6 (mapping collection)
 - OpenRail open-sourcing practice (OSI-approved license requirement)
 - Candidate analysis issues: #14–#22; Rules Layer spec issue #8
+
+## Scope note (as recorded)
+
+> **Scope of this ADR.** It defines the **evaluation grid and scoring method** and records
+> the **completed analyses** of candidate rules-layer formats (#14–#22). It is now
+> **Accepted**: the grid is fixed, all nine candidates are assessed, K4 is un-parked, and the
+> **review outcome** is recorded below (see *Review outcome*). It remains **not** the final
+> format decision — per the separation agreed with the owner, the **format selection and the
+> own-format specification are a separate, later ADR** (rules-layer spec, #8). This ADR is the
+> traceable evidence base that decision will cite.
