@@ -41,6 +41,9 @@ TARGET_RE = re.compile(
     r"^(?P<path>(?:[A-Za-z][A-Za-z0-9-]*/)*)(?P<kind>prop|part)\["
     + re.escape(NIST_NS_TEST) + r"\]/@name$")
 GENERIC_PROP_TARGET = f".[{NIST_NS_TEST}]/@name"
+# `.//part[...]/@name`: a list for every descendant. Its names also hold for the direct children,
+# so they are added to the direct list; the deeper levels stay not covered (ADR-023 D6, result).
+DESCENDANT_RE = re.compile(r"^\.//(?P<kind>prop|part)\[" + re.escape(NIST_NS_TEST) + r"\]/@name$")
 CONSTRAINT_TAGS = ("allowed-values", "matches", "expect", "has-cardinality", "is-unique", "index", "index-has-key")
 
 
@@ -138,6 +141,14 @@ def extract(manifest: dict, modules_dir: Path) -> dict:
                     if target == GENERIC_PROP_TARGET:
                         generic.append({**base, "kind": "prop", "names": names})
                         name_lists_read += 1
+                        continue
+                    descendant = DESCENDANT_RE.match(target)
+                    if descendant is not None:
+                        lists.append({**base, "kind": descendant.group("kind"), "path": [], "names": names})
+                        name_lists_read += 1
+                        not_covered.append({**base, "target": target,
+                                            "reason": "descendant path: applied to the direct children only; "
+                                                      "deeper levels are not checked"})
                         continue
                     match = TARGET_RE.match(target)
                     if match is None:

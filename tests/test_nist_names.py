@@ -144,15 +144,25 @@ def test_a_part_name_outside_the_list_is_found(table):
     assert len(findings) == 1 and "part name 'assessment-criteria'" in findings[0]
 
 
-def test_where_nist_states_no_list_nothing_is_checked(table):
+def test_a_prop_without_a_list_of_its_own_is_held_to_the_generic_list(table):
+    """A role has no list of its own; `oscal-cli` allows `marking` only (ADR-023, cross-check)."""
+    def catalog(name):
+        return {"catalog": {"uuid": "u", "metadata": {"title": "t", "roles": [
+            {"id": "r", "title": "R", "props": [{"name": name, "value": "v"}]}]}}}
+    assert nist_names.check(catalog("marking"), table) == []
+    findings = nist_names.check(catalog("anything"), table)
+    assert len(findings) == 1 and "prop name 'anything'" in findings[0] and "role" in findings[0]
+
+
+def test_where_nist_states_no_list_for_a_part_nothing_is_checked(table):
     data = {"mapping-collection": {"uuid": "u", "metadata": {"title": "t"},
-                                   "mappings": [{"uuid": "m", "props": [{"name": "anything", "value": "v"}]}]}}
+                                   "mappings": [{"uuid": "m", "parts": [{"name": "anything", "prose": "p"}]}]}}
     assert nist_names.check(data, table) == []
 
 
 def test_the_scope_statement_names_what_is_not_checked(table):
     text = nist_names.scope_statement(table)
-    assert text.startswith("checked: 28 closed name lists") and "not checked" in text and "340" in text
+    assert text.startswith("checked: 29 closed name lists") and "not checked" in text and "340" in text
 
 
 def _write(tmp_path: Path, data: dict) -> Path:
@@ -187,3 +197,11 @@ def test_an_oscal4rail_native_root_is_skipped(tmp_path):
     rule_set = REPO / "examples" / "rules" / "example-rules.yaml"
     result = validate.validate_file(rule_set, strict=True, names=True)
     assert result["nist_names"]["status"] == "skipped"
+
+
+def test_a_name_of_a_descendant_list_holds_for_the_direct_parts_too(table):
+    """`oscal-control-statement-part-name` targets `.//part`; its names hold for the direct parts
+    of a control as well, so `assessment-objective` is no finding there (ADR-023 D6, result)."""
+    data = {"catalog": {"uuid": "u", "metadata": {"title": "t"}, "controls": [
+        {"id": "c-1", "title": "C", "parts": [{"name": "assessment-objective", "prose": "p"}]}]}}
+    assert nist_names.check(data, table) == []

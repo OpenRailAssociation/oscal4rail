@@ -495,6 +495,17 @@
       ]
     },
     {
+      "id": "oscal-control-statement-part-name",
+      "module": "oscal_catalog_metaschema_RESOLVED.xml",
+      "definition": "control",
+      "kind": "part",
+      "path": [],
+      "names": [
+        "assessment-objective",
+        "objective"
+      ]
+    },
+    {
       "id": "oscal-control-prop-name",
       "module": "oscal_catalog_metaschema_RESOLVED.xml",
       "definition": "control",
@@ -914,7 +925,7 @@
       "module": "oscal_catalog_metaschema_RESOLVED.xml",
       "definition": "control",
       "target": ".//part[has-oscal-namespace('http://csrc.nist.gov/ns/oscal')]/@name",
-      "reason": "target is not a direct prop or part list (predicate or descendant path)"
+      "reason": "descendant path: applied to the direct children only; deeper levels are not checked"
     },
     {
       "id": "oscal-control-statement-part-prop-name",
@@ -969,6 +980,6 @@
       "is-unique": 48,
       "matches": 25
     },
-    "name-lists-enforced": 28
+    "name-lists-enforced": 29
   }
 }

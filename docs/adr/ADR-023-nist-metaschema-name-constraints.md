@@ -71,11 +71,19 @@ project depend on a runtime.
 > - A synthetic catalog with one unknown name in each of ten contexts: the extractor finds 9 of the
 >   11 name findings of the processor, at the same location and with the same name. Not found: the
 >   name of a sub-part below a part (one of the 13 constraints stated as not covered) and a prop of a
->   `role` (the generic constraint of the metaschema allows `marking` only). The second is not
->   explained; it is not among the 13 stated as not covered. **Not verified** whether it is a gap of
->   the extractor.
-> - For the parts of a control the processor lists `assessment-objective` and `objective` in addition;
->   the extractor does not. Probably a difference between OSCAL 1.2.1 and 1.2.3; **not verified**.
+>   `role`. The second was a gap of the check: a prop without a list of its own was not checked at
+>   all, while the processor holds it to the generic list of the property assembly (`marking`). Fixed
+>   the same day: such a prop is held to the generic list. This also applies to the props of a change
+>   report (`mapping-collection`), which now carry the OSCAL4Rail namespaces (ADR-024 D2).
+> - For the parts of a control the processor lists `assessment-objective` and `objective` in addition.
+>   Not a version difference (the list is the same in 1.2.1 and 1.2.3): they come from
+>   `oscal-control-statement-part-name`, whose target `.//part` covers every descendant and was not
+>   covered. Its names also hold for the direct parts, so the extractor now adds them to the direct
+>   list (29 lists instead of 28); the deeper levels stay not covered. Without the fix, a control part
+>   named `assessment-objective` was a false finding, which contradicted the combination rule
+>   ("never invent one").
+> - After both fixes the synthetic file agrees on ten of eleven findings; the remaining one is the
+>   sub-part, a stated gap.
 
 **D7. The framework checks its own artifacts, and their names live under the OSCAL4Rail `ns`.**
 The check runs in the CI gate and in `tests/test_versioned_artifacts.py` for every versioned

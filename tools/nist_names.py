@@ -9,10 +9,11 @@ or the NIST namespace must carry a name that an applicable NIST list allows.
 Scope, stated in every report: only these closed name lists are checked. The other metaschema
 constraints, and the name constraints with a complex target, are not evaluated here.
 
-Combination rule (not verified against a conforming processor, ADR-023 C2): where several lists
-apply to the same props (the list of the assembly, the list a parent states for it, and the
-generic list of the property assembly), a name is allowed if any of them allows it. This can only
-miss a violation, never invent one.
+Combination rule: where several lists apply to the same props (the list of the assembly, the list
+a parent states for it, and the generic list of the property assembly), a name is allowed if any
+of them allows it. A prop without a list of its own is held to the generic list. Checked once
+against `oscal-cli` (ADR-023 D6, result); the combination itself is not verified further, and it can
+only miss a violation, never invent one.
 
 Dependencies: Python 3.10+ standard library only.
 """
@@ -43,8 +44,10 @@ def scope_statement(table: dict) -> str:
 
 
 def _allowed(table: dict, definitions: set[str], kind: str, extra: dict) -> set[str] | None:
-    """The union of the names allowed for `kind` of an object of these definitions, or None
-    if NIST states no list for them (nothing is checked then)."""
+    """The union of the names allowed for `kind` of an object of these definitions. For a prop
+    without a list of its own this is the generic list of the property assembly (`marking`), as
+    `oscal-cli` applies it (ADR-023, result of the cross-check). For a part without a list it is
+    None: NIST states no generic list for parts, so nothing is checked."""
     names: set[str] = set()
     found = False
     for entry in table["lists"]:
@@ -53,12 +56,11 @@ def _allowed(table: dict, definitions: set[str], kind: str, extra: dict) -> set[
             found = True
     names.update(extra.get(kind, ()))
     found = found or bool(extra.get(kind))
-    if not found:
-        return None
     if kind == "prop":
         for entry in table["generic"]:
             names.update(entry["names"])
-    return names
+        return names
+    return names if found else None
 
 
 def _child_by_path(obj: dict, path: list[str]):
