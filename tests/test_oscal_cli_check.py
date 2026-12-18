@@ -96,7 +96,7 @@ def test_a_registry_entry_needs_all_fields_and_a_nist_model(tmp_path, change, me
         occ.load_registry(path)
 
 
-# --- validate: known, unknown, stale, warning ------------------------------------------
+# --- validate: known, unknown, unused, warning ------------------------------------------
 
 def test_a_registered_finding_is_known_and_does_not_fail(tmp_path, monkeypatch):
     fake_validate(monkeypatch, ERROR_LINE)
@@ -122,10 +122,10 @@ def test_a_registration_covers_only_its_own_constraint(tmp_path, monkeypatch):
     assert code == 1
 
 
-def test_a_registered_entry_that_no_longer_matches_is_stale_and_fails(tmp_path, monkeypatch):
+def test_a_registered_entry_that_no_longer_matches_is_unused_and_fails(tmp_path, monkeypatch):
     fake_validate(monkeypatch, valid=True)
     code, text = validate([write_model(tmp_path)], [entry()])
-    assert code == 1 and "STALE" in text
+    assert code == 1 and "UNUSED" in text
 
 
 def test_a_warning_is_printed_and_counted_but_does_not_fail(tmp_path, monkeypatch):

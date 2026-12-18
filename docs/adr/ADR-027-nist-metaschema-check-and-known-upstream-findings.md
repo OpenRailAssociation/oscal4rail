@@ -9,7 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 |---|---|
 | **ADR number** | 027 |
 | **Status** | Accepted |
-| **Summary of the decision** | CI checks every artifact that is a NIST OSCAL model with the NIST `oscal-cli` against the metaschema constraints and runs a YAML, JSON, XML roundtrip. A finding that is a defect of the NIST metaschema is registered in `docs/upstream-findings.yaml`; a registered finding does not fail the check, an unregistered one does, and a registration that matches nothing fails as stale. A warning is shown and does not fail. The roundtrip accepts three documented normalizations and nothing else. The decision does not cover formats that are not NIST models, and it does not change the modelling of decision records (ADR-021 D6). |
+| **Summary of the decision** | CI checks every artifact that is a NIST OSCAL model with the NIST `oscal-cli` against the metaschema constraints and runs a YAML, JSON, XML roundtrip. A finding that is a defect of the NIST metaschema is registered in `docs/upstream-findings.yaml`; a registered finding does not fail the check, an unregistered one does, and a registration that matches nothing fails as unused. A warning is shown and does not fail. The roundtrip accepts three documented normalizations and nothing else. The decision does not cover formats that are not NIST models, and it does not change the modelling of decision records (ADR-021 D6). |
 | **Relations** | refines [ADR-012](./ADR-012-canonical-serialization.md) |
 | **Affected** | `tools/oscal_cli_check.py`, `docs/upstream-findings.yaml`, `.github/workflows/ci.yml`, `docs/arc42.md` (TD-3) |
 | **Deciders** | Jens Grote |
@@ -34,7 +34,7 @@ constraint of OSCAL4Rail cannot be registered. Adding an entry is a maintainer d
 request. Reason: such defects come up again and again (C3); a visible, reviewed register is
 better than an exclusion buried in a script, and it records why.
 
-**D3. A registration that matches no finding fails as stale.** Reason: an exception must end when
+**D3. A registration that matches no finding fails as unused.** Reason: an exception must end when
 upstream is fixed or the pinned version changes; otherwise it would hide a later, real finding.
 
 **D4. A warning is shown and counted, and does not fail.** `ERROR` and `FATAL` fail. Reason: NIST
@@ -102,7 +102,7 @@ We make this decision in order to
 
 | Alternative | Advantages | Disadvantages | Assessment |
 |---|---|---|---|
-| **A. Registry with stale check (chosen)** | exception is visible, reasoned, reviewed; ends by itself | one more file | chosen |
+| **A. Registry with unused check (chosen)** | exception is visible, reasoned, reviewed; ends by itself | one more file | chosen |
 | B. Filter the constraint id in the script | no extra file | hidden, no reason, never removed | rejected |
 | C. Exclude the model from the check | simple | loses every other check of the model (here: the assessment layer) | rejected |
 | D. No `oscal-cli` gate | no effort | the constraints stay unchecked | rejected |
@@ -113,7 +113,7 @@ We make this decision in order to
 - TD-3 (roundtrip not verified) is resolved by the CI job; the roundtrip result is the finding of D5.
 - The CI job needs Java and downloads `oscal-cli` with a SHA-256 check. The job runs on GitHub only.
 - A registered entry is removed as soon as upstream fixes the constraint, because the check fails
-  as stale.
+  as unused.
 - XML produced by `oscal-cli` is documented as not verbatim.
 - **Review trigger:** a new `oscal-cli` that binds OSCAL 1.2.3, or an upstream fix of #2291.
 

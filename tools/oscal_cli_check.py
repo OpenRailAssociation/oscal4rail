@@ -9,7 +9,7 @@ artifacts that are NIST OSCAL models and adds two things the CLI does not provid
 1. **Known upstream findings.** A finding that is a defect of the NIST metaschema itself is
    registered in `docs/upstream-findings.yaml` (constraint id, models, upstream issue, reason).
    A registered finding is reported as `known` and does not fail the check. Everything else
-   fails. A registered entry that no longer occurs fails as `stale`, so an exception is
+   fails. A registered entry that no longer matches any finding fails as `unused`, so an exception is
    removed as soon as upstream is fixed or the pinned version changes.
 2. **YAML, JSON, XML roundtrip.** `roundtrip` converts every model YAML -> JSON -> XML -> YAML
    with `oscal-cli convert` and compares the result with the source structurally (ADR-012),
@@ -27,7 +27,7 @@ Usage:
     python3 tools/oscal_cli_check.py [--oscal-cli PATH] roundtrip FILE...
 
 `--oscal-cli` defaults to the environment variable OSCAL_CLI, then to `oscal-cli` on PATH.
-Exit code 0 = no unknown finding; 1 = at least one unknown or stale finding or roundtrip
+Exit code 0 = no unknown finding; 1 = at least one unknown finding, unused registry entry or roundtrip
 difference; 2 = the CLI or the registry cannot be used.
 """
 from __future__ import annotations
@@ -248,16 +248,16 @@ def cmd_validate(cli: str, files: list[Path], registry: list[dict], out=sys.stdo
             failures += 1
         else:
             print(f"ok      {path}", file=out)
-    stale = [(e["constraint"], m) for e in registry for m in e["models"] if (e["constraint"], m) not in used]
-    for constraint, model in stale:
-        print(f"STALE   registry entry {constraint} for {model} matched no finding; remove it "
+    unused = [(e["constraint"], m) for e in registry for m in e["models"] if (e["constraint"], m) not in used]
+    for constraint, model in unused:
+        print(f"UNUSED  registry entry {constraint} for {model} matched no finding; remove it "
               f"(upstream fixed or version changed)", file=out)
     for path in skipped:
         print(f"not checked  {path}  (not a NIST OSCAL model; covered by tools/validate.py)", file=out)
     print(f"summary: {checked} checked, {failures} failed, {warnings} warning(s), "
-          f"{known_count} known upstream finding(s), {len(stale)} stale registry entr(y/ies), "
+          f"{known_count} known upstream finding(s), {len(unused)} unused registry entr(y/ies), "
           f"{len(skipped)} not checked", file=out)
-    return 1 if failures or stale else 0
+    return 1 if failures or unused else 0
 
 
 def cmd_roundtrip(cli: str, files: list[Path], out=sys.stdout) -> int:

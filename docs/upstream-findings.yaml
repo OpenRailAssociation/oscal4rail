@@ -5,7 +5,7 @@
 #
 # A finding of `oscal-cli validate` that is a defect of the NIST metaschema itself, not of an
 # OSCAL4Rail artifact. `tools/oscal_cli_check.py` reports a registered finding as `known` and
-# does not fail on it. An entry that no longer matches any finding fails the check (`STALE`):
+# does not fail on it. An entry that no longer matches any finding fails the check (`UNUSED`):
 # remove it when upstream is fixed or the pinned version changes.
 #
 # An entry names one constraint id and the models it applies to. It never covers a schema
