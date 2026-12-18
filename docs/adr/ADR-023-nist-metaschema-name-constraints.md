@@ -63,6 +63,20 @@ a pull request to pass, and its absence is no gap in the gate. Reason: the extra
 with a conforming processor is not verified (C2); the run closes that gap without making the
 project depend on a runtime.
 
+> **Result of the one-time check (2026-12-18, [#122](https://github.com/OpenRailAssociation/oscal4rail/issues/122)).**
+> Run with `oscal-cli` 3.2.0, which binds OSCAL 1.2.1 while the repository pins 1.2.3
+> ([ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md)).
+> - `catalogs/bs-ki`: 308 name findings in both, at the same locations, with the same names and the
+>   same allowed lists (contexts `metadata` and `control` only).
+> - A synthetic catalog with one unknown name in each of ten contexts: the extractor finds 9 of the
+>   11 name findings of the processor, at the same location and with the same name. Not found: the
+>   name of a sub-part below a part (one of the 13 constraints stated as not covered) and a prop of a
+>   `role` (the generic constraint of the metaschema allows `marking` only). The second is not
+>   explained; it is not among the 13 stated as not covered. **Not verified** whether it is a gap of
+>   the extractor.
+> - For the parts of a control the processor lists `assessment-objective` and `objective` in addition;
+>   the extractor does not. Probably a difference between OSCAL 1.2.1 and 1.2.3; **not verified**.
+
 **D7. The framework checks its own artifacts, and their names live under the OSCAL4Rail `ns`.**
 The check runs in the CI gate and in `tests/test_versioned_artifacts.py` for every versioned
 catalog and example except `catalogs/bs-ki`. The props and part names of the framework that NIST
