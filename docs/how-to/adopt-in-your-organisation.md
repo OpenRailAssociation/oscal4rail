@@ -174,6 +174,16 @@ branch, validate without `--draft`, so that a published version without its appr
 git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
 ```
 
+**Who reviews before a version is published is your decision.** The framework works with or
+without a required review on your forge: it records the owner's approval in the artifact and
+checks its form, and it depends on no forge feature
+([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md) D3, D8). We recommend that the
+owner of a requirement also reviews its publication: name the governance owners as code
+owners of their catalogs (for example in `CODEOWNERS`) and require their review before a
+merge. The person who is responsible for the requirement then sees every change before it is
+published, also when an assistant prepared it (human in the lead). Whether, and how, your
+organisation does this is part of its governance process.
+
 ## 6. Connect the consumers
 
 The merged state of `main` is the published state. Everything else reads from it:

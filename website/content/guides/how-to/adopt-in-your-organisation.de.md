@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail in Ihrer Organisation einführen"
 weight: 5
 o4rlinkbase: docs/how-to/adopt-in-your-organisation.md
 o4rtranslationof: docs/how-to/adopt-in-your-organisation.md
-o4rsourcesha256: dd125a3ce49b57542c991b28d09285d31d4ee2ae678374b59a84e029a5108745
+o4rsourcesha256: 54cc00f4e3b8d1d04a891eafb205c8fde83d5832c5e2a321da0abd0ea97ea7c4
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -180,6 +180,16 @@ Branch validieren Sie ohne `--draft`, damit eine veröffentlichte Version ohne F
 ```bash
 git ls-files -z -- 'catalogs/*.yaml' 'profiles/*.yaml' | xargs -0 "$PY" "$O4R/validate.py" --strict --report none
 ```
+
+**Wer vor der Veröffentlichung einer Version prüft, entscheiden Sie.** Das Framework
+funktioniert mit und ohne Pflicht-Review in Ihrer Forge: Es hält die Freigabe des Owners im
+Artefakt fest, prüft ihre Form und hängt von keiner Funktion der Forge ab
+([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md) D3, D8). Wir empfehlen, dass der
+Owner einer Vorgabe auch ihre Veröffentlichung prüft: Benennen Sie die Governance-Owner als
+Code Owner ihrer Kataloge (zum Beispiel in `CODEOWNERS`) und verlangen Sie ihr Review vor
+einem Merge. Wer die Vorgabe verantwortet, sieht dann jede Änderung vor der Veröffentlichung,
+auch wenn ein Assistent sie vorbereitet hat (Human in the Lead). Ob und wie Ihre Organisation
+das umsetzt, ist Teil ihres Governance-Prozesses.
 
 ## 6. Die Consumer anbinden {#6-connect-the-consumers}
 
