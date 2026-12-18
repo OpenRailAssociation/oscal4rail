@@ -245,9 +245,15 @@ and for adopting organisations alike. The scope statement avoids implying more v
 is done.
 
 **Harder or riskier.** The extractor is code the project maintains and must keep in step with
-the metaschema syntax; its agreement with a conforming processor is not verified until D6 has
-been run once. Only one constraint class is covered; the other metaschema constraints stay
-unchecked.
+the metaschema syntax; its agreement with a conforming processor was checked once (D6, result).
+Only one constraint class is covered; the other metaschema constraints stay unchecked.
+
+**No tool adds the `ns` (decided 2026-12-18, #122).** The framework offers no tool that adds the
+OSCAL4Rail `ns` to the props and parts of an adopter's artifact. Such a tool could add it only
+where the check finds a name, and the check does not find every name: the names of parts below a
+part are not covered. An incomplete tool would suggest a complete migration. An adopter adds the
+`ns` by hand, guided by the findings of `--nist-names`, and checks the result completely with
+`oscal-cli` ([ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md)).
 
 **Review trigger.** At every change of the pinned OSCAL version, and as soon as NIST provides an
 official, current way to evaluate the metaschema constraints (D5).
