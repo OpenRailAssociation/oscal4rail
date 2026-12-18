@@ -52,6 +52,9 @@ decision, consequences) in the order of the DB enterprise-architecture decision 
 5. **Consequences**, ending with the review trigger, and **links**.
 
 The sync check reads `Status` and `Relations` from the header table as well as from the
-earlier form (`**Status:** Accepted` lines). ADR-001 to ADR-022 still use the earlier form;
-bringing them to the structure above is tracked in
-[#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131).
+earlier form (`**Status:** Accepted` lines). Every ADR uses the structure above since 2026-12-18
+([#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131)). Where an ADR was brought to this
+structure after its decision, its Pugh matrix is marked as a reconstruction: the scores make the
+reasoning visible and were not the basis of the decision. ADR-001 to ADR-004 keep their original
+record verbatim; the other ADRs were restructured in place, and their earlier form is in the Git
+history. ADR-016 keeps its own weighted grading grid instead of a Pugh matrix.

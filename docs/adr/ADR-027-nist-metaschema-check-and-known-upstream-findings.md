@@ -99,8 +99,15 @@ We make this decision in order to
 - Regulate what is necessary, not what is possible.
 
 ### Decision criteria
-- Visible exceptions with a reason (3), the exception ends by itself (3), no new dependency (2),
-  effort (2).
+
+| ID | Criterion | Weight | Definition |
+|---|---|---|---|
+| K1 | Visible exceptions with a reason | 3 | every exception to a NIST finding is listed, reviewed and explained |
+| K2 | The exception ends by itself | 3 | an exception that no longer applies is noticed and removed |
+| K3 | Constraints checked | 3 | the NIST metaschema constraints are evaluated at all |
+| K4 | Other checks of a model kept | 2 | one defect does not switch off the rest of a model's checks |
+| K5 | No new dependency | 2 | nothing is added to the framework tools' prerequisites |
+| K6 | Effort | 2 | work to build and maintain |
 
 ## Alternatives
 
@@ -111,6 +118,30 @@ We make this decision in order to
 | C. Exclude the model from the check | simple | loses every other check of the model (here: the assessment layer) | rejected |
 | D. Offer no way to check | no effort | an organisation has to build the check itself; the constraints often stay unchecked | rejected |
 | E. Fix upstream first | clean | not in our hands, not in time | not an alternative, but D2 is the way to follow it |
+
+### Pugh matrix
+
+Datum: **B**, filtering the constraint id in the script, the simplest solution that would work. `+`
+better, `S` same, `-` worse than the datum; the weighted sum is the sum of the weights of the `+`
+minus the sum of the weights of the `-`.
+
+| Criterion | Weight | B (datum) | A | C | D |
+|---|---|---|---|---|---|
+| K1 Visible exceptions with a reason | 3 | S | + | S | S |
+| K2 The exception ends by itself | 3 | S | + | S | S |
+| K3 Constraints checked | 3 | S | S | S | - |
+| K4 Other checks of a model kept | 2 | S | S | - | S |
+| K5 No new dependency | 2 | S | S | S | S |
+| K6 Effort | 2 | S | - | + | + |
+| **Weighted sum** | | **0** | **+4** | **0** | **-1** |
+
+Reading and limits:
+
+- The scores were assigned on 2026-12-18, after the decision, to make its reasoning visible. The
+  decider reviews them.
+- **Sensitivity.** With K6 weighted 3, A reaches +3 and D 0; A stays first. K5 is `S` everywhere
+  because `oscal-cli` is not a prerequisite of the framework tools (D1).
+- E is not scored: it is not in the project's hands.
 
 ## Consequences
 
