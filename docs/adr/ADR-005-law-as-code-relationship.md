@@ -1,10 +1,139 @@
 # ADR-005: Relationship to Law-as-Code Initiatives
 
-**Status:** Accepted
+| Field | Entry |
+|---|---|
+| **ADR number** | 005 |
+| **Status** | Accepted |
+| **Summary of the decision** | OSCAL4Rail positions itself as a sectoral Law-as-Code implementation for the railway domain. It complements the SPRIND Law-as-Code initiative and the Rulemapping methodology instead of competing with them: OSCAL4Rail models the requirements of the railway cascade, Law-as-Code provides the institutional framework for official publication. Rulemapping is not the format of the rules layer (amendment of 2026-11-05, ADR-016); it remains a possible input from the legislator's side. |
+| **Affected** | Positioning and communication of the framework; the upstream of the regulatory cascade; no format, schema or tool |
+| **Deciders** | Jens Grote, Simon Freihart |
+| **Date** | 2026-06-25; addendum 2026-09-29; amended 2026-11-05 |
+| **Last review and reviewer** | n/a (restructured 2026-12-18, #131; the earlier form is in the Git history; the alternatives and the Pugh matrix are a reconstruction for the deciders to review) |
+| **Issue** | [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) |
 
-**Date:** 2026-06-25
+## Decision and rationale
 
-**Deciders:** Jens Grote, Simon Freihart
+**D1. OSCAL4Rail is a sectoral Law-as-Code implementation for the railway domain.** It addresses the
+same problem as Law-as-Code, making regulations machine-readable, but bottom-up and domain-specific
+rather than top-down and generic (C1, C3). Reason: the railway cascade needs a format now, and it
+cannot wait for a national legal code format.
+
+**D2. It complements Law-as-Code; it does not compete.** OSCAL4Rail models requirements (what must be
+fulfilled, by whom, how binding); Law-as-Code provides the political and institutional framework for
+official publication. Reason: the two serve different audiences and stages (C2); competing would cut
+OSCAL4Rail off from the future official upstream.
+
+**D3. Rulemapping is a possible input, not the format of the rules layer.** The original decision
+listed Rulemapping as the methodology for decision logic. Since the amendment of 2026-11-05,
+[ADR-016](./ADR-016-rules-format-decision-criteria.md) decides that the framework builds its own
+rules format; a Rulemap *could* feed as input into a catalog (process handover). The rules layer is
+specified in [ADR-018](./ADR-018-rules-format-oscal-native.md).
+
+**D4. OSCAL4Rail works independently of the timelines of these initiatives.** Reason: a dependency on
+external timelines is a risk the decision accepts only as monitoring and participation (C4).
+
+**Not decided here:** the identifier scheme of a future legal code (URN:LEX or similar); whether
+SPRIND's format can produce or consume OSCAL catalogs. Both are open interfaces (C5).
+
+## Context and problem
+
+- **C1.** SPRIND has launched the strategic initiative "Law as Code" with the goal of making all
+  German legislation machine-readable and executable by 2028, with five foundational elements (legal
+  code format, open-source editing tools, AI-powered translation processes, central repository,
+  training) (original context, below).
+- **C2.** The Rulemapping Group provides a methodology for translating legal text into visual decision
+  trees (original context).
+- **C3.** Railway operations are governed by a deep regulatory cascade, from EU level (TSIs, ERA
+  regulations) through national law and industry standards to company guidelines (original context).
+- **C4.** The timelines of the initiatives are not in the project's hands (original consequences).
+- **C5.** Open interfaces named in the original record: format compatibility, mapping of the
+  regulatory hierarchy, identifier scheme, applicability versus decision logic.
+- **C6.** EUROSCAL ("The EU Friends of OSCAL") is an EU community around OSCAL for the automated
+  cybersecurity certification of cloud services (addendum of 2026-09-29).
+
+## Purpose
+
+We make this decision in order to
+
+- place OSCAL4Rail in the Law-as-Code ecosystem without depending on it,
+- keep a future official, machine-readable upstream usable as the top of the cascade,
+- state clearly what OSCAL4Rail does and what it leaves to others.
+
+## Constraints and decision criteria
+
+### Constraints
+
+- The framework must work on its own today; the initiatives publish on their own timelines.
+- Framework ≠ Content ([ADR-007](./ADR-007-tooling-foundation.md)): positioning does not change any
+  format.
+
+### Decision criteria
+
+| ID | Criterion | Weight | Definition |
+|---|---|---|---|
+| K1 | Independent of external timelines | 3 | the framework is usable without the initiatives delivering |
+| K2 | Open to an official upstream | 3 | a future machine-readable legal code can become the top of the cascade |
+| K3 | Railway focus kept | 2 | the cascade and the railway needs stay the centre |
+| K4 | Legitimacy and ecosystem | 2 | the framework is recognised and connected |
+| K5 | Effort | 1 | work to keep the relationship |
+
+## Alternatives
+
+| Alternative | Advantages | Disadvantages | Assessment |
+|---|---|---|---|
+| **A. Complement Law-as-Code (sectoral implementation)** | open to the official upstream; legitimacy; independent | effort to monitor and participate | **chosen** |
+| B. Compete with an own generic legal code format | full control | cut off from the official upstream; no legitimacy; not the railway focus | rejected |
+| C. Build on the initiatives as the base | institutional backing | depends on their timelines and formats; loses the railway focus | rejected |
+| D. No relationship (datum) | no effort | no connection to the upstream | the reference of the Pugh matrix |
+
+### Pugh matrix
+
+Datum: **D**, no relationship. `+` better, `S` same, `-` worse than the datum; the weighted sum is the
+sum of the weights of the `+` minus the sum of the weights of the `-`.
+
+| Criterion | Weight | D (datum) | A | B | C |
+|---|---|---|---|---|---|
+| K1 Independent of external timelines | 3 | S | S | S | - |
+| K2 Open to an official upstream | 3 | S | + | - | + |
+| K3 Railway focus kept | 2 | S | S | - | - |
+| K4 Legitimacy and ecosystem | 2 | S | + | - | + |
+| K5 Effort | 1 | S | - | - | S |
+| **Weighted sum** | | **0** | **+4** | **-6** | **0** |
+
+Reading and limits:
+
+- **Reconstruction.** The original record states the positioning and its consequences without
+  comparing alternatives. The alternatives and the scores were assembled on 2026-12-18 to make the
+  reasoning visible; they were not the basis of the decision. The deciders review them.
+- **Sensitivity.** With K1 weighted 1, C reaches +2 and A stays at +4. A stays first.
+
+## Consequences
+
+**Specifications, tools.** None; this is a positioning decision.
+
+**Correction of the original record.** The original table names the editing tools "extract.py,
+validate.py, diff.py". The framework has no extraction tool and no `diff.py`; its tools are
+`validate.py`, `generate_doc.py`, `change.py` and `evaluate.py` ([ADR-002](./ADR-002-deterministic-extraction-without-llm.md),
+[ADR-019](./ADR-019-change-layer-vcs-native.md)).
+
+**Actions.** The original record lists four actions (Phase 0 to Phase 3) and the addendum a fifth. Their
+status is not tracked in this ADR.
+
+**Easier.** A future official legal code can become the authoritative upstream of the cascade.
+
+**Harder or riskier.** The format of a future legal code may diverge from OSCAL (mitigated by
+monitoring and participation).
+
+**Review trigger.** SPRIND publishes a legal code format, or Rulemapping is published as an
+OSI-licensed open standard (ADR-016).
+
+## Links
+
+- [SPRIND](https://www.sprind.org/), [Rulemapping](https://rulemapping.org/), [EUROSCAL](https://euroscal.eu/)
+- [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md), [ADR-016](./ADR-016-rules-format-decision-criteria.md),
+  [ADR-018](./ADR-018-rules-format-oscal-native.md)
+
+## Original record (2026-06-25)
 
 **Context:**
 
@@ -70,8 +199,6 @@ Law-as-Code (SPRIND)          = political initiative, format definition
 3. Pilot Rulemapping methodology on one BS-KI control (Phase 3, Q4 2026)
 4. Engage EBA/ERA through OpenRail channels (Phase 3)
 
----
-
 ## Addendum (2026-09-29): EUROSCAL – EU Friends of OSCAL
 
 Research as part of foundation work (WP0). Completes the ecosystem landscape with an
@@ -105,8 +232,6 @@ alliance partner** for the EU level of the Regulatory Cascade and for the OpenRa
 
 5. Evaluate EUROSCAL/MEDINA/EMERALD as EU ecosystem contact (alliance for EU level of cascade,
    OpenRail incubation visibility).
-
----
 
 ## Amendment (2026-11-05, [ADR-016](./ADR-016-rules-format-decision-criteria.md))
 

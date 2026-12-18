@@ -617,6 +617,7 @@ or Deprecated. Relations between ADRs (amends, supersedes, refines) are stated i
 | TD-6 | Rules-Layer format | – | Resolved | Format selected and specified OSCAL-native ([ADR-016](adr/ADR-016-rules-format-decision-criteria.md) grid, [ADR-018](adr/ADR-018-rules-format-oscal-native.md) spec) |
 | TD-7 | ADR-009/010/011 left in Proposed after their merge | – | Resolved | Accepted: the merge of an ADR accepts it ([docs/adr/README.md](adr/README.md), #131); enforcing the core props of ADR-009 is #125 |
 | TD-8 | Source provenance of a migrated catalog: the provenance props of catalog-format.md §4.1 overlap with the NIST `back-matter` resource (`citation`, `rlinks[].hashes`) and `links[].resource-fragment`; a migration draft cannot be checked against a hash of its source | – | Low | Kept as it is for now ([ADR-026](adr/ADR-026-owner-approval-in-the-artifact.md) D7, #77); revisit when a migration needs a hash check |
+| TD-9 | The fallback of ADR-008 (building the NIST schemas from the metaschema with `make schemas`) is named but not described in a how-to | – | Low | After 1.0: describe the fallback path in a how-to ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md), action 4) |
 
 ---
 
