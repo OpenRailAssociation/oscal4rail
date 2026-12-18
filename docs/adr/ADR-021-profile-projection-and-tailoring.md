@@ -99,6 +99,11 @@ organisation may decide a deviation.
 
 ### D6: The decision record (case B)
 
+> **Note (2026-12-18, [ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md) D8).** `oscal-cli` reports a
+> warning for a resource without `rlink` or `base64`. It is a recommendation; the file is valid. A
+> decision record as a NIST action would remove it but needs roles and parties inside profile B and a
+> breaking change; the effort stands in no relation to the benefit. D6 stays as decided.
+
 A decision record is a `back-matter.resources[]` entry of profile B with the O4R prop
 `o4r-artifact: tailoring-decision`. A resource is used, not a set of metadata props,
 because one record has many fields and a prose rationale: the resource keeps them together

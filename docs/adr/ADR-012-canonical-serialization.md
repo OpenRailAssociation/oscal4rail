@@ -4,7 +4,7 @@
 
 **Status note:** Amended 2026-11-10: the canonical-format rule extended to tool-generated reports — see Decision point 5.
 
-**Relations:** amends [ADR-013](./ADR-013-validator-consolidation.md)
+**Relations:** amends [ADR-013](./ADR-013-validator-consolidation.md); refined-by [ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md)
 
 **Date:** 2026-10-16 (amended 2026-11-10)
 

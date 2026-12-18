@@ -100,6 +100,7 @@ pages:
   adr/ADR-024-oscal4rail-namespace.md: { path: reference/architecture/adr/adr-024, weight: 24 }
   adr/ADR-025-one-lifecycle-pattern-and-core-props.md: { path: reference/architecture/adr/adr-025, weight: 25 }
   adr/ADR-026-owner-approval-in-the-artifact.md: { path: reference/architecture/adr/adr-026, weight: 26 }
+  adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md: { path: reference/architecture/adr/adr-027, weight: 27 }
 
   # reference: examples
   examples/scenarios.md: { path: reference/examples/scenarios, weight: 20, menu: "Use case scenarios (illustrative)" }
