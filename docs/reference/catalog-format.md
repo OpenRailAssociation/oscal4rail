@@ -261,7 +261,9 @@ stays valid NIST OSCAL (ADR-008). Three layers:
 | **Org / variant** | `…/ns/org/<org-id>` | Adopting organization | **The company-/vehicle-series-specific block** — the native “addendum” home: `deviates-from`, `exception-for`, `vehicle-series` |
 
 The mandatory props of §4 and the applicability props of §6 are in the core namespace
-(`…/ns` is `https://oscal4rail.openrailassociation.org/ns`, [ADR-024](../adr/ADR-024-oscal4rail-namespace.md)).
+(`…/ns` is `https://oscal4rail.openrailassociation.org/ns`, [ADR-024](../adr/ADR-024-oscal4rail-namespace.md)). The constraints schema requires the namespace on
+the mandatory props of §4 (`country`, `language`, `source-document`, `cascade-level`, `source-chapter`);
+a prop of that name in another namespace does not satisfy it.
 
 **The organization-specific block.** The `org/<org-id>` layer is where a specific
 undertaking, infrastructure manager, or vendor places its own fields. Per ADR-009:

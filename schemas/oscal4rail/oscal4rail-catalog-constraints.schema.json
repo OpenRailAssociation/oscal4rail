@@ -47,34 +47,38 @@
     },
     "prop-country": {
       "type": "object",
-      "required": ["name", "value"],
+      "required": ["name", "ns", "value"],
       "properties": {
         "name": { "const": "country" },
+        "ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
         "value": { "type": "string", "minLength": 1 }
       }
     },
     "prop-language": {
       "type": "object",
-      "required": ["name", "value"],
+      "required": ["name", "ns", "value"],
       "properties": {
         "name": { "const": "language" },
+        "ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
         "value": { "type": "string", "minLength": 1 }
       }
     },
     "prop-source-document": {
       "type": "object",
-      "required": ["name", "value"],
+      "required": ["name", "ns", "value"],
       "properties": {
         "name": { "const": "source-document" },
+        "ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
         "value": { "type": "string", "minLength": 1 }
       }
     },
     "prop-cascade-level": {
       "description": "Core prop (ADR-025 D6, catalog-format.md §5): the level of the regulatory cascade the catalog belongs to, a value of the cascade-level vocabulary (cascade-as-profiles.md §4). Mandatory; the value is the owner's declaration (ADR-007).",
       "type": "object",
-      "required": ["name", "value"],
+      "required": ["name", "ns", "value"],
       "properties": {
         "name": { "const": "cascade-level" },
+        "ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
         "value": { "enum": ["international", "eu", "national", "agency", "industry", "company", "system"] }
       }
     },
@@ -94,9 +98,10 @@
     },
     "prop-source-chapter": {
       "type": "object",
-      "required": ["name", "value"],
+      "required": ["name", "ns", "value"],
       "properties": {
         "name": { "const": "source-chapter" },
+        "ns": { "const": "https://oscal4rail.openrailassociation.org/ns" },
         "value": { "type": "string", "minLength": 1 }
       }
     },
