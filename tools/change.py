@@ -204,8 +204,11 @@ _LIFECYCLE_CATEGORY = {
 }
 
 
-def _p(name: str, value) -> dict:
-    return {"name": name, "value": str(value)}
+def _p(name: str, value, ns: str = O4R_CHANGE_NS) -> dict:
+    """A prop of the change report. The change vocabulary lives under the change namespace, the
+    core props (`o4r-artifact`, `catalog-version`) under the base namespace (ADR-024 D2): NIST
+    allows only `marking` without an ns on a prop of a mapping (ADR-023)."""
+    return {"name": name, "ns": ns, "value": str(value)}
 
 
 def _catalog_lifecycle(cat: dict) -> str:
@@ -356,16 +359,16 @@ def build_mapping(old_cat, new_cat, old_rs, new_rs, src_label, tgt_label, src_ve
     added = sorted(set(new_ctrls) - set(old_ctrls))
     # the catalog's own lifecycle, recorded on both resources; not derived to the controls (ADR-025 D5, D7)
     old_life, new_life = _catalog_lifecycle(old_cat), _catalog_lifecycle(new_cat)
-    mapping_props = [_p("o4r-artifact", "change-report")]
+    mapping_props = [_p("o4r-artifact", "change-report", O4R_NS)]
     if old_life != new_life and new_life in _LIFECYCLE_CATEGORY:
         mapping_props.append(_p("catalog-change", _LIFECYCLE_CATEGORY[new_life]))
 
     mapping = {
         "uuid": _uuid_for(digest, "mapping"),
         "source-resource": {"type": "catalog", "href": src_label,
-                            "props": [_p("catalog-version", src_ver or "unknown"), _p("lifecycle", old_life)]},
+                            "props": [_p("catalog-version", src_ver or "unknown", O4R_NS), _p("lifecycle", old_life)]},
         "target-resource": {"type": "catalog", "href": tgt_label,
-                            "props": [_p("catalog-version", tgt_ver or "unknown"), _p("lifecycle", new_life)]},
+                            "props": [_p("catalog-version", tgt_ver or "unknown", O4R_NS), _p("lifecycle", new_life)]},
         "props": mapping_props,
         "maps": maps,
     }

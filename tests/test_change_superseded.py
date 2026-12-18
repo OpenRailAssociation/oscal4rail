@@ -12,6 +12,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 import change  # noqa: E402
 import validate  # noqa: E402
+from o4r_common import O4R_CHANGE_NS
 
 RULES = REPO / "examples" / "rules"
 
@@ -50,7 +51,7 @@ def test_superseded_change_carries_replacement_and_validates(tmp_path):
     maps = report["mapping-collection"]["mappings"][0]["maps"]
     superseded = [m for m in maps if m["relationship"] == "superseded"]
     assert [m["sources"][0]["id-ref"] for m in superseded] == ["ex-1.1"]
-    assert {"name": "superseded-by", "value": "ex-1.2"} in superseded[0]["props"]
+    assert {"name": "superseded-by", "ns": O4R_CHANGE_NS, "value": "ex-1.2"} in superseded[0]["props"]
 
     path = tmp_path / "change.yaml"
     path.write_text(yaml.safe_dump(report, sort_keys=False), encoding="utf-8")

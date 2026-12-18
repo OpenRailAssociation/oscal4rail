@@ -301,7 +301,8 @@ agent-readable diff, and it is what L4 re-assessment consumes.
   without changes or with additions only. On each `map` the change **category** rides on
   the native `map/@relationship`, qualified by the OSCAL4Rail change namespace, with values from
   section 4.2. The old/new signal snapshot, `superseded-by`, and the impact chain
-  (section 5) ride on O4R `props`. **An added control** is not a map: it goes in the
+  (section 5) ride on O4R `props`, in the change namespace `…/ns/change`; the props `o4r-artifact` and
+  `catalog-version` in the base namespace ([ADR-024](../adr/ADR-024-oscal4rail-namespace.md) D2). **An added control** is not a map: it goes in the
   mapping's `target-gap-summary` (NIST-native, since a map requires both sides). The
   `source-gap-summary` is not used (ADR-022).
 - **Schema**: `schemas/oscal4rail/oscal4rail-change.schema.json` (Draft 7), **additive

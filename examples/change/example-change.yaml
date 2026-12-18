@@ -19,19 +19,24 @@ mapping-collection:
       href: examples/rules/example-catalog.yaml
       props:
       - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: '1.0'
       - name: lifecycle
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: current
     target-resource:
       type: catalog
       href: examples/change/v1.1/example-catalog.yaml
       props:
       - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
         value: '1.1'
       - name: lifecycle
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: current
     props:
     - name: o4r-artifact
+      ns: https://oscal4rail.openrailassociation.org/ns
       value: change-report
     maps:
     - uuid: ed74359a-8545-5d81-9175-838033aa88ff
@@ -45,12 +50,16 @@ mapping-collection:
         id-ref: ex-1.1
       props:
       - name: dimension
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: content
       - name: changed-field
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: control.applicability
       - name: affected-context
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: stop.bus
       - name: also-changed
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: rule.applies-when
     - uuid: 849351a7-cb64-5e98-a9aa-c1454250840f
       ns: https://oscal4rail.openrailassociation.org/ns/change
@@ -63,14 +72,19 @@ mapping-collection:
         id-ref: ex-1.2
       props:
       - name: dimension
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: strength
       - name: changed-field
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: rule.modality.rank
       - name: rule-id
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: ex-1.2
       - name: old-rank
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: '2'
       - name: new-rank
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: '1'
     - uuid: 30e35675-3a7b-5fa4-99ee-114f6322a8f1
       ns: https://oscal4rail.openrailassociation.org/ns/change
@@ -83,12 +97,16 @@ mapping-collection:
         id-ref: ex-1.3
       props:
       - name: dimension
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: lifecycle
       - name: changed-field
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: control.status
       - name: old-lifecycle
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: current
       - name: new-lifecycle
+        ns: https://oscal4rail.openrailassociation.org/ns/change
         value: withdrawn
     target-gap-summary:
       uuid: c9903fa6-1a52-5c4d-8340-a23809cb78c7
