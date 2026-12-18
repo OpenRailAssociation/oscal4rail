@@ -39,7 +39,7 @@ Railway companies translate legal requirements into internal IT governance (Konz
 OSCAL4Rail makes railway governance **machine-readable, deterministic, and AI-agent-ready** through four layers:
 
 1. **Catalog** — railway profile over [NIST OSCAL Control Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/control/) (Catalog + Profile). Extended with ID conventions, applicability model, multilingual support.
-2. **Rules** — applicability logic using the [Rulemapping](https://rulemapping.org/) format: which controls apply in which context? *Generic layer — reusable beyond railway. Not part of NIST OSCAL.*
+2. **Rules** — applicability logic in an OSCAL-native rules format ([ADR-018](adr/ADR-018-rules-format-oscal-native.md)); the [Rulemapping](https://rulemapping.org/) format was evaluated and not adopted ([ADR-016](adr/ADR-016-rules-format-decision-criteria.md)): which controls apply in which context? *Generic layer — reusable beyond railway. Not part of NIST OSCAL.*
 3. **Change Impact** — structured, machine-readable change notifications when regulations are updated. *Generic layer — reusable beyond railway. Not part of NIST OSCAL.*
 4. **Assessment** — railway profile over [NIST OSCAL Assessment Layer](https://pages.nist.gov/OSCAL/learn/concepts/layer/assessment/) (Assessment Plan, Assessment Results, POA&M). Adds assessment structure that existing governance documents do not yet contain.
 
@@ -170,7 +170,7 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | OSCAL Catalog | Output | YAML | Machine-readable regulation catalog |
 | Change Notification | Output | YAML | OSCAL Mapping (mapping-collection) between versions (ADR-019) |
 | Assessment Results | Output | YAML | Compliance findings per system |
-| NIST JSON Schema | Validation | JSON Schema | Official OSCAL schema v1.2.1 + OSCAL4Rail constraints |
+| NIST JSON Schema | Validation | JSON Schema | Official OSCAL schema, pinned release v1.2.3 ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) + OSCAL4Rail constraints |
 | Git repository | Storage | Git | Version control, cascade hierarchy, diff |
 
 ---
@@ -185,7 +185,7 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 | Schema acquisition | Fetch official release assets + SHA256 verify (`tools/fetch_oscal_schemas.py`); `make schemas` as audit fallback | Minimal, portable, reproducible ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) |
 | Canonical serialization | YAML leading; JSON/XML generated via official OSCAL tools | SSOT, owner/diff readability ([ADR-012](adr/ADR-012-canonical-serialization.md)) |
 | Validation | One consolidated two-pass validator (`tools/validate.py`): NIST base + auto-mapped O4R constraints, report beside the file (MD+YAML) | Single CI pass/fail, coverage gaps observable ([ADR-013](adr/ADR-013-validator-consolidation.md)) |
-| Tooling foundation | compliance-trestle + oscal-deep-diff | Profile Resolution, Validation, Diff out-of-the-box ([ADR-007](adr/ADR-007-tooling-foundation.md)) |
+| Tooling foundation | Lightweight Python core (`tools/*.py`); compliance-trestle as reference ecosystem for profile resolution | Minimal, portable, inspectable; `oscal-deep-diff` is superseded for Layer 3 by the VCS-native change layer ([ADR-007](adr/ADR-007-tooling-foundation.md), [ADR-019](adr/ADR-019-change-layer-vcs-native.md)) |
 | Agent interface | compliance-trestle-mcp (MCP Server) | AI agents can invoke all OSCAL operations via standardized protocol |
 | Cascade model | OSCAL Profile chain (not custom schema) | Each cascade level = one Profile selecting from upstream Catalog |
 | Cross-framework linking | OSCAL Control Mapping (v1.2.0+) | Built-in coverage + gap-summary, solves multilingual |
@@ -260,14 +260,18 @@ Cross-border: A train operating DE↔CH↔AT must comply with all three national
 └─────────────────┘
 ```
 
+> **Note (#79).** The picture shows the tooling options evaluated at Hack4Rail. The framework tools that
+> exist are listed in §5.2 (`tools/*.py`); `oscal-deep-diff`, `trestle-mcp` and `trestle-oscal4rail` are not part
+> of them. The picture is rebuilt in [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85).
+
 ### 5.2 Level 2 – Tooling Components
 
 | Component | Responsibility | Technology | Status |
 |-----------|---------------|-----------|--------|
 | `compliance-trestle` | OSCAL workspace, validation, profile resolution | Python (pip) | ✅ Evaluated |
-| `oscal-deep-diff` | Structural diff between OSCAL documents | Node.js (GitHub) | ✅ Evaluated |
-| `trestle-mcp` | MCP Server for AI agent integration | Python | 🔜 To evaluate |
-| `trestle-oscal4rail` | Railway-specific plugin (cascade, semantic diff, assessment) | Python | 🔜 To build |
+| `oscal-deep-diff` | Structural diff between OSCAL documents | Node.js (GitHub) | Evaluated, not used: Layer 3 is VCS-native ([ADR-019](adr/ADR-019-change-layer-vcs-native.md), `tools/change.py`) |
+| `trestle-mcp` | MCP Server for AI agent integration | Python | Not built, not planned in this repository |
+| `trestle-oscal4rail` | Railway-specific plugin (cascade, semantic diff, assessment) | Python | Not built; the framework tools are `tools/*.py` ([ADR-007](adr/ADR-007-tooling-foundation.md)) |
 | `tools/fetch_oscal_schemas.py` | Fetch pinned NIST schemas as release assets + SHA256 verify ([ADR-008](adr/ADR-008-reproducible-schema-acquisition.md)) | Python | ✅ Exists |
 | `tools/extract_nist_names.py` | Generate the closed NIST name lists (`schemas/nist/name-lists.json`) from the pinned resolved metaschema modules; `--check` fails if the table is outdated ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
 | `tools/nist_names.py` | Check the names of props and parts without an `ns` against those lists (`validate.py --nist-names`) ([ADR-023](adr/ADR-023-nist-metaschema-name-constraints.md)) | Python (stdlib) | ✅ Exists |
@@ -328,12 +332,16 @@ catalog:
 3. Output: catalogs/bs-ki/de/bs-ki-de.yaml  (YAML is canonical, ADR-012)
 4. run: python3 tools/validate.py <file>  →  two-pass (NIST + O4R), report beside file (ADR-013)
 5. git diff  →  shows changed rules at control level
-6. run: oscal-deep-diff --config diff-config.yaml  →  structured change notification
+6. run: python3 tools/change.py <base> <head> <catalog>  →  change report (ADR-019)
 7. git commit -m "feat(bs-ki): update to v2.0"
 8. git tag bs-ki/v2.0
 ```
 
 ### 6.2 Agentic Assessment (primary use case)
+
+> **Illustrative.** The MCP calls below (`trestle.*`) do not exist in this repository. The Layer 4
+> structure is specified in [assessment-format.md](reference/assessment-format.md); the sequence shows
+> the intended flow of an agent.
 
 ```
 Agent receives task: "Assess system X against BS-KI"
@@ -396,12 +404,12 @@ Input: EU TSI Catalog + National Profile
 
 ## 7. Deployment View
 
-### 7.1 Current (Hack4Rail 2026)
+### 7.1 Current (Hack4Rail 2026, historical; rebuilt in [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85))
 
 ```
 Developer machine
 ├── catalogs/bs-ki/de/bs-ki-de.yaml  (OSCAL4Rail Catalog)
-├── schemas/*.json                   (NIST OSCAL v1.2.1 Schemas)
+├── schemas/*.json                   (NIST OSCAL v1.2.3 Schemas)
 ├── tools/validate.py                (multi-model validator)
 └── GitHub repository                (version control + collaboration)
 ```
