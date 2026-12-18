@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: e50339022ff9e41fec0880c82f3b1e7271c0684ce56464b77f8e140445fd05db
+o4rsourcesha256: dfa54a56c870780da9ef8f08a2b0a9094fa60fb3677a4715dc2de1f122936e5c
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -162,6 +162,20 @@ result:
 | `o4r_pass.status` | `pass` / `fail` / `skipped` / `not-run` | `skipped` = kein O4R-Schema für dieses Modell; `not-run` = `--strict` nicht gesetzt |
 | `oscal_version.match` | `true` / `false` / `null` | `null` = Artefakt deklariert keine `oscal-version`; `false` wird berichtet, nicht erzwungen |
 | `ok` | `true` / `false` | Gesamtergebnis (bestimmt den Exit-Code) |
+
+## Ein Artefakt auf 0.9 anheben {#upgrading-an-artifact-to-09}
+
+Ein Artefakt, das für eine frühere Version geschrieben wurde, scheitert mit `--strict` aus den
+folgenden Gründen. Jede Änderung ist ein Breaking Change des Formats; der Validator nennt die Stelle.
+
+| Änderung | Was zu tun ist | Referenz |
+|---|---|---|
+| Ein Prop oder Part, dessen Namen NIST für seinen Kontext nicht definiert, hat keinen `ns` | `ns: https://oscal4rail.openrailassociation.org/ns` ergänzen; mit `--strict --nist-names` prüfen | [catalog-format.md](../reference/catalog-format.md) §5, [ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md) |
+| Der Katalog hat kein `cascade-level` | Die Ebene der Kaskade angeben, zu der der Katalog gehört; der Wert ist Sache des Owners | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) D6 |
+| Ein Rule-Set verwendet `active` | Stattdessen den optionalen Regel-`status` verwenden | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) |
+| Ein Change-Report hat kein `lifecycle` | Mit `tools/change.py` neu erzeugen | [change-format.md](../reference/change-format.md) |
+| Eine Version hat keine Freigabe | Die Freigabe als NIST-`approval`-Action erfassen, oder den Entwurf mit `--strict --draft` prüfen | [ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md) |
+| Ein Decision Record von Profile B nennt eine ältere `catalog-version` | Die aktuelle Katalogversion eintragen | [profile-projection.md](../reference/profile-projection.md) |
 
 ## Verwandtes {#related}
 
