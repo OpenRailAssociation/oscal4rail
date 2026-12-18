@@ -161,7 +161,7 @@ change is a breaking change of the format; the validator names the place.
 
 | Change | What to do | Reference |
 |---|---|---|
-| A prop or a part whose name NIST does not define for its context has no `ns` | Add `ns: https://oscal4rail.openrailassociation.org/ns`; check with `--strict --nist-names` | [catalog-format.md](../reference/catalog-format.md) §5, [ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md) |
+| A prop or a part whose name NIST does not define for its context has no `ns` | Add `ns: https://oscal4rail.openrailassociation.org/ns`; check with `--strict --nist-names`, which covers the closed name lists only; the complete check is `oscal-cli` ([ADR-027](../adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md)) | [catalog-format.md](../reference/catalog-format.md) §5, [ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md) |
 | The catalog has no `cascade-level` | Declare the level of the cascade the catalog belongs to; the value is the owner's | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) D6 |
 | A rule-set uses `active` | Use the optional rule `status` instead | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) |
 | A change report has no `lifecycle` | Generate it again with `tools/change.py` | [change-format.md](../reference/change-format.md) |

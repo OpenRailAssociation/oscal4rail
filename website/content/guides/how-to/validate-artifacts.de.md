@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: dfa54a56c870780da9ef8f08a2b0a9094fa60fb3677a4715dc2de1f122936e5c
+o4rsourcesha256: 09c497052ffaa3461fc4e4e4f0b13c3b10042ed81bae5b8b88616d5b270a3000
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -170,7 +170,7 @@ folgenden Gründen. Jede Änderung ist ein Breaking Change des Formats; der Vali
 
 | Änderung | Was zu tun ist | Referenz |
 |---|---|---|
-| Ein Prop oder Part, dessen Namen NIST für seinen Kontext nicht definiert, hat keinen `ns` | `ns: https://oscal4rail.openrailassociation.org/ns` ergänzen; mit `--strict --nist-names` prüfen | [catalog-format.md](../reference/catalog-format.md) §5, [ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md) |
+| Ein Prop oder Part, dessen Namen NIST für seinen Kontext nicht definiert, hat keinen `ns` | `ns: https://oscal4rail.openrailassociation.org/ns` ergänzen; mit `--strict --nist-names` prüfen, das nur die geschlossenen Namenslisten abdeckt; die vollständige Prüfung ist `oscal-cli` ([ADR-027](../adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md)) | [catalog-format.md](../reference/catalog-format.md) §5, [ADR-023](../adr/ADR-023-nist-metaschema-name-constraints.md) |
 | Der Katalog hat kein `cascade-level` | Die Ebene der Kaskade angeben, zu der der Katalog gehört; der Wert ist Sache des Owners | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) D6 |
 | Ein Rule-Set verwendet `active` | Stattdessen den optionalen Regel-`status` verwenden | [ADR-025](../adr/ADR-025-one-lifecycle-pattern-and-core-props.md) |
 | Ein Change-Report hat kein `lifecycle` | Mit `tools/change.py` neu erzeugen | [change-format.md](../reference/change-format.md) |

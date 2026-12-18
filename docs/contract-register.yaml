@@ -158,7 +158,7 @@ contract-register:
     remarks: Checked only with the opt-in flag --nist-names (CI gate and test_versioned_artifacts
       run it for every versioned catalog and example except catalogs/bs-ki). Only the closed name
       lists of the NIST metaschema are covered (28 of 340 constraints, ADR-023 D4); where NIST states
-      no list, nothing is checked. Agreement with a conforming NIST processor was checked once on 2026-12-18 and is identical on catalogs/bs-ki (308 of 308) and on nine of eleven findings of a synthetic file; the two differences are stated in ADR-023 D6.
+      no list, nothing is checked. Agreement with a conforming NIST processor was checked once on 2026-12-18 and is identical on catalogs/bs-ki (308 of 308) and on nine of eleven findings of a synthetic file; the two differences are stated in ADR-023 D6. Known gaps are the names of sub-parts (13 constraints), the props of a role (not explained) and the allowed lists of 1.2.3 against 1.2.1; the complete check of names is oscal-cli (ADR-027). No tool adds the ns for an adopter, because it could not find every name that needs one.
   - id: CAT-19
     source: docs/reference/catalog-format.md
     clause: An `alternate` link MUST point to an existing catalog that declares a language other than that of the catalog carrying the link.
