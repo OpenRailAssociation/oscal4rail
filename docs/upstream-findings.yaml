@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# Known upstream findings (ADR-027).
+#
+# A finding of `oscal-cli validate` that is a defect of the NIST metaschema itself, not of an
+# OSCAL4Rail artifact. `tools/oscal_cli_check.py` reports a registered finding as `known` and
+# does not fail on it. An entry that no longer matches any finding fails the check (`STALE`):
+# remove it when upstream is fixed or the pinned version changes.
+#
+# An entry names one constraint id and the models it applies to. It never covers a schema
+# error, and never a constraint of OSCAL4Rail. Adding an entry is a maintainer decision made
+# in a pull request.
+#
+# `oscal-cli` 3.2.0 binds OSCAL 1.2.1, the repository pins 1.2.3 (ADR-008); the check rests on the
+# constraints of 1.2.1 (ADR-027 D7).
+#
+# Fields: constraint, models, upstream (issue URL), registered (date), oscal-cli (version the
+# finding was observed with), reason (why this is the metaschema's defect, not ours).
+version: 1
+findings:
+  - constraint: oscal-assesment-part-objective-cardinality
+    models: [assessment-results]
+    upstream: https://github.com/usnistgov/OSCAL/issues/2291
+    registered: 2026-12-18
+    oscal-cli: 3.2.0
+    reason: >-
+      The constraint requires a `method` prop on every part of the assessment common
+      metaschema, although it is meant for parts named `objective`. Our attestation part is
+      named `sign-off`. The target expression `.[@name='objective']/prop[...]` of the pinned
+      metaschema (`oscal_assessment-common_metaschema_RESOLVED.xml`, v1.2.3) matches nothing
+      on any other part, so the minimum of one is never met.
