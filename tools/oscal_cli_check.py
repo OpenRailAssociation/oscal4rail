@@ -55,9 +55,10 @@ NIST_MODELS = frozenset({
 })
 
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
-FINDING_RE = re.compile(
-    r"^\[(?P<level>[A-Z]+)\]\s+\[(?P<location>[^\]]*)\]\s+(?P<constraint>[A-Za-z0-9._-]+):\s*(?P<message>.*)$"
-)
+# A finding line: `[LEVEL] [location] <constraint-id>: <message>`. A constraint without an id prints
+# `[LEVEL] [location] <message>`; such a finding has no constraint and can never be registered.
+FINDING_RE = re.compile(r"^\[(?P<level>[A-Z]+)\]\s+\[(?P<location>[^\]]*)\]\s+(?P<rest>.*)$")
+CONSTRAINT_RE = re.compile(r"^(?P<constraint>[A-Za-z0-9._-]+):\s*(?P<message>.*)$")
 REGISTRY_FIELDS = ("constraint", "models", "upstream", "registered", "oscal-cli", "reason")
 
 
@@ -119,7 +120,9 @@ def parse_output(text: str) -> list[Finding]:
     for line in lines:
         m = FINDING_RE.match(line)
         if m:
-            findings.append(Finding(m["level"], m["location"], m["constraint"], m["message"]))
+            c = CONSTRAINT_RE.match(m["rest"])
+            findings.append(Finding(m["level"], m["location"], c["constraint"], c["message"]) if c
+                            else Finding(m["level"], m["location"], None, m["rest"]))
         elif line.startswith("FATAL:"):
             findings.append(Finding("FATAL", "", None, line[len("FATAL:"):].strip()))
     valid = any(line.endswith(" is valid.") for line in lines)

@@ -57,6 +57,18 @@ def test_a_schema_error_has_no_constraint_and_can_never_be_registered():
     assert occ.is_known(findings[0], "catalog", [entry(models=("catalog",))]) is None
 
 
+def test_a_constraint_without_an_id_is_a_finding_without_constraint():
+    line = "[ERROR] [/catalog/groups/0/controls/0/props/0/name] Value 'x' doesn't match one of 'label, sort-id'"
+    findings = occ.parse_output(line + "\nThe file 'x' is invalid.")
+    assert [(f.level, f.constraint) for f in findings] == [("ERROR", None)]
+
+
+def test_a_finding_without_an_id_is_not_hidden_by_a_registered_one_in_the_same_file(tmp_path, monkeypatch):
+    fake_validate(monkeypatch, ERROR_LINE, "[ERROR] [/assessment-results/x] Value 'y' doesn't match one of 'a, b'")
+    code, text = validate([write_model(tmp_path)], [entry()])
+    assert code == 1 and "known" in text and "FAIL" in text
+
+
 def test_an_invalid_file_without_a_parsable_finding_still_fails():
     findings = occ.parse_output("Validating 'x' as YAML.\nUnrecognized JSON field name: rule-set")
     assert len(findings) == 1 and findings[0].constraint is None
