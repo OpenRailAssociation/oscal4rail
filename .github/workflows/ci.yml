@@ -104,7 +104,8 @@ jobs:
     name: NIST metaschema constraints and conversion roundtrip (oscal-cli)
     runs-on: ubuntu-latest
     env:
-      # The NIST oscal-cli, pinned with its SHA-256 (ADR-027). Version 3.2.0 binds OSCAL 1.2.1,
+      # Example of use: the framework's check (tools/oscal_cli_check.py) on the examples of this
+      # repository; it checks no real catalog. The NIST oscal-cli, pinned with its SHA-256 (ADR-027). Version 3.2.0 binds OSCAL 1.2.1,
       # the repository pins 1.2.3 (ADR-008); the gap is stated in docs/upstream-findings.yaml.
       OSCAL_CLI_VERSION: "3.2.0"
       OSCAL_CLI_SHA256: "e001b353ee245da6f4ff0ad930c4dfaa88083c63243ca004bd5f5bcef44e8ec8"

@@ -3,13 +3,13 @@ SPDX-FileCopyrightText: 2026 DB Systel GmbH
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# ADR-027: The NIST models are checked with `oscal-cli`; known upstream findings are registered
+# ADR-027: One way to check the NIST models with `oscal-cli`; known upstream findings are registered
 
 | Field | Entry |
 |---|---|
 | **ADR number** | 027 |
 | **Status** | Accepted |
-| **Summary of the decision** | CI checks every artifact that is a NIST OSCAL model with the NIST `oscal-cli` against the metaschema constraints and runs a YAML, JSON, XML roundtrip. A finding that is a defect of the NIST metaschema is registered in `docs/upstream-findings.yaml`; a registered finding does not fail the check, an unregistered one does, and a registration that matches nothing fails as unused. A warning is shown and does not fail. The roundtrip accepts three documented normalizations and nothing else. The decision does not cover formats that are not NIST models, and it does not change the modelling of decision records (ADR-021 D6). |
+| **Summary of the decision** | The framework brings one way to check the artifacts that are NIST OSCAL models against the NIST metaschema constraints: `tools/oscal_cli_check.py`, which runs the NIST `oscal-cli` and a YAML, JSON, XML roundtrip. It is an offer, not a requirement; an organisation may check in another way or not at all. The CI of this repository uses it on the examples as an example of use. A finding that is a defect of the NIST metaschema is registered in `docs/upstream-findings.yaml`; a registered finding does not fail the check, an unregistered one does, and a registration that matches nothing fails as unused. A warning is shown and does not fail. The roundtrip accepts three documented normalizations and nothing else. The decision does not cover formats that are not NIST models, and it does not change the modelling of decision records (ADR-021 D6). |
 | **Relations** | refines [ADR-012](./ADR-012-canonical-serialization.md) |
 | **Affected** | `tools/oscal_cli_check.py`, `docs/upstream-findings.yaml`, `.github/workflows/ci.yml`, `docs/arc42.md` (TD-3) |
 | **Deciders** | Jens Grote |
@@ -19,11 +19,15 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Decision and rationale
 
-**D1. `oscal-cli` is a CI gate for the NIST models.** `tools/oscal_cli_check.py validate` runs
-`oscal-cli validate` on every versioned artifact whose root element is a NIST model (catalog,
-profile, assessment-results and the other NIST models). The version of `oscal-cli` is pinned
-with its SHA-256. Reason: the NIST JSON schemas do not encode the metaschema constraints (allowed
-values, cardinality, index checks), so until now nothing checked them (C1).
+**D1. The framework brings one way to check the NIST constraints, not the only one.**
+`tools/oscal_cli_check.py validate` runs `oscal-cli validate` on every given artifact whose root
+element is a NIST model (catalog, profile, assessment-results and the other NIST models). It is an
+offer: an organisation may use it, check with another tool, or not check these constraints at all.
+The prerequisites of the framework tools stay Python and Git ([ADR-019](./ADR-019-change-layer-vcs-native.md) D1, D2); `oscal-cli` and Java are not among them. The framework does not ship `oscal-cli`; who uses this way installs it. The CI of this repository
+uses it on the examples, with `oscal-cli` pinned by its SHA-256, as an example of use; it checks no
+real catalog. Reason: the NIST JSON schemas do not encode the metaschema constraints (allowed
+values, cardinality, index checks), so without a processor nothing checks them (C1); the framework
+makes one such check easy to adopt.
 
 **D2. A known upstream finding is registered, never filtered in code.** A finding that is a
 defect of the NIST metaschema, not of an OSCAL4Rail artifact, is an entry in
@@ -102,16 +106,18 @@ We make this decision in order to
 
 | Alternative | Advantages | Disadvantages | Assessment |
 |---|---|---|---|
-| **A. Registry with unused check (chosen)** | exception is visible, reasoned, reviewed; ends by itself | one more file | chosen |
+| **A. One offered way: the check with a registry and an unused check (chosen)** | exception is visible, reasoned, reviewed; ends by itself | one more file | chosen |
 | B. Filter the constraint id in the script | no extra file | hidden, no reason, never removed | rejected |
 | C. Exclude the model from the check | simple | loses every other check of the model (here: the assessment layer) | rejected |
-| D. No `oscal-cli` gate | no effort | the constraints stay unchecked | rejected |
+| D. Offer no way to check | no effort | an organisation has to build the check itself; the constraints often stay unchecked | rejected |
 | E. Fix upstream first | clean | not in our hands, not in time | not an alternative, but D2 is the way to follow it |
 
 ## Consequences
 
-- TD-3 (roundtrip not verified) is resolved by the CI job; the roundtrip result is the finding of D5.
-- The CI job needs Java and downloads `oscal-cli` with a SHA-256 check. The job runs on GitHub only.
+- TD-3 (roundtrip not verified) is resolved: the check exists and the example CI runs it; the
+  roundtrip result is the finding of D5.
+- The check needs Java and `oscal-cli`. The example CI job downloads `oscal-cli` with a SHA-256
+  check; an organisation can copy that job.
 - A registered entry is removed as soon as upstream fixes the constraint, because the check fails
   as unused.
 - XML produced by `oscal-cli` is documented as not verbatim.

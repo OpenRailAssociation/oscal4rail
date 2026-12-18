@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: 4abf58a856eed29f1d2f5b55c3e72e21219481a25135ace37add0f8bb096134d
+o4rsourcesha256: 7dfd5650d3e2b625fb8b82f2e27fd52f0b313b5dfdf6e239b1a65b9a3fba1820
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -162,6 +162,24 @@ result:
 | `o4r_pass.status` | `pass` / `fail` / `skipped` / `not-run` | `skipped` = kein O4R-Schema für dieses Modell; `not-run` = `--strict` nicht gesetzt |
 | `oscal_version.match` | `true` / `false` / `null` | `null` = Artefakt deklariert keine `oscal-version`; `false` wird berichtet, nicht erzwungen |
 | `ok` | `true` / `false` | Gesamtergebnis (bestimmt den Exit-Code) |
+
+## Optional: die NIST-Regeln mit oscal-cli prüfen {#optional-check-the-nist-constraints-with-oscal-cli}
+
+Die NIST-JSON-Schemas enthalten nicht alle NIST-Regeln (erlaubte Werte, Kardinalität, Verweise).
+Das NIST-Werkzeug `oscal-cli` prüft sie. Wenn Sie es installieren (es braucht Java), prüfen Sie
+Ihre Artefakte mit der Prüfung des Frameworks, die auch die Fehler des NIST-Metaschemas selbst kennt
+([ADR-027](../adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md)):
+
+```bash
+export OSCAL_CLI=/path/to/oscal-cli/bin/oscal-cli
+python3 tools/oscal_cli_check.py validate catalogs/*.yaml profiles/*.yaml
+python3 tools/oscal_cli_check.py roundtrip catalogs/*.yaml
+```
+
+Artefakte, die keine NIST-Modelle sind (Rule-Set, Change-Report, ...), werden als `not checked`
+aufgeführt; `tools/validate.py` deckt sie ab. Die CI des Framework-Repositorys führt diese Prüfung
+auf seinen Beispielen aus; übernehmen Sie diesen Job (`.github/workflows/ci.yml`, Job `oscal-cli`),
+wenn Sie ihn in Ihrer CI wollen.
 
 ## Ein Artefakt auf 0.9 anheben {#upgrading-an-artifact-to-09}
 

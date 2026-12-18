@@ -154,6 +154,23 @@ result:
 | `oscal_version.match` | `true` / `false` / `null` | `null` = artifact declares no `oscal-version`; `false` is reported, not enforced |
 | `ok` | `true` / `false` | overall result (drives the exit code) |
 
+## Optional: check the NIST constraints with oscal-cli
+
+The NIST JSON schemas do not contain all NIST rules (allowed values, cardinality, references).
+The NIST `oscal-cli` checks them. If you install it (it needs Java), run it on your artifacts
+with the framework's check, which also knows the defects of the NIST metaschema itself
+([ADR-027](../adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md)):
+
+```bash
+export OSCAL_CLI=/path/to/oscal-cli/bin/oscal-cli
+python3 tools/oscal_cli_check.py validate catalogs/*.yaml profiles/*.yaml
+python3 tools/oscal_cli_check.py roundtrip catalogs/*.yaml
+```
+
+Artifacts that are not NIST models (rule-set, change report, ...) are listed as `not checked`;
+`tools/validate.py` covers them. The CI of the framework repository runs this check on its
+examples; copy that job (`.github/workflows/ci.yml`, job `oscal-cli`) if you want it in your CI.
+
 ## Upgrading an artifact to 0.9
 
 An artifact written for an earlier version fails `--strict` for the following reasons. Each
