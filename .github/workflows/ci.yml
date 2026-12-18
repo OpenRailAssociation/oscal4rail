@@ -99,3 +99,43 @@ jobs:
         env:
           O4R_REQUIRE_TRESTLE: "1"
         run: python -m pytest -q tests/test_profile_projection_example.py
+
+  oscal-cli:
+    name: NIST metaschema constraints and conversion roundtrip (oscal-cli)
+    runs-on: ubuntu-latest
+    env:
+      # The NIST oscal-cli, pinned with its SHA-256 (ADR-027). Version 3.2.0 binds OSCAL 1.2.1,
+      # the repository pins 1.2.3 (ADR-008); the gap is stated in docs/upstream-findings.yaml.
+      OSCAL_CLI_VERSION: "3.2.0"
+      OSCAL_CLI_SHA256: "e001b353ee245da6f4ff0ad930c4dfaa88083c63243ca004bd5f5bcef44e8ec8"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install the declared dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Download oscal-cli and verify its SHA-256
+        run: |
+          base="https://repo1.maven.org/maven2/dev/metaschema/oscal/oscal-cli-enhanced/${OSCAL_CLI_VERSION}"
+          curl -fsSL -o oscal-cli.zip "${base}/oscal-cli-enhanced-${OSCAL_CLI_VERSION}-oscal-cli.zip"
+          echo "${OSCAL_CLI_SHA256}  oscal-cli.zip" | sha256sum --check -
+          unzip -q oscal-cli.zip -d "${RUNNER_TEMP}/oscal-cli"
+          chmod +x "${RUNNER_TEMP}/oscal-cli/bin/oscal-cli"
+          echo "OSCAL_CLI=${RUNNER_TEMP}/oscal-cli/bin/oscal-cli" >> "$GITHUB_ENV"
+      # Artifacts that are not NIST models are listed as "not checked"; the OSCAL4Rail schemas
+      # cover them (tools/validate.py). catalogs/bs-ki is excluded as in the job above.
+      - name: Validate the NIST models against the metaschema constraints
+        run: |
+          git ls-files 'catalogs/*.yaml' 'examples/*.yaml' ':(exclude)catalogs/bs-ki/*' \
+            | xargs python tools/oscal_cli_check.py validate
+      - name: YAML, JSON, XML roundtrip of the NIST models
+        run: |
+          git ls-files 'catalogs/*.yaml' 'examples/*.yaml' ':(exclude)catalogs/bs-ki/*' \
+            | xargs python tools/oscal_cli_check.py roundtrip
