@@ -875,6 +875,15 @@ def _generated_profile_consistency(profile: dict, path: Path) -> list[str]:
             got = _o4r_prop(added, name)
             if got is not None and str(got) != str(value):
                 errs.append(f"control {cid}: classification '{name}' is '{got}', the rule says '{value}'")
+        # lifecycle: present exactly when the rule is deprecated (profile-projection.md 3.3)
+        import evaluate
+
+        deprecated = evaluate._lifecycle(rule_set, rule) == "deprecated"
+        got = _o4r_prop(added, "lifecycle")
+        if deprecated and got != "deprecated":
+            errs.append(f"control {cid}: the rule is deprecated, the profile must state lifecycle 'deprecated'")
+        elif not deprecated and got is not None:
+            errs.append(f"control {cid}: lifecycle '{got}' is stated, the rule is not deprecated")
     return errs
 
 

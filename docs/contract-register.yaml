@@ -336,6 +336,14 @@ contract-register:
     remarks: The cascade level of the norm is the catalog's core prop `cascade-level` (CAT-21). A catalog
       without it (catalogs/bs-ki) is not checked.
   # --- change-format.md -------------------------------------------------------------
+  - id: PP-14
+    source: docs/reference/profile-projection.md
+    clause: 'A control whose rule is deprecated **MUST** carry `lifecycle: deprecated`; any other control **MUST NOT** carry `lifecycle`.'
+    enforced-by: tools/evaluate.py (generate_profile), tools/validate.py (generated_profile_consistency)
+    status: enforced
+    tests:
+    - tests/test_validate_projection.py::test_a_generated_profile_must_match_its_rule_set
+    - tests/test_evaluate.py::test_a_deprecated_rule_is_stated_in_the_generated_profile
   - id: CHG-01
     source: docs/reference/change-format.md
     clause: a missing status **MUST** be recorded as `current`, for a catalog, a control and a rule alike.

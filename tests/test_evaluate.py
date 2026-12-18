@@ -202,3 +202,22 @@ def test_a_risk_class_conflicting_with_a_given_dimension_is_an_error(repo, tmp_p
                    encoding="utf-8")
     with pytest.raises(evaluate.EvaluationError, match="'protection' is 'normal' in the context but 'high'"):
         evaluate.load_context(ctx)
+
+
+def test_a_deprecated_rule_is_stated_in_the_generated_profile(repo, tmp_path):
+    """A deprecated rule is in force and will be withdrawn; profile A says so (PP-14)."""
+    rule_set = yaml.safe_load((repo / PROJECTION / "rules.yaml").read_text(encoding="utf-8"))
+    rule_set["rule-set"]["catalog-ref"]["href"] = str((repo / "examples/rules/example-catalog.yaml").resolve())
+    rule_set["rule-set"]["vocabularies"]["status"] = {"legacy": {"lifecycle": "deprecated"}}
+    rule_set["rule-set"]["rules"][0]["status"] = "legacy"
+    rules_path = tmp_path / "rules.yaml"
+    rules_path.write_text(yaml.safe_dump(rule_set, sort_keys=False), encoding="utf-8")
+    result = _cli(repo, "profile", "--rules", str(rules_path), "--context",
+                  f"{PROJECTION}/context-elevated.yaml", "-o", str(tmp_path / "a.yaml"))
+    assert result.returncode == 0, result.stderr
+    alters = yaml.safe_load((tmp_path / "a.yaml").read_text(encoding="utf-8"))["profile"]["modify"]["alters"]
+    lifecycle = {a["control-id"]: [p["value"] for p in a["adds"][0]["props"] if p["name"] == "lifecycle"]
+                 for a in alters}
+    deprecated_control = rule_set["rule-set"]["rules"][0]["control-id"]
+    assert lifecycle[deprecated_control] == ["deprecated"]
+    assert all(v == [] for cid, v in lifecycle.items() if cid != deprecated_control)

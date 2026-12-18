@@ -292,11 +292,15 @@ def generate_profile(rule_set: dict, rules_path: Path, dims: dict, date: str, ct
     for e in sorted(selected, key=lambda x: (x["control-id"], x["rule-id"])):
         rule = by_id[e["rule-id"]]
         axes = vocab.get(rule.get("modality")) or {}
-        alters.append({"control-id": e["control-id"], "adds": [{"position": "ending", "props": [
+        classification = [
             _p("rule-id", rule["rule-id"]), _p("modality", rule.get("modality")),
             _p("binding", str(axes.get("binding")).lower()), _p("rank", axes.get("rank")),
             _p("polarity", axes.get("polarity")), _p("tailorable", str(bool(rule.get("tailorable", False))).lower()),
-        ]}]})
+        ]
+        # a deprecated rule is in force but will be withdrawn: the profile says so (profile-projection.md 3.3)
+        if e["lifecycle"] == "deprecated":
+            classification.append(_p("lifecycle", "deprecated"))
+        alters.append({"control-id": e["control-id"], "adds": [{"position": "ending", "props": classification}]})
     if not selected:
         raise EvaluationError("no rule applies in this context; a NIST profile must select at least one control")
     return {"profile": {

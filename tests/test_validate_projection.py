@@ -73,7 +73,8 @@ def _profile_a():
         "modify": {"alters": [
             {"control-id": "ex-1.1", "adds": [{"props": _classification("ex-1.1", "binding", "true", "1", "false")}]},
             {"control-id": "ex-1.2", "adds": [{"props": _classification("ex-1.2", "recommended", "false", "2", "true")}]},
-            {"control-id": "ex-1.3", "adds": [{"props": _classification("ex-1.3", "binding", "true", "1", "false")}]},
+            {"control-id": "ex-1.3", "adds": [{"props": _classification("ex-1.3", "binding", "true", "1", "false")
+                                                       + [_p("lifecycle", "deprecated")]}]},  # rule legacy-only
         ]},
     }}
 
@@ -161,6 +162,10 @@ def _a(fn):
      "control ex-1.2: classification 'tailorable' is 'false', the rule says 'true'"),
     (_a(lambda p: p["modify"]["alters"][0]["adds"][0]["props"][0].update(value="ex-9.9")),
      "control ex-1.1: rule-id 'ex-9.9' is not a rule of this control"),
+    (_a(lambda p: p["modify"]["alters"][2]["adds"][0]["props"].pop()),
+     "control ex-1.3: the rule is deprecated, the profile must state lifecycle 'deprecated'"),
+    (_a(lambda p: p["modify"]["alters"][0]["adds"][0]["props"].append(_p("lifecycle", "deprecated"))),
+     "control ex-1.1: lifecycle 'deprecated' is stated, the rule is not deprecated"),
 ])
 def test_a_generated_profile_must_match_its_rule_set(world, mutate, expected):
     errors = _errors(world("a.yaml", mutate))

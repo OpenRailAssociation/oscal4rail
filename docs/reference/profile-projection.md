@@ -86,9 +86,14 @@ its declared axes ([rules-layer.md §3](./rules-layer.md)):
 | `modality` | the owner's modality label |
 | `binding`, `rank`, `polarity` | the modality's semantics axes |
 | `tailorable` | the rule's `tailorable` field (`false` if absent) |
+| `lifecycle` | `deprecated`, only when the rule that decided is deprecated: it is in force and will be withdrawn ([rules-layer.md §4](./rules-layer.md)) |
 
 Every classification prop **MUST** equal the value of the rule that decided, and `rule-id`
 **MUST** name a rule of the control.
+
+A control whose rule is deprecated **MUST** carry `lifecycle: deprecated`; any other control
+**MUST NOT** carry `lifecycle`. A rule without status is current and states nothing; a rule that is
+`experimental`, `superseded` or `withdrawn` is not in force and selects no control.
 
 ### 3.4 The verbatim boundary
 
