@@ -7,7 +7,6 @@ import pytest
 
 import validate
 
-BS_KI = "catalogs/bs-ki/de/bs-ki-de.yaml"
 
 
 def _controls(catalog):
@@ -24,18 +23,6 @@ def _child(cid="ex-1.1.1", chapter="1.1.1", prose="Child statement."):
     return {"id": cid, "title": "Child",
             "props": [{"name": "source-chapter", "ns": O4R_NS, "value": chapter}],
             "parts": [{"name": "statement", "prose": prose}]}
-
-
-def test_reference_catalog_satisfies_the_invariants(repo):
-    # BS-KI lacks the core prop cascade-level (ADR-025 D6) and the owner's approval (ADR-026 D5); both
-    # are the owner's declaration and are not set by the framework (ADR-007, catalogs/bs-ki/README.md).
-    # It also carries the mandatory props without the OSCAL4Rail namespace (#122); it is a historical
-    # proof of concept and stays unchanged. Every other invariant holds.
-    result = validate.validate_file(repo / BS_KI, strict=True)
-    errors = result["o4r_pass"]["errors"]
-    expected = ("prop-cascade-level", "prop-country", "prop-language", "prop-source-document",
-                "prop-source-chapter", "is not approved")
-    assert errors and all(any(m in e for m in expected) for e in errors), errors
 
 
 # --- section 2: the id encodes the source chapter ------------------------------

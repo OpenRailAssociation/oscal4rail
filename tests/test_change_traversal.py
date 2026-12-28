@@ -11,6 +11,8 @@ import change
 import o4r_common
 import validate
 
+# Input data with nested groups; a historical proof of concept, not a conformance subject
+# (catalogs/bs-ki/README.md).
 BS_KI = "catalogs/bs-ki/de/bs-ki-de.yaml"
 
 
@@ -45,7 +47,7 @@ def _statement(control):
     return next(p for p in control["parts"] if p["name"] == "statement")
 
 
-def test_reference_catalog_is_fully_indexed(repo):
+def test_nested_proof_of_concept_catalog_is_fully_indexed(repo):
     doc = o4r_common.load_document(repo / BS_KI)
     assert len(change._controls(doc)) == 42
 
@@ -65,7 +67,7 @@ def test_change_below_the_top_level_is_reported(control_id):
     assert [(m["relationship"], m["sources"][0]["id-ref"]) for m in maps] == [("content-changed", control_id)]
 
 
-def test_change_in_a_sub_group_of_the_reference_catalog_is_reported(repo):
+def test_change_in_a_sub_group_of_the_proof_of_concept_catalog_is_reported(repo):
     old = o4r_common.load_document(repo / BS_KI)
     new = copy.deepcopy(old)
     parent = next(g for g in new["catalog"]["groups"] if g.get("groups"))

@@ -40,6 +40,6 @@ def test_iter_controls_tolerates_empty_and_missing_sections():
     assert list(o4r_common.iter_controls({"catalog": {"groups": None, "controls": None}})) == []
 
 
-def test_reference_catalog_controls_in_nested_groups_are_found(repo):
+def test_controls_in_nested_groups_of_the_proof_of_concept_catalog_are_found(repo):
     doc = o4r_common.load_document(repo / "catalogs" / "bs-ki" / "de" / "bs-ki-de.yaml")
     assert len(list(o4r_common.iter_controls(doc))) == 42
