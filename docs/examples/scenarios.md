@@ -1,129 +1,116 @@
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # OSCAL4Rail Use Case Scenarios
 
-> **Status: illustrative.** Checked against `main` on 2026-12-02 (#86). The scenarios show
-> intended uses; the commands call tools that do not exist in the repository
-> (`tools/filter.py`, `tools/diff.py`, `tools/impact-analysis.py`). Available today:
-> `tools/validate.py`, `tools/change.py` and `tools/generate_doc.py`, see the
-> [how-to guides](../how-to/).
+> **Illustrative.** The scenarios name roles and situations; they describe no real
+> organisation, standard or audit. Every command runs on the synthetic examples of this
+> repository, and each scenario says what the tool does and what it leaves to the people
+> involved. How-to guides: [docs/how-to](../how-to/).
 
-## Scenario 1: New passenger information system procurement
+## Scenario 1: Specifying requirements for a procurement
 
-**Who:** IT architect at a railway company (SBB, DB, ÖBB)
-**Situation:** Procuring a new departure board system. Need to specify which regulation requirements the system must meet.
-
-**How OSCAL4Rail helps:**
+**Who:** IT architect at a railway company.
+**Situation:** A new system is procured. The call for tenders must state which requirements of
+a catalog the system has to meet.
 
 ```bash
-# Generate a compliance specification document from the catalog
-python3 tools/filter.py \
-  --catalog catalogs/bs-ki/de/bs-ki-de.yaml \
-  --channel haltestelle \
-  --transport bahn \
-  --obligation verbindlich \
-  --format markdown > RFP-compliance-requirements.md
+# which rules apply to the context of the system
+python3 tools/evaluate.py applies \
+  --rules examples/profiles/projection/rules.yaml \
+  --context examples/profiles/projection/context-standard.yaml
+
+# the readable document of the catalog, with round-trip check
+python3 tools/generate_doc.py --verify -o requirements.md examples/rules/example-catalog.yaml
 ```
 
-Result: A ready-to-use compliance requirements section for the RFP — every requirement verbatim from the regulation, with stable IDs that the vendor can reference in their offer.
+The requirement text in the document is the verbatim text of the catalog, with the stable ids
+a vendor can cite in an offer. Which requirements go into the call for tenders is the
+architect's decision.
 
 ---
 
-## Scenario 2: Cross-border passenger information
+## Scenario 2: Requirements of two catalogs side by side
 
-**Who:** Cross-border project team (e.g. DB + SBB cooperation on Rhine Valley corridor)
-**Situation:** Operating trains across the CH/DE border. Which regulations apply where?
+**Who:** A cross-border project team.
+**Situation:** A system has to meet the catalogs of two countries. Which requirements
+correspond?
 
-**How OSCAL4Rail helps:**
+A mapping file in the NIST mapping model records which control of one catalog corresponds to
+which control of another, with the relationship and the author's remark. The
+[example mapping](../../examples/mappings/company-subset-to-iso27001.mapping.yaml) shows the
+form, and the [multilingual example](../../examples/multilingual/README.md) shows the same for
+language versions. The framework checks the form of the mapping, not whether the
+correspondence is right: that is the judgement of the people who write it.
+
+---
+
+## Scenario 3: Impact of a new version of a catalog
+
+**Who:** Compliance manager of an operator.
+**Situation:** The owner of a catalog publishes a new version. Which controls changed?
 
 ```bash
-# Compare two national catalogs
-python3 tools/diff.py \
-  catalogs/bs-ki/de/bs-ki-de.yaml \
-  catalogs/ril-420/de/ril-420-de.yaml \
-  --mode alignment
+python3 tools/change.py --summary \
+  --from examples/rules/example-catalog.yaml --to examples/change/v1.1/example-catalog.yaml \
+  --rules-from examples/rules/example-rules.yaml --rules-to examples/change/v1.1/example-rules.yaml
 ```
 
-Result: Shows which rules exist in both (aligned), which differ (gap), and which are unique to one standard. Enables joint compliance planning.
+```text
+4 change(s):
+  ex-1.4: added (changed: control-existence)
+  ex-1.1: content-changed (changed: control.applicability; also: rule.applies-when)
+  ex-1.2: tightened (changed: rule.modality.rank)
+  ex-1.3: withdrawn (changed: control.status)
+```
+
+The report names the changed controls and their category. Which of the operator's systems a
+change affects is for the consumer to decide: the framework defines the interface, not the
+engine that reads it ([ADR-019](../adr/ADR-019-change-layer-vcs-native.md) D4).
 
 ---
 
-## Scenario 3: Regulation update impact assessment
+## Scenario 4: An AI agent answers questions about requirements
 
-**Who:** Compliance manager at SBB
-**Situation:** KKI publishes BS-KI v2.0. Which of our 47 stations and 12 vehicle types are affected?
+**Who:** An engineer who asks which requirements apply to a part of a system.
+**Situation:** An agent reads the catalog and the rule-set instead of a document.
 
-**How OSCAL4Rail helps:**
-
-```bash
-# 1. Get semantic diff between versions
-python3 tools/diff.py \
-  catalogs/history/bs-ki-de_v1.0.yaml \
-  catalogs/bs-ki/de/bs-ki-de.yaml
-
-# Output:
-# CHANGED: bs-ki-2.1 – threshold reduced 800 → 500 passengers
-# CHANGED: bs-ki-2.5 – Seilbahn now verbindlich (was empfohlen)
-# NEW: bs-ki-2.10 – new rule for on-demand services
-
-# 2. Filter affected assets from your asset register
-python3 tools/impact-analysis.py \
-  --diff diff-v1.0-v2.0.yaml \
-  --assets your-asset-register.yaml
-```
-
-Result: Targeted list of affected stations and vehicles — not "re-read the full 64-page document again."
+The agent filters the controls by applicability and quotes the verbatim statement with its id,
+so the engineer can check the answer against the catalog. How an agent or a skill reads the
+catalog is shown in [How-to: integrate agents](../how-to/integrate-agents.md). The agent
+answers from the catalog; it does not decide what a requirement means.
 
 ---
 
-## Scenario 4: AI agent for regulation queries
+## Scenario 5: An owner publishes a new version of a catalog
 
-**Who:** Engineer implementing a passenger information system
-**Situation:** "What exactly do I need to show on the exterior front of a bus?"
+**Who:** The owner of a catalog, for example a standards body or a company department.
+**Situation:** The owner publishes a new version as code, and the document is generated from it.
 
-**How OSCAL4Rail helps:**
+1. The owner changes the catalog in Git.
+2. `tools/validate.py --strict` checks the form in CI.
+3. `tools/generate_doc.py --previous <old-file>` produces the review document that marks the
+   changed controls.
+4. The owner reads the document and records the approval of the version in the catalog
+   ([ADR-026](../adr/ADR-026-owner-approval-in-the-artifact.md)).
+5. The version is merged and tagged.
 
-```
-User: What must be displayed on the exterior front of a bus?
-
-Agent (using OSCAL4Rail MCP tool):
-→ filter_controls(channel="fahrzeug-aussen.front", transport="bus-tram-metro", obligation="verbindlich")
-→ Returns: bs-ki-3.6-fahrt (Liniennummer), bs-ki-3.7-fahrt (Ziel)
-
-Answer:
-On the exterior front of a bus, the following are mandatory:
-• Line number (bs-ki-3.6): «Die Liniennummer ist die gegenüber der Kundschaft angezeigte Identifikation einer Linie...»
-• Destination (bs-ki-3.7): «Das Ziel einer Fahrt ist grundsätzlich die effektive letzte Haltestelle der Fahrt...»
-```
+The machine-readable catalog is the primary artifact and the readable document is generated
+from it. Only the owner can confirm that the catalog says what was meant.
+See [How-to: author and publish a catalog](../how-to/author-a-catalog.md).
 
 ---
 
-## Scenario 5: Standards body publishing a new regulation
+## Scenario 6: A vendor shows that a system meets requirements
 
-**Who:** KKI (Nationale Kommission Kundeninformation)
-**Situation:** Publishing BS-KI v2.0. Instead of a PDF only, publish the machine-readable version simultaneously.
+**Who:** A vendor of a system.
+**Situation:** The vendor has to show several operators that the system meets the
+requirements of a catalog.
 
-**How OSCAL4Rail helps:**
-
-1. Author the regulation with chapter numbers (as always)
-2. Run the extraction pipeline → generates `bs-ki-de_v2.0.yaml`
-3. Submit a PR to the OSCAL4Rail repository
-4. CI validates automatically
-5. Tag: `bs-ki/v2.0`
-6. All downstream systems receive a structured update notification
-
-Result: "Regulation as code" — the machine-readable version is the primary artifact, the PDF is generated from it.
-
----
-
-## Scenario 6: Vendor self-certification
-
-**Who:** Passenger information system vendor
-**Situation:** Needs to demonstrate BS-KI compliance to multiple railway operators.
-
-**How OSCAL4Rail helps:**
-
-Vendor creates a compliance evidence file (`compliance-evidence.yaml`) referencing specific control IDs and their implementation. This can be:
-- Automatically validated against the catalog
-- Compared across vendors using the same control IDs
-- Re-used across SBB, DB, ÖBB (all using the same catalog)
-
-One compliance artifact — valid for all operators using OSCAL4Rail.
+The vendor writes an assessment result: one finding per control with the verdict, the
+evidence and the human release ([walkthrough](assessment-walkthrough.md)). The result names
+the controls by their ids, so results can be compared control by control, and the validator
+checks its form. The verdicts are the assessor's, and an operator decides whether to accept
+them.
