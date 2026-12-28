@@ -5,7 +5,7 @@
 | **ADR number** | 016 |
 | **Status** | Accepted |
 | **Summary of the decision** | The rules-layer format candidates are compared on one fixed grid: twelve criteria (K1 to K12, K8 dropped), weights 3 and 2, school grades 1 to 6, the weighted grade average decides, lower is better, no knock-outs fixed in advance. All nine candidates are assessed. The outcome: no candidate is adopted as the format of the rules layer (build, not adopt); named parts of EuroSCAL, OpenFisca, EASA AMC, Catala and Blawx are reused per layer. The own format is specified in ADR-018. |
-| **Relations** | amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md); refined-by [ADR-018](./ADR-018-rules-format-oscal-native.md) |
+| **Relations** | amends [ADR-005](./ADR-005-law-as-code-relationship.md); amends [ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md); refined-by [ADR-018](./ADR-018-rules-format-oscal-native.md) |
 | **Affected** | Layer 2 (rules format); the evidence base of ADR-018 |
 | **Deciders** | Jens Grote |
 | **Date** | 2026-10-27 (grid); 2026-10-29 (analyses complete, K4 un-parked) |
@@ -668,6 +668,25 @@ L2 format**. What remains valid from ADR-006 is the **positioning** (different p
 different audiences) and the **process handover** (a Rulemap *could* feed as input into an OSCAL
 catalog). The placement/version-coupling mechanism stays as fixed by
 [ADR-014](./ADR-014-rules-layer-placement.md).
+
+### Consequence for ADR-005
+
+The original mapping tables of [ADR-005](./ADR-005-law-as-code-relationship.md) listed Rulemapping
+as the *adopted* L2 format (citing ADR-006). That is **superseded**: after the equal-footing
+re-evaluation of all candidate formats (issues #13–#22), this ADR concludes **build the own L2
+format, do not adopt** an existing one. Rulemapping (RUML) scored ⌀ 4.78 and is **not adopted as
+the L2 format** (open-standard status, stable/semantic IDs, cascade modelling, and OSCAL-native
+verbatim handling are not met).
+
+What of the SPRIND/Rulemapping relationship remains valid:
+
+- The **complementarity positioning** of ADR-005/ADR-006 is unchanged: the two solve different
+  problems for different audiences.
+- The **process handover** (legislator authoring → compliance management: a Rulemap *could* feed
+  as input into an OSCAL catalog) remains a valid ecosystem contact point.
+- The cascade still allows an **optional executable upstream** (e.g. a rules-as-code engine such
+  as Catala at the top of the cascade) as a *reference-only* concept, without adopting any of
+  these as the L2 data model. This is the residual thought migrated from the closed issue #12.
 
 **Review trigger.** Rulemapping is published as an OSI-licensed open standard (re-score the affected criteria), or a new candidate format appears that is OSCAL-native.
 

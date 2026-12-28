@@ -5,6 +5,7 @@
 | **ADR number** | 005 |
 | **Status** | Accepted |
 | **Summary of the decision** | OSCAL4Rail positions itself as a sectoral Law-as-Code implementation for the railway domain. It complements the SPRIND Law-as-Code initiative and the Rulemapping methodology instead of competing with them: OSCAL4Rail models the requirements of the railway cascade, Law-as-Code provides the institutional framework for official publication. Rulemapping is not the format of the rules layer (amendment of 2026-11-05, ADR-016); it remains a possible input from the legislator's side. |
+| **Relations** | amended-by [ADR-016](./ADR-016-rules-format-decision-criteria.md) |
 | **Affected** | Positioning and communication of the framework; the upstream of the regulatory cascade; no format, schema or tool |
 | **Deciders** | Jens Grote, Simon Freihart |
 | **Date** | 2026-06-25; addendum 2026-09-29; amended 2026-11-05 |
@@ -50,6 +51,40 @@ SPRIND's format can produce or consume OSCAL catalogs. Both are open interfaces 
   regulatory hierarchy, identifier scheme, applicability versus decision logic.
 - **C6.** EUROSCAL ("The EU Friends of OSCAL") is an EU community around OSCAL for the automated
   cybersecurity certification of cloud services (addendum of 2026-09-29).
+
+### EUROSCAL – EU Friends of OSCAL (research of 2026-09-29)
+
+Research as part of foundation work (WP0). Completes the ecosystem landscape with an
+EU actor, without changing the decision above.
+
+**Facts (source: [euroscal.eu](https://euroscal.eu/)):** EUROSCAL ("The EU Friends of OSCAL")
+is an open community driven by the EU research projects
+[MEDINA](https://medina-project.eu/) (H2020, GA 952633) and
+[EMERALD](https://www.emerald-he.eu) (Horizon Europe, GA 101120688). Focus: **automated
+cybersecurity certification of cloud services** in the EU (interoperability of
+security catalogs, machine-readable baselines, continuous assessment). Reference point:
+ETSI TR 103 305-4 serializes the "Critical Security Controls" as OSCAL.
+
+**Mapping:**
+
+| Actor | Role | Relationship to OSCAL4Rail |
+|--------|-------|--------------------------|
+| NIST OSCAL | Format/metaschema standard | Base (L1/L4) |
+| SPRIND Law-as-Code | Political initiative, format, repository | Institutional framework (upstream) |
+| Rulemapping | Decision logic | Process handover only; **not** adopted as the L2 format (ADR-016) |
+| **EUROSCAL (MEDINA/EMERALD)** | **EU community, OSCAL for EU cloud security** | **Ecosystem peer / consumer** |
+| OSCAL4Rail | Sectoral governance layer Railway | 4-layer + Cascade (sectoral) |
+
+**Demarcation (Devil's Advocate):** EUROSCAL defines **no** sectoral Railway profile and
+**no** Rules/Change layer; it serializes existing security catalogs and promotes
+OSCAL adoption in the EU. It is thus **not a replacement** for OSCAL4Rail's USP (4-layer,
+Regulatory Cascade, Rules, Change, verbatim regenerator), but a **potential
+alliance partner** for the EU level of the Regulatory Cascade and for the OpenRail incubation.
+
+**Additional Action:**
+
+5. Evaluate EUROSCAL/MEDINA/EMERALD as EU ecosystem contact (alliance for EU level of cascade,
+   OpenRail incubation visibility).
 
 ## Purpose
 
@@ -198,60 +233,3 @@ Law-as-Code (SPRIND)          = political initiative, format definition
 2. Contact SPRIND initiative (Phase 2, Aug–Sep 2026)
 3. Pilot Rulemapping methodology on one BS-KI control (Phase 3, Q4 2026)
 4. Engage EBA/ERA through OpenRail channels (Phase 3)
-
-## Addendum (2026-09-29): EUROSCAL – EU Friends of OSCAL
-
-Research as part of foundation work (WP0). Completes the ecosystem landscape with an
-EU actor, without changing the decision above.
-
-**Facts (source: [euroscal.eu](https://euroscal.eu/)):** EUROSCAL ("The EU Friends of OSCAL")
-is an open community driven by the EU research projects
-[MEDINA](https://medina-project.eu/) (H2020, GA 952633) and
-[EMERALD](https://www.emerald-he.eu) (Horizon Europe, GA 101120688). Focus: **automated
-cybersecurity certification of cloud services** in the EU (interoperability of
-security catalogs, machine-readable baselines, continuous assessment). Reference point:
-ETSI TR 103 305-4 serializes the "Critical Security Controls" as OSCAL.
-
-**Mapping:**
-
-| Actor | Role | Relationship to OSCAL4Rail |
-|--------|-------|--------------------------|
-| NIST OSCAL | Format/metaschema standard | Base (L1/L4) |
-| SPRIND Law-as-Code | Political initiative, format, repository | Institutional framework (upstream) |
-| Rulemapping | Decision logic | Process handover only; **not** adopted as the L2 format (ADR-016) |
-| **EUROSCAL (MEDINA/EMERALD)** | **EU community, OSCAL for EU cloud security** | **Ecosystem peer / consumer** |
-| OSCAL4Rail | Sectoral governance layer Railway | 4-layer + Cascade (sectoral) |
-
-**Demarcation (Devil's Advocate):** EUROSCAL defines **no** sectoral Railway profile and
-**no** Rules/Change layer; it serializes existing security catalogs and promotes
-OSCAL adoption in the EU. It is thus **not a replacement** for OSCAL4Rail's USP (4-layer,
-Regulatory Cascade, Rules, Change, verbatim regenerator), but a **potential
-alliance partner** for the EU level of the Regulatory Cascade and for the OpenRail incubation.
-
-**Additional Action:**
-
-5. Evaluate EUROSCAL/MEDINA/EMERALD as EU ecosystem contact (alliance for EU level of cascade,
-   OpenRail incubation visibility).
-
-## Amendment (2026-11-05, [ADR-016](./ADR-016-rules-format-decision-criteria.md))
-
-The original mapping tables above listed Rulemapping as the *adopted* L2 format
-(citing ADR-006). That is **superseded**: after the equal-footing re-evaluation of all
-candidate formats (issues #13–#22), [ADR-016](./ADR-016-rules-format-decision-criteria.md)
-(Accepted) concludes **build the own L2 format, do not adopt** an existing one. Rulemapping
-(RUML) scored ⌀ 4.78 and is **not adopted as the L2 format** (open-standard status,
-stable/semantic IDs, cascade modelling, and OSCAL-native verbatim handling are not met).
-
-What of the SPRIND/Rulemapping relationship remains valid:
-
-- The **complementarity positioning** of ADR-005/ADR-006 is unchanged — the two solve
-  different problems for different audiences.
-- The **process handover** (legislator authoring → compliance management: a Rulemap *could*
-  feed as input into an OSCAL catalog) remains a valid ecosystem contact point.
-- The cascade still allows an **optional executable upstream** (e.g. a rules-as-code engine
-  such as Catala at the top of the cascade) as a *reference-only* concept, without adopting
-  any of these as the L2 data model. This is the residual thought migrated from the closed
-  issue #12.
-
-Re-evaluation trigger (per ADR-016): should RUML be published as an OSI-licensed open
-standard, the relevant criteria are re-scored.

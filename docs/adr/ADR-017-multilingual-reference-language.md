@@ -233,6 +233,12 @@ passes ([ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md
   new `reference-language` prop is shown to be preserved losslessly (examples
   `README.md`; wire into CI with #5/#14).
 
+### Consequence for ADR-004
+
+The multilingual model recorded here (`catalog-format.md` §8) amends
+[ADR-004](./ADR-004-one-catalog-file-per-regulation-per-language.md): one file per language is the
+model (§8.4); a file with language-tagged parts is not adopted.
+
 **Review trigger.** A regulator defines authoritativeness in a way the value range cannot express, or a catalog needs the language versions in one file.
 
 ## Links
@@ -248,10 +254,3 @@ passes ([ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md
   [ADR-012](./ADR-012-canonical-serialization.md) (serialization / prop portability).
 
 [ISO 639]: https://www.iso.org/iso-639-language-code
-
-## Relation note (as recorded)
-
-> **Relation note (2026-12-02, [#84](https://github.com/OpenRailAssociation/oscal4rail/issues/84)).**
-> The multilingual model recorded here (`catalog-format.md` §8) amends
-> [ADR-004](./ADR-004-one-catalog-file-per-regulation-per-language.md): one file per
-> language is the model (§8.4); a file with language-tagged parts is not adopted.
