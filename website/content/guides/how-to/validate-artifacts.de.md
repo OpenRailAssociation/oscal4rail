@@ -3,7 +3,7 @@ title: "How-To: OSCAL4Rail-Artefakte validieren"
 weight: 10
 o4rlinkbase: docs/how-to/validate-artifacts.md
 o4rtranslationof: docs/how-to/validate-artifacts.md
-o4rsourcesha256: 7dfd5650d3e2b625fb8b82f2e27fd52f0b313b5dfdf6e239b1a65b9a3fba1820
+o4rsourcesha256: 20940aacef74cc2c0f2e9f18a9e279d305fafc0f8196036fb31ab8e3193a13da
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH

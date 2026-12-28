@@ -4,7 +4,7 @@ linkTitle: "Select and tailor with profiles"
 weight: 9
 o4rlinkbase: docs/how-to/select-and-tailor-with-profiles.md
 o4rtranslationof: docs/how-to/select-and-tailor-with-profiles.md
-o4rsourcesha256: 7c41364903e629f8a623ea167fac288d6ee9e0f26f83ed43cb9f8402585f8634
+o4rsourcesha256: 4443933858d0c72e5fafe0f9e51a1f02a419d86cffdb7a88600cc83872b6622f
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
@@ -19,8 +19,8 @@ Catalog, der für das System gilt; ein Assessment beginnt dort.
 
 Der Mechanismus ist in
 [profile projection and tailoring](../reference/profile-projection.md) spezifiziert. Die
-zugehörige Entscheidung, [ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md), ist noch
-*Proposed*, die Spezifikation also vorläufig. Profiles werden auch für die Level der Regulatory
+zugehörige Entscheidung, [ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md), ist akzeptiert.
+Profiles werden auch für die Level der Regulatory
 Cascade verwendet; diese Verwendung ist in [cascade as profiles](../reference/cascade-as-profiles.md)
 und in [How-to: adopt OSCAL4Rail](./adopt-in-your-organisation.md), Schritt 4, beschrieben.
 
