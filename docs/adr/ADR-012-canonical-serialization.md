@@ -243,7 +243,7 @@ identity, the XML export changes typography in markup. `CONTRIBUTING.md` states 
 
 **Review trigger.** NIST changes the conversion tools or a serialization, or an owner needs to review a form other than YAML.
 
-## References
+## Links
 
 - [NIST OSCAL serializations](https://pages.nist.gov/OSCAL/learn/concepts/layer/), [`oscal-cli`](https://github.com/metaschema-framework/oscal-cli)
 - [ADR-007](./ADR-007-tooling-foundation.md), [ADR-008](./ADR-008-reproducible-schema-acquisition.md),

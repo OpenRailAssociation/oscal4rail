@@ -8,7 +8,7 @@
 | **Relations** | refines [ADR-007](./ADR-007-tooling-foundation.md) |
 | **Affected** | Consumers of the framework (assessment agents); enablement skills; no framework tool |
 | **Deciders** | Jens Grote, Simon Freihart |
-| **Date** | 2026-10-27 (proposed); 2026-12-02 (accepted) |
+| **Date** | 2026-10-27 |
 | **Last review and reviewer** | n/a (restructured 2026-12-18, #131; the earlier form is in the Git history; the weights of the Pugh matrix are a reconstruction for the deciders to review) |
 | **Issue** | [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82), [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) |
 
@@ -218,8 +218,12 @@ Reading and limits:
 - License vigilance: adopt design patterns/structure as reference; do not copy code or
   assets without a per-asset license check (REUSE/`LICENSES/`).
 
-Status on 2026-12-18: the two spikes are open (acceptance note). The cross-link from ADR-007
-exists (`refined-by` in ADR-007).
+Status on 2026-12-18: the two spikes are open. The cross-link from ADR-007 exists (`refined-by`
+in ADR-007).
+
+The landscape is a snapshot of 2026-10-27 and is not re-verified, except for the trestle
+version: the current `compliance-trestle` release is 5.2.1, based on OSCAL 1.2.1 (see the
+compatibility note in [ADR-007](./ADR-007-tooling-foundation.md)).
 
 ### Follow-ups (as recorded)
 
@@ -231,7 +235,7 @@ exists (`refined-by` in ADR-007).
 
 **Review trigger.** `compliance-trestle-mcp` is archived or changes its licence, or a tool appears that covers L2, L3 or the cascade.
 
-## References
+## Links
 
 ### Sources
 
@@ -244,15 +248,3 @@ exists (`refined-by` in ADR-007).
 - `agentic-agile-authoring` — https://github.com/oscal-compass/agentic-agile-authoring
 - OpenAPM (`apm-cli`) — https://github.com/microsoft/apm
 - ADR-006 (OSCAL4Rail vs. Rulemapping — complementarity), ADR-016 (rules-format decision: build own L2 format, RUML not adopted), ADR-007 (Tooling Foundation / Framework ≠ Content)
-
-## Amendments
-
-> **Acceptance note (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
-> Accepted without change of the decision with the merge of the v0.9 pull request
-> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** The decision (adopt `oscal-compass` as the living
-> reference ecosystem, reference only for the two `mcp-server-for-oscal` repositories,
-> framework scope unchanged) is what [ADR-007](./ADR-007-tooling-foundation.md) as amended
-> on 2026-12-02 builds on. The landscape is a snapshot of 2026-10-27 and is not re-verified
-> by this note, except for the trestle version: the current `compliance-trestle` release is
-> 5.2.1, based on OSCAL 1.2.1 (see the compatibility note in ADR-007). The two spikes under
-> Follow-ups remain open.

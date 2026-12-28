@@ -208,7 +208,7 @@ non-normative and kept as recorded.
 
 **Review trigger.** The assessment specification fixes the fields an assessment needs, or the corpus grows to a size where full regeneration is too slow.
 
-## References
+## Links
 
 ### Sources
 

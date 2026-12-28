@@ -193,7 +193,7 @@ technical debt TD-9 for after 1.0 (`docs/arc42.md` §11).
 
 **Review trigger.** NIST stops publishing release assets, or changes how the metaschema is published.
 
-## References
+## Links
 
 - [OSCAL Releases](https://github.com/usnistgov/OSCAL/releases) — versioned schema assets + SHA256
 - [OSCAL build/README](https://github.com/usnistgov/OSCAL/blob/main/build/README.md) — artifacts generated as release, `make schemas`

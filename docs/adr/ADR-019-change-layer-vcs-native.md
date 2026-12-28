@@ -334,7 +334,7 @@ Status on 2026-12-18: #23, #24 and #25 are done (`change-format.md`, the change 
 
 **Review trigger.** A Git host without the Git core appears among the users, or a consumer needs a change signal the change report cannot carry.
 
-## References
+## Links
 
 - [change-format.md](../reference/change-format.md), [`oscal4rail-change.schema.json`](../../schemas/oscal4rail/oscal4rail-change.schema.json)
 - [ADR-007](./ADR-007-tooling-foundation.md), [ADR-014](./ADR-014-rules-layer-placement.md),

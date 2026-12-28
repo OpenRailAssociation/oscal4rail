@@ -235,7 +235,7 @@ passes ([ADR-027](./ADR-027-nist-metaschema-check-and-known-upstream-findings.md
 
 **Review trigger.** A regulator defines authoritativeness in a way the value range cannot express, or a catalog needs the language versions in one file.
 
-## References
+## Links
 
 ### Sources
 

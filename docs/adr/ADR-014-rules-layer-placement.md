@@ -301,7 +301,7 @@ is checked against catalog and rules is not verified here.
 
 **Review trigger.** An owner needs logic inline for many simple rules (option C), or a version-equality rule blocks a legitimate independent release of rules and catalog.
 
-## References
+## Links
 
 ### Sources
 

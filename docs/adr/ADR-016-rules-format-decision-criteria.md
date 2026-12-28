@@ -660,7 +660,7 @@ standalone reference). This ADR is their traceable evidence base.
 
 **Review trigger.** Rulemapping is published as an OSI-licensed open standard (re-score the affected criteria), or a new candidate format appears that is OSCAL-native.
 
-## References
+## Links
 
 ### Sources
 

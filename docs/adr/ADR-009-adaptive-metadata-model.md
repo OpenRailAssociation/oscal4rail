@@ -340,7 +340,7 @@ Action 1 is superseded in part by ADR-025 D6 (`rule-format` and `provenance-ref`
 
 **Review trigger.** A jurisdiction or an organisation needs a profile the layering cannot express, or an owner's taxonomy cannot be generated into a vocabulary.
 
-## References
+## Links
 
 ### Sources
 

@@ -13,7 +13,7 @@ SPDX-License-Identifier: Apache-2.0
 | **Relations** | amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) |
 | **Affected** | Layers 1 to 3; `docs/reference/catalog-format.md` §7.1, `rules-layer.md`, `change-format.md`; `tools/validate.py`, `tools/change.py`, `tools/generate_doc.py` |
 | **Deciders** | Jens Grote |
-| **Date** | 2026-11-11 (proposed); 2026-12-02 (accepted) |
+| **Date** | 2026-11-11 |
 | **Last review and reviewer** | n/a (restructured 2026-12-18, #131; the earlier form is in the Git history; the weights and the Pugh matrix are a reconstruction for the decider to review) |
 | **Issue** | [#104](https://github.com/OpenRailAssociation/oscal4rail/issues/104), [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) |
 
@@ -279,6 +279,12 @@ Reading and limits:
   version. What counts as "published" (a Git tag, a ref) must be defined.
 - **Two lifecycles can disagree**, and the framework will deliberately not say so.
 
+**Implementation choice (to be confirmed in review).** The open point under Negative /
+trade-offs ("what counts as published") is handled in the reference tools by making the
+previous published version an explicit input of the publication check (`validate.py
+--previous <file>`). Which Git tag or ref an organisation treats as "published" is its own
+release convention and is not fixed by the framework.
+
 #### Follow-ups
 - #104: implement this ADR (catalog format, rules schema, validator, change layer, tests).
 - Amend ADR-018 (lifecycle axis words) and ADR-019 with `change-format.md` (`removed` is no
@@ -293,7 +299,7 @@ recorded there.
 
 **Review trigger.** NIST changes its control status values, or an owner needs a lifecycle state that the four values cannot express.
 
-## References
+## Links
 
 ### Sources
 
@@ -306,15 +312,3 @@ recorded there.
   content), [ADR-007](./ADR-007-tooling-foundation.md) (Framework ≠ Content)
 - `docs/reference/catalog-format.md` §2 (ids), §3 (verbatim statement);
   `docs/reference/change-format.md` §4.1
-
-## Amendments
-
-> **Acceptance note (2026-12-02).** The decisions in this ADR are the ones the maintainer
-> recorded in [#104](https://github.com/OpenRailAssociation/oscal4rail/issues/104)
-> ("Decision (maintainer, 2026-11-11)" and the items marked "decided").
->
-> **Implementation choice (2026-12-02, to be confirmed in review).** The open point under
-> Negative / trade-offs ("what counts as published") is handled in the reference tools by
-> making the previous published version an explicit input of the publication check
-> (`validate.py --previous <file>`). Which Git tag or ref an organisation treats as
-> "published" is its own release convention and is not fixed by the framework.

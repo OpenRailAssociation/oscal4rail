@@ -398,7 +398,7 @@ authority profile and no structural validation of authority relations; the terms
 
 **Review trigger.** An organisation's authority profile is to be validated for the first time (the model is not implemented yet), or open question 1 is decided.
 
-## References
+## Links
 
 ### Sources
 

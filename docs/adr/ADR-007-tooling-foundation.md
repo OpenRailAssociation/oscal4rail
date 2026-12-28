@@ -8,7 +8,7 @@
 | **Relations** | refined-by [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md); refined-by [ADR-019](./ADR-019-change-layer-vcs-native.md); refined-by [ADR-020](./ADR-020-assessment-layer-nist-profile.md) |
 | **Affected** | Every framework tool; `pyproject.toml` (dependencies); the boundary between framework and content cited by later ADRs |
 | **Deciders** | Jens Grote |
-| **Date** | 2026-08-03 (proposed); addendum 2026-09-29; 2026-12-02 (accepted as amended) |
+| **Date** | 2026-08-03; addendum 2026-09-29; amended 2026-12-02 |
 | **Last review and reviewer** | n/a (restructured 2026-12-18, #131; the earlier form is in the Git history; the criteria and the Pugh matrix are a reconstruction for the decider to review) |
 | **Issue** | [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82), [#131](https://github.com/OpenRailAssociation/oscal4rail/issues/131) |
 
@@ -254,7 +254,7 @@ Reading and limits:
 **Review trigger.** A framework function needs profile resolution or another capability that only an
 external tool provides, or `compliance-trestle` follows the pinned OSCAL version.
 
-## References
+## Links
 
 - [compliance-trestle](https://github.com/oscal-compass/compliance-trestle) – Apache 2.0
 - [compliance-trestle-mcp](https://github.com/oscal-compass/compliance-trestle-mcp) – MCP server

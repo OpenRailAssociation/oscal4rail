@@ -188,7 +188,7 @@ The invariant "chapter in the ID equals `source-chapter`" is checked (contract r
 
 **Review trigger.** Every model the framework uses has an OSCAL4Rail constraints schema (then decide `--require-o4r`, #42), or the NIST metaschema constraints become part of the standard check.
 
-## References
+## Links
 
 ### Sources
 

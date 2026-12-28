@@ -13,8 +13,7 @@ to the system; an assessment starts from there.
 
 The mechanism is specified in
 [profile projection and tailoring](../reference/profile-projection.md). Its decision,
-[ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md), is still *Proposed*, so the
-specification is provisional. Profiles are also used for the levels of the regulatory
+[ADR-021](../adr/ADR-021-profile-projection-and-tailoring.md), is accepted. Profiles are also used for the levels of the regulatory
 cascade; that use is described in [cascade as profiles](../reference/cascade-as-profiles.md)
 and in [How-to: adopt OSCAL4Rail](./adopt-in-your-organisation.md), step 4.
 

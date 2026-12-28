@@ -303,7 +303,7 @@ BS-KI example shows the levels `attestation` and `guardrail` (#27, closed).
 
 **Review trigger.** NIST changes the assessment models (see the re-evaluation trigger in the consequences), or an owner needs a release level that the three levels cannot express.
 
-## References
+## Links
 
 ### Sources
 

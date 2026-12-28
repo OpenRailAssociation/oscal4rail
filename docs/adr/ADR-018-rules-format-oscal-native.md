@@ -414,7 +414,7 @@ Status on 2026-12-18: the reference evaluator exists (`tools/evaluate.py`, `appl
 
 **Review trigger.** An owner's rules cannot be expressed in Subset v1, or the measured hit rate of the golden set (follow-ups) shows the convention does not decide applicability correctly.
 
-## References
+## Links
 
 ### Sources
 
