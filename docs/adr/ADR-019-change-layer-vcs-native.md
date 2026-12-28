@@ -19,15 +19,18 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Decision and rationale
 
-The decision is stated in D1 to D8 below, as recorded. Two later decisions change parts of it: the
-lifecycle words and the removal of the category `removed` ([ADR-022](./ADR-022-lifecycle-nist-status.md),
-see its Consequences), and the compared fields and categories and the complete version mapping
-([ADR-028](./ADR-028-change-report-complete-version-mapping.md)).
+The decision is stated in D1 to D8 below. D1, D3 and D7 state the current form: later decisions
+changed the lifecycle words and removed the category `removed`
+([ADR-022](./ADR-022-lifecycle-nist-status.md), see its Consequences), made the change layer treat
+catalog, control and rule alike ([ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) D7), and
+fixed the compared fields, the categories and the complete version mapping
+([ADR-028](./ADR-028-change-report-complete-version-mapping.md)). The earlier wording is in the Git
+history.
 
 **Not decided here:** the consuming engine (impact against real systems, agentic interpretation,
 follow-up actions); it is the consumer's (D4, fact 4).
 
-### Decision as recorded (2026-11-05)
+### The decision
 
 L3 is the **VCS-native semantic interpretation of a change**, specified and schema-defined
 by the framework, **not** a file-diff engine and **not** a consuming engine.
@@ -38,9 +41,14 @@ L3 **uses** the existing VCS capabilities (diff, history, authorship, sign-off, 
 governance process) and builds **only the additive, governance-semantic delta** Git does
 not have:
 
-- **Classification** of each control-level change, in three disjoint dimensions:
-  existence (`added`, `removed`), lifecycle (`deprecated`, `superseded`, `withdrawn`),
-  strength (`tightened`, `relaxed`, `inverted`), with `content-changed` as fallback.
+- **Classification** of each control-level change, in four disjoint dimensions: existence
+  (`added`), lifecycle (`activated`, `experimental`, `deprecated`, `superseded`,
+  `withdrawn`, read alike on the catalog, the control and the rule,
+  [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) D7), strength (`tightened`,
+  `relaxed`, `inverted`) and content (`content-changed`, the fallback), plus `unchanged` for a control without a change. A control is never deleted
+  ([ADR-022](./ADR-022-lifecycle-nist-status.md)), so there is no category `removed`. The
+  category is named by the new state ([ADR-028](./ADR-028-change-report-complete-version-mapping.md)
+  D6).
 - **Impact model**: change → affected contexts (applicability `class`) → affected cascade
   levels (via the `specializes`/`concretizes`/… relations) → **required action**.
 
@@ -63,11 +71,14 @@ L2 signal (ADR-018), not from prose:
 
 - `modality.rank` decreases (e.g. recommended → binding) ⇒ **tightened**; increases ⇒
   **relaxed**.
-- `modality.polarity` flips (`required` ↔ `forbidden`) ⇒ **replaced** (obligation inverted).
-- `applicability` covers **more** contexts ⇒ tightened; **fewer** ⇒ relaxed.
+- `modality.polarity` flips (`required` ↔ `forbidden`) ⇒ **inverted** (obligation inverted).
+- A change of `applicability` or of `applies-when` is reported as `content-changed` and not
+  graded as tightened or relaxed: the obligation words of L1 have no declared order, and
+  widening an expression would need an evaluation over the context space
+  ([ADR-028](./ADR-028-change-report-complete-version-mapping.md) D7).
 
 If a catalog has **no L2** (L1 statements only), `tightened`/`relaxed` is **not**
-derivable: the change is reported as `added`/`removed`/`content-changed`, never guessed.
+derivable: the change is reported as `added`/`content-changed`, never guessed.
 (First Principles honesty, Goodhart protection: no fake precision.)
 
 #### D4: The framework documents the method and defines the interface; it does not build the consumer
@@ -130,11 +141,15 @@ basis. Concretely:
 - The compared versions are the mapping's `source-resource` / `target-resource`
   (version coupling, ADR-014); the old/new signal snapshot and the impact chain ride on
   O4R `props`.
-- **Existence changes use the NIST gap-summary, not a one-sided map.** A NIST `map`
+- **An added control uses the NIST gap-summary, not a one-sided map.** A NIST `map`
   requires both `sources` and `targets` (each `minItems: 1`). An `added` control (target
-  only) therefore goes in `target-gap-summary`, a `removed` control (source only) in
-  `source-gap-summary`. This is the only solution that keeps the report a valid OSCAL
-  mapping and **upgradeable on the NIST schema** (no empty-side hack, no fork).
+  only) therefore goes in `target-gap-summary`. This keeps the report a valid OSCAL
+  mapping and **upgradeable on the NIST schema** (no empty-side hack, no fork). There is
+  no `source-gap-summary`: a control is never deleted
+  ([ADR-022](./ADR-022-lifecycle-nist-status.md)).
+- **The report is a complete version mapping.** Every control present in both states is one
+  `map`; a control without a change carries the relationship `unchanged`
+  ([ADR-028](./ADR-028-change-report-complete-version-mapping.md) D1).
 - Validation is two-pass: NIST pass against `oscal-mapping.json` **plus** an O4R pass
   against `oscal4rail-change.schema.json`. A change report is therefore a valid OSCAL
   document **and** a valid OSCAL4Rail change report.
