@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 | **ADR number** | 022 |
 | **Status** | Accepted |
 | **Summary of the decision** | A control is never deleted. It is retired with the NIST control prop `status`, which works without a rule-set; a control without the prop is current. OSCAL4Rail uses the NIST status words on both layers where the meaning is the same (`draft` becomes `experimental`). The control status and the rule status are two separate lifecycles; validity stays a statement of the rules layer. A rule-id and a control id are never reused. |
-| **Relations** | amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) |
+| **Relations** | amends [ADR-018](./ADR-018-rules-format-oscal-native.md); amends [ADR-019](./ADR-019-change-layer-vcs-native.md); amends [ADR-020](./ADR-020-assessment-layer-nist-profile.md); amended-by [ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) |
 | **Affected** | Layers 1 to 3; `docs/reference/catalog-format.md` §7.1, `rules-layer.md`, `change-format.md`; `tools/validate.py`, `tools/change.py`, `tools/generate_doc.py` |
 | **Deciders** | Jens Grote |
 | **Date** | 2026-11-11 |
@@ -308,6 +308,34 @@ changes: the rule status stays an owner-declared label bound to that axis, valid
 the rules layer, and the successor of a rule stays the field `superseded-by`. The rule status is
 a lifecycle of its own, separate from the control status that this ADR introduces on the control
 layer; neither is derived from the other.
+
+### Consequence for ADR-019
+
+[ADR-019](./ADR-019-change-layer-vcs-native.md) changes as follows.
+
+- **`removed` is no longer a change category** (D3, D7). A control is never deleted; it
+  is retired with the NIST control prop `status`. A control id that is missing from the
+  new state is an error at publication, not a change: the reference CLI stops and writes
+  no report. The `source-gap-summary` is therefore not used.
+- **Control status transitions are changes in their own right** and are detected without
+  a rule-set, because the status is stated on the control (L1). Rule status transitions
+  are detected as before, with a rule-set (L2). The `changed-field` prop names the layer
+  that changed.
+- **The lifecycle words are the NIST words:** the transition into force is from
+  `experimental` (formerly `draft`).
+- **No cross-layer check** is added. Whether a control status and a rule status fit
+  together is content and stays outside the tools, as D8 already states.
+
+One-sided changes reduce to newly added controls. How a report stays a valid NIST mapping
+when it contains only additions, or no change at all, is decided in
+[ADR-028](./ADR-028-change-report-complete-version-mapping.md).
+
+### Consequence for ADR-020
+
+[ADR-020](./ADR-020-assessment-layer-nist-profile.md) assesses the retired controls and rules as
+follows. Which rules are assessed follows the rule lifecycle (in force: `active`, `deprecated`);
+without a rule-set, a control with `status` `experimental`, `superseded` or `withdrawn` is not
+assessed.
 
 **Review trigger.** NIST changes its control status values, or an owner needs a lifecycle state that the four values cannot express.
 

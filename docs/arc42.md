@@ -1,6 +1,6 @@
 # OSCAL4Rail – Architecture Documentation (arc42)
 
-> **Version:** 0.9.0 (2026-12-18 – synced with ADR-001…ADR-027, rebuilt in [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85))
+> **Version:** 0.9.0 (2026-12-18 – synced with ADR-001…ADR-029, rebuilt in [#85](https://github.com/OpenRailAssociation/oscal4rail/issues/85))
 > **License:** Apache-2.0 (the NIST OSCAL schemas under `schemas/nist/`: CC0-1.0)
 > **Inspired by:** Arpad Vasarhelyi
 >
@@ -536,6 +536,8 @@ or Deprecated. Relations between ADRs (amends, supersedes, refines) are stated i
 | [ADR-025](adr/ADR-025-one-lifecycle-pattern-and-core-props.md) | One lifecycle pattern for catalog, control and rule (optional status, absent = current, the four NIST words; rule status without `active`), read alike in the change and assessment layers; core props `cascade-level` (mandatory) and `lifecycle-status` | Accepted | 2026-12-15 |
 | [ADR-026](adr/ADR-026-owner-approval-in-the-artifact.md) | The owner's approval of a catalog or rule-set version is a NIST `metadata.actions` approval in the artifact, bound to the version; no dependency on DCO, signed commits or forge approvals; mandatory with `--strict`; the review document marks the delta; the organisation decides its approval process | Accepted | 2026-12-15 |
 | [ADR-027](adr/ADR-027-nist-metaschema-check-and-known-upstream-findings.md) | One way the framework brings to check the NIST models with `oscal-cli` (metaschema constraints, YAML/JSON/XML roundtrip with three documented normalizations); defects of the NIST metaschema are registered in `docs/upstream-findings.yaml`, a registration that matches nothing fails as unused; a warning does not fail; the decision records of ADR-021 D6 stay as they are | Accepted | 2026-12-18 |
+| [ADR-028](adr/ADR-028-change-report-complete-version-mapping.md) | Every control present in both versions is one `map` of the change report, `unchanged` when nothing changed, so the report is always a complete valid NIST mapping; one set of compared fields and categories (`inverted`, `activated`, `experimental`, applicability as `content-changed`, fixed precedence) | Accepted | 2026-12-02 |
+| [ADR-029](adr/ADR-029-assessment-result-model.md) | The assessment result model: one scale with NIST words, one verdict per finding naming its control, the mapping to the binary NIST state, the human release level as a result prop, the citation of an AMC or an alternative | Accepted | 2026-12-02 |
 
 > **Note.** The Rules-Layer (Layer 2) format decision is settled: [ADR-016](adr/ADR-016-rules-format-decision-criteria.md)
 > fixed the evaluation grid and concluded "build the own format, do not adopt";

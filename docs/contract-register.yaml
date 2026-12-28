@@ -492,7 +492,7 @@ contract-register:
     remarks: As RUL-02; the meaning of an id is the owner's judgement and not checked by a tool.
   - id: A18-04
     source: docs/adr/ADR-018-rules-format-oscal-native.md
-    clause: '| `status` | lifecycle | MUST | **declared**'
+    clause: '| `status` | lifecycle | MAY | **declared**'
     enforced-by: tools/validate.py (labels declared in vocabularies.status); oscal4rail-rules.schema.json (lifecycle axis)
     status: enforced
     tests:
