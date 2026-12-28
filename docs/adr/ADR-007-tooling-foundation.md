@@ -14,7 +14,7 @@
 
 ## Decision and rationale
 
-D1 to D4 state the decision as amended on 2026-12-02 (the amendment is kept unchanged below).
+D1 to D4 state the decision as it stands.
 
 **D1. Framework ≠ Content.** The framework defines structure, schemas, tools and methods. It never
 authors, interprets or approves regulatory content; rule text, vocabularies, values and decisions are
@@ -26,7 +26,7 @@ this boundary as "Framework ≠ Content (ADR-007)".
 [ADR-019](./ADR-019-change-layer-vcs-native.md)), `tools/generate_doc.py` (regenerator), and since
 then `tools/evaluate.py` ([ADR-021](./ADR-021-profile-projection-and-tailoring.md)). Dependencies:
 `jsonschema`, `PyYAML`, `regex`. Reason: an inspectable, dependency-lean core in one runtime
-(addendum of 2026-09-29).
+(see the engine line below).
 
 **D3. `compliance-trestle` is the reference ecosystem, not a runtime dependency.** It is used for
 cross-checks (validation, profile resolution) and is the integration point for consumers
@@ -38,6 +38,37 @@ Python core; no second runtime. It remains a reference.
 
 **Not decided here:** the pinned OSCAL version ([ADR-008](./ADR-008-reproducible-schema-acquisition.md));
 how a consumer integrates agents (ADR-015).
+
+### Engine line for the foundation (build vs. adopt), as recorded 2026-09-29
+
+Clarification as part of foundation work (WP0). Does **not** revoke the decision above,
+but sharpens the order for the *first viable foundation*.
+
+**Updated facts (2026-09-29):**
+- `compliance-trestle` is now a **CNCF Sandbox Project** (no longer solely
+  IBM-driven) — the governance risk from "Consequences/Negative" has decreased.
+- NIST provides schemas as versioned release assets (→ [ADR-008](./ADR-008-reproducible-schema-acquisition.md)),
+  enabling the validation core **without** trestle.
+
+**Decision for the foundation phase (WP1–WP4):**
+
+The foundation's *engine line* is a **lightweight Python core** (`jsonschema`,
+Draft-07, minimal/portable/inspectable — tech stack principle). The tools decided on in ADR-007
+remain valid, but in clearly delimited roles:
+
+| Function | Foundation (standard) | Optional reference/backend |
+|----------|-----------------------|----------------------------|
+| Schema retrieval | NIST release assets + SHA256 (ADR-008) | `oscal-cli`/`make schemas` (audit/fallback) |
+| Validation | own Python validator (NIST schema + O4R constraints) | `oscal-cli` / `trestle validate` (cross-check) |
+| Profile resolution | (later) | `compliance-trestle` (already evaluated) |
+| Diff (Change Engine) | Python diff over OSCAL-JSON + Railway classification | `oscal-deep-diff` as reference/backend |
+| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (consumer side) |
+
+**Rationale:** For the governance pitch, an **inspectable, dependency-lean core**
+is more valuable than a multi-runtime stack. `trestle`/`oscal-deep-diff`/`oscal-cli` remain the
+reference for cross-checks and for functions beyond the foundation (profile resolution,
+MCP). The trestle-plugin option (ADR-007 core) is thus **not rejected**, but deferred to the
+time after the foundation.
 
 ### Original decision (2026-08-03)
 
@@ -251,6 +282,21 @@ Reading and limits:
 - oscal-deep-diff subset for required diff logic optionally port to Python (eliminates Node dependency)
 - Fallback: If trestle is discontinued, plugin code can be extracted as standalone CLI
 
+### Compatibility with `compliance-trestle`
+
+**Verified 2026-12-02.** The framework pins NIST OSCAL **1.2.3**
+(`schemas/nist/manifest.json`, [ADR-008](./ADR-008-reproducible-schema-acquisition.md)).
+The current `compliance-trestle` release **5.2.1** reports "Trestle version v5.2.1 based
+on OSCAL version 1.2.1" (`trestle version`). Checked with it: `trestle import` and
+`trestle validate -a` accept the PoC catalog BS-KI, the rules example catalog and
+the change report `examples/change/example-change.yaml` (a NIST `mapping-collection`;
+trestle 5.2.1 ships the Mapping model). Consequences: (a) the authoritative check is the
+pinned 1.2.3 schema in `tools/validate.py`; a trestle result is a cross-check against
+1.2.1, not a substitute; (b) a construct that exists only in 1.2.3 would not be known to
+trestle 5.2.1; none is used by the framework today (verified for the artifacts above
+only); (c) the Mapping model is usable with trestle for import and validation, so the
+Layer 3 report and the control mappings stay consumable by trestle-based tools.
+
 **Review trigger.** A framework function needs profile resolution or another capability that only an
 external tool provides, or `compliance-trestle` follows the pinned OSCAL version.
 
@@ -263,73 +309,3 @@ external tool provides, or `compliance-trestle` follows the pinned OSCAL version
 - [compliance-trestle-fedramp](https://github.com/oscal-compass/compliance-trestle-fedramp) – Reference for sectoral plugin
 
 ---
-
-## Amendments
-
-> **Amendment (2026-12-02, [#82](https://github.com/OpenRailAssociation/oscal4rail/issues/82)).
-> Accepted as amended with the merge of the v0.9 pull request
-> ([#127](https://github.com/OpenRailAssociation/oscal4rail/pull/127)).** Later accepted decisions build on this ADR and refine it; this
-> amendment states the decision as it stands, so that there is one current state.
->
-> 1. **Framework ≠ Content (the boundary later ADRs cite as "ADR-007").** The framework
->    defines structure, schemas, tools and methods. It never authors, interprets or
->    approves regulatory content; rule text, vocabularies, values and decisions are the
->    owner's. ADR-008, -009, -010, -012, -013, -014, -015, -017, -018, -019, -020 and -022 cite this
->    boundary as "Framework ≠ Content (ADR-007)". The original text below does not state
->    it in these words; this amendment makes it explicit.
-> 2. **The engine line is a lightweight Python core**, as the 2026-09-29 addendum below
->    decided for the foundation and as built: `tools/validate.py` (two-pass validation,
->    [ADR-013](./ADR-013-validator-consolidation.md)), `tools/change.py` (Layer 3,
->    [ADR-019](./ADR-019-change-layer-vcs-native.md)), `tools/generate_doc.py`
->    (regenerator). Dependencies: `jsonschema`, `PyYAML`, `regex`.
-> 3. **`compliance-trestle` is the reference ecosystem, not a runtime dependency.** It is
->    used for cross-checks (validation, profile resolution) and is the integration point
->    for consumers ([ADR-015](./ADR-015-oscal-agent-tooling-landscape.md):
->    `compliance-trestle-mcp` for agents). The `trestle-oscal4rail` plugin of the original
->    decision is not built; it stays an option, without an issue.
-> 4. **`oscal-deep-diff` is superseded for Layer 3** by ADR-019 (VCS-native
->    interpretation in the Python core; no second runtime). It remains a reference.
->
-> **Compatibility note (verified 2026-12-02).** The framework pins NIST OSCAL **1.2.3**
-> (`schemas/nist/manifest.json`, [ADR-008](./ADR-008-reproducible-schema-acquisition.md)).
-> The current `compliance-trestle` release **5.2.1** reports "Trestle version v5.2.1 based
-> on OSCAL version 1.2.1" (`trestle version`). Checked with it: `trestle import` and
-> `trestle validate -a` accept the PoC catalog BS-KI, the rules example catalog and
-> the change report `examples/change/example-change.yaml` (a NIST `mapping-collection`;
-> trestle 5.2.1 ships the Mapping model). Consequences: (a) the authoritative check is the
-> pinned 1.2.3 schema in `tools/validate.py`; a trestle result is a cross-check against
-> 1.2.1, not a substitute; (b) a construct that exists only in 1.2.3 would not be known to
-> trestle 5.2.1; none is used by the framework today (verified for the artifacts above
-> only); (c) the Mapping model is usable with trestle for import and validation, so the
-> Layer 3 report and the control mappings stay consumable by trestle-based tools.
-
-### Addendum (2026-09-29): Engine Line for the Foundation (Build vs. Adopt)
-
-Clarification as part of foundation work (WP0). Does **not** revoke the decision above,
-but sharpens the order for the *first viable foundation*.
-
-**Updated facts (2026-09-29):**
-- `compliance-trestle` is now a **CNCF Sandbox Project** (no longer solely
-  IBM-driven) — the governance risk from "Consequences/Negative" has decreased.
-- NIST provides schemas as versioned release assets (→ [ADR-008](./ADR-008-reproducible-schema-acquisition.md)),
-  enabling the validation core **without** trestle.
-
-**Decision for the foundation phase (WP1–WP4):**
-
-The foundation's *engine line* is a **lightweight Python core** (`jsonschema`,
-Draft-07, minimal/portable/inspectable — tech stack principle). The tools decided on in ADR-007
-remain valid, but in clearly delimited roles:
-
-| Function | Foundation (standard) | Optional reference/backend |
-|----------|-----------------------|----------------------------|
-| Schema retrieval | NIST release assets + SHA256 (ADR-008) | `oscal-cli`/`make schemas` (audit/fallback) |
-| Validation | own Python validator (NIST schema + O4R constraints) | `oscal-cli` / `trestle validate` (cross-check) |
-| Profile resolution | (later) | `compliance-trestle` (already evaluated) |
-| Diff (Change Engine) | Python diff over OSCAL-JSON + Railway classification | `oscal-deep-diff` as reference/backend |
-| AI-Agent integration | out of scope of foundation | `compliance-trestle-mcp` (consumer side) |
-
-**Rationale:** For the governance pitch, an **inspectable, dependency-lean core**
-is more valuable than a multi-runtime stack. `trestle`/`oscal-deep-diff`/`oscal-cli` remain the
-reference for cross-checks and for functions beyond the foundation (profile resolution,
-MCP). The trestle-plugin option (ADR-007 core) is thus **not rejected**, but deferred to the
-time after the foundation.
