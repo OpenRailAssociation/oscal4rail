@@ -58,7 +58,7 @@ example catalogs belongs to the respective governance owner.
 | Document | Type | Audience | Purpose | Status |
 |----------|------|----------|---------|--------|
 | `motivation.md` | explanation | newcomers | why OSCAL4Rail exists: the next major release of governance, lessons learned, rail origin | rewritten; content to be checked by the maintainers |
-| `oss-structure.md` | explanation | contributors | project structure: layout, governance, releases, communication | outdated: shows the planned incubation structure; to be rewritten against `main` |
+| `oss-structure.md` | explanation | contributors | repository layout and pointers to the rules of the project | current (rewritten against the repository, 2026-12-28) |
 | `openrail-incubation-proposal.md` | explanation | OpenRail, contributors | Stage 1 incubation questionnaire (accepted 2026-09-30) | historical |
 | `documentation-map.md` | reference | maintainers, contributors | this inventory | current |
 | `../catalogs/bs-ki/README.md` | explanation | maintainers, contributors | BS-KI is a historical proof of concept from Hack4Rail: not a reference catalog, not a conformance subject, not maintained here; known deviations | new (2026-12-14) |
@@ -101,7 +101,7 @@ example catalogs belongs to the respective governance owner.
 | `how-to/migrate-existing-governance.md` | presented extraction as the way to publication (now: draft only, owner approval); `tools/diff.py` does not exist; archive copies instead of Git history (ADR-019); chapter grep pattern | fixed |
 | `how-to/verify-it-systems.md` | `tools/filter.py`, `diff.py`, `filter-diff.py`, `verify.py` do not exist; evidence format is not OSCAL | rewritten on the Assessment layer with tools that exist (commands run 2026-12-28) |
 | `examples/scenarios.md` | `tools/filter.py`, `diff.py`, `impact-analysis.py` do not exist; invented BS-KI changes and figures | rewritten on the synthetic examples and the tools that exist |
-| `oss-structure.md` | planned layout differs from the repository | marked outdated; rewrite against `main` |
+| `oss-structure.md` | planned layout differed from the repository; catalog owners, release process and adoption plan that nothing in the repository confirms | rewritten against the repository |
 | `adr/ADR-007`, `adr/ADR-008` | links `./adr/…` pointed to a non-existing folder | fixed |
 | `failure-modes.md` | L3-1, L3-2, L3-6 described the behaviour before v0.9 (titles and applicability not compared; deleted controls reported as `removed`) | fixed; re-observed 2026-12-03 |
 | `how-to/adopt-in-your-organisation.md`, `tutorials/getting-started.md`, `how-to/author-a-catalog.md` | change-report field names (`rule.modality.rank`), validation report format (YAML, not JSON), section anchor of the change format | fixed |
