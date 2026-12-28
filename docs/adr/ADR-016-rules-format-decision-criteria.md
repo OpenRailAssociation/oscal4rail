@@ -658,6 +658,17 @@ standalone reference). This ADR is their traceable evidence base.
   consistently (K10 = 6 for every RaC candidate confirmed the cascade gap is real, not a
   grid artifact).
 
+### Consequence for ADR-006
+
+[ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md) left the choice of the concrete rules format
+open. This ADR answers it. It re-evaluated Rulemapping/RUML on an **equal footing** with all
+other candidates (so ADR-006 would not act as a confirmation bias) and scored it ⌀ 4.78.
+Outcome: **build the own L2 format, do not adopt** an existing one; **RUML is not adopted as the
+L2 format**. What remains valid from ADR-006 is the **positioning** (different problems for
+different audiences) and the **process handover** (a Rulemap *could* feed as input into an OSCAL
+catalog). The placement/version-coupling mechanism stays as fixed by
+[ADR-014](./ADR-014-rules-layer-placement.md).
+
 **Review trigger.** Rulemapping is published as an OSI-licensed open standard (re-score the affected criteria), or a new candidate format appears that is OSCAL-native.
 
 ## Links
@@ -671,13 +682,3 @@ standalone reference). This ADR is their traceable evidence base.
 - [cascade-as-profiles.md](../reference/cascade-as-profiles.md) §6 (mapping collection)
 - OpenRail open-sourcing practice (OSI-approved license requirement)
 - Candidate analysis issues: #14–#22; Rules Layer spec issue #8
-
-## Scope note (as recorded)
-
-> **Scope of this ADR.** It defines the **evaluation grid and scoring method** and records
-> the **completed analyses** of candidate rules-layer formats (#14–#22). It is now
-> **Accepted**: the grid is fixed, all nine candidates are assessed, K4 is un-parked, and the
-> **review outcome** is recorded below (see *Review outcome*). It remains **not** the final
-> format decision — per the separation agreed with the owner, the **format selection and the
-> own-format specification are a separate, later ADR** (rules-layer spec, #8). This ADR is the
-> traceable evidence base that decision will cite.

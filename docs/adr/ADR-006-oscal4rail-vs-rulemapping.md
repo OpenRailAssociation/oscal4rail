@@ -28,10 +28,10 @@ into an OSCAL4Rail catalog: a handover, not a shared artifact.
 
 **D4. Decision logic sits beside the control, in a separate linked artifact.** Not in the catalog.
 Reason: data and logic stay separate. [ADR-014](./ADR-014-rules-layer-placement.md) makes the
-placement and the version coupling binding (amendment of 2026-10-27).
+placement and the version coupling binding.
 
 **Not decided here:** the format of the rules layer; [ADR-016](./ADR-016-rules-format-decision-criteria.md)
-re-evaluated Rulemapping on an equal footing and does not adopt it (amendment of 2026-11-05).
+re-evaluated Rulemapping on an equal footing and does not adopt it.
 
 **OSCAL4Rail and Rulemapping solve different problems for different audiences. They are
 neither competitors nor necessarily to be integrated.**
@@ -439,26 +439,3 @@ Pilot test conducted on 2026-06-25:
 - [SPRIND Law-as-Code](https://sprind.org/en/actions/strategic-projects/law-as-code)
 - [Rulemapping Builder](https://builder.rulemapping.org)
 - [NIST OSCAL](https://pages.nist.gov/OSCAL/)
-
-## Amendments
-
-> **Amendment (2026-10-27, [ADR-014](./ADR-014-rules-layer-placement.md)).** This ADR
-> argued for the placement of decision logic (an external rulemap, referenced via
-> `link rel="decision-logic"`, rather than mixing data and logic in the catalog).
-> ADR-014 **confirms** that direction and makes the **placement and version-coupling
-> mechanism binding** (separate linked logic artifact; version coupling via the NIST
-> `metadata.version` field, enforced by the validation tool). In **exactly this
-> aspect**, ADR-006 is refined/superseded by ADR-014. The broader positioning
-> (Rulemapping and OSCAL4Rail solve different problems for different audiences) remains
-> unchanged. The choice of the concrete rules **format** is still open and will be
-> decided after the analysis phase (AP0, issues #13–#22) in a separate ADR.
-
-> **Amendment (2026-11-05, [ADR-016](./ADR-016-rules-format-decision-criteria.md)).** The
-> format question left open above is now **answered**. ADR-016 (Accepted) re-evaluated
-> Rulemapping/RUML on an **equal footing** with all other candidates (so ADR-006 would not
-> act as a confirmation bias) and scored it ⌀ 4.78. Outcome: **build the own L2 format, do
-> not adopt** an existing one; **RUML is not adopted as the L2 format**. What remains valid
-> from this ADR is the **positioning** (different problems for different audiences) and the
-> **process handover** (a Rulemap *could* feed as input into an OSCAL catalog). The
-> placement/version-coupling mechanism stays as fixed by ADR-014. Re-evaluation trigger: if
-> RUML is published as an OSI-licensed open standard, the relevant criteria are re-scored.

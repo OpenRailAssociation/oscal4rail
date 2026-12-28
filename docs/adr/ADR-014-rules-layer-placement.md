@@ -299,6 +299,16 @@ is checked against catalog and rules is not verified here.
 - Define how the round-trip generator co-presents control and linked logic for owner
   sign-off.
 
+### Consequence for ADR-006
+
+[ADR-006](./ADR-006-oscal4rail-vs-rulemapping.md) argued for the placement of decision logic
+(an external rulemap, referenced via `link rel="decision-logic"`, rather than mixing data and
+logic in the catalog). This ADR **confirms** that direction and makes the **placement and
+version-coupling mechanism binding** (separate linked logic artifact; version coupling via the
+NIST `metadata.version` field, enforced by the validation tool). In **exactly this aspect**,
+ADR-006 is refined/superseded by this ADR. The broader positioning (Rulemapping and OSCAL4Rail
+solve different problems for different audiences) remains unchanged.
+
 **Review trigger.** An owner needs logic inline for many simple rules (option C), or a version-equality rule blocks a legitimate independent release of rules and catalog.
 
 ## Links
