@@ -1,160 +1,72 @@
 ---
-title: "How-To: IT-Systeme gegen OSCAL4Rail-Catalogs verifizieren"
+title: "How-To: IT-Systeme gegen einen Catalog verifizieren"
 weight: 40
 o4rlinkbase: docs/how-to/verify-it-systems.md
 o4rtranslationof: docs/how-to/verify-it-systems.md
-o4rsourcesha256: aea6da259fc27adecbd06947914ed1ec2561fdffbaa0ce2886eb560a86be29ce
+o4rsourcesha256: f6dda50c36ca2b66647a134bdc12f91eefddfcdbe0e6bfb5b5885fdefab8b834
 ---
 <!--
 SPDX-FileCopyrightText: 2026 DB Systel GmbH
 SPDX-License-Identifier: Apache-2.0
 -->
 
-> **Status: veraltet.** Geprüft gegen `main` am 2026-12-02 (#86). Die Schritte 2 und 5 und
-> das CI-Gate rufen Tools auf, die im Repository nicht existieren (`tools/filter.py`,
-> `tools/diff.py`, `tools/filter-diff.py`, `tools/verify.py`). Die Evidence-Datei in
-> Schritt 4 ist ein formloses Beispiel, nicht das OSCAL-Assessment-Results-Format von
-> Layer 4. Die unten genannten "Verification Levels" L1 bis L4 sind nicht die
-> Framework-Layer L1 bis L4. Heute funktioniert: der Vergleich zweier Catalog-Versionen mit
-> `tools/change.py` (siehe
-> [How-to: migrate existing governance](./migrate-existing-governance.md), Schritt 7) und
-> das Filtern von Controls nach Applicability in Python (siehe
-> [How-to: integrate agents](./integrate-agents.md)). Diese Anleitung wird auf Basis des
-> Assessment Layers neu geschrieben.
+Diese Anleitung zeigt, wie Sie ein System mit dem Assessment Layer (Layer 4) gegen einen Catalog prüfen: welche Anforderungen für das System gelten, wie das Assessment-Ergebnis geschrieben und geprüft wird und wie Sie bei einer Änderung des Catalogs finden, was neu zu bewerten ist. Referenz: [assessment-format.md](../reference/assessment-format.md); Entscheidung: [ADR-020](../adr/ADR-020-assessment-layer-nist-profile.md).
 
-Diese Anleitung beschreibt, wie Sie eine strukturierte Compliance-Prüfung Ihrer IT-Systeme gegen einen OSCAL4Rail-Regulation-Catalog durchführen.
+> **Wer entscheidet.** Das Framework liefert die Struktur und die Prüfungen der Form. Ob ein System eine Anforderung erfüllt, ist das Urteil des Assessors. Ob der Catalog sagt, was sein Owner gemeint hat, verifiziert der Owner (Meaningful Human Control). Ein bestandener Validator heißt: das Ergebnis ist wohlgeformt, nicht: es ist richtig.
 
-## Was "Verification" in OSCAL4Rail bedeutet {#what-verification-means-in-oscal4rail}
+Die Befehle unten laufen auf den synthetischen Beispielen dieses Repositorys. Ersetzen Sie die Pfade durch Ihren eigenen Catalog, Ihr Rule-Set und Ihren Kontext.
 
-Verification beantwortet die Frage: **Setzt unser System alle anwendbaren Regulations korrekt um?**
+## Schritt 1: Herausfinden, was für das System gilt {#step-1-find-what-applies-to-the-system}
 
-Das ist kein formales Audit, sondern ein strukturiertes, wiederholbares Self-Assessment mit maschinenlesbaren Rules.
-
-## Verification Levels {#verification-levels}
-
-| Level | Methode | Automatisierung |
-|-------|--------|-----------|
-| L1 – Scope | Welche Rules gelten für mein System? | Automatisch (Filter nach channel/transport-mode) |
-| L2 – Coverage | Deckt mein System alle anwendbaren Rules ab? | Teilautomatisch (LLM + menschliche Prüfung) |
-| L3 – Correctness | Entspricht meine Implementierung dem Rule Text? | Menschliche Prüfung mit KI-Unterstützung |
-| L4 – Change | Was hat sich im letzten Regulation-Update geändert? | Automatisch (Diff-Tool) |
-
-## Schritt 1: Den Scope Ihres Systems festlegen {#step-1-define-your-system-scope}
-
-Beantworten Sie diese Fragen:
-
-```yaml
-# system-scope.yaml
-system:
-  name: "Zurich HB Departure Boards"
-  operator: "SBB"
-  channels:
-    - haltestelle
-    - daten.einlieferung
-  transport_modes:
-    - bahn
-    - bus-tram-metro
-  regulation_catalogs:
-    - bs-ki-de.yaml
-```
-
-## Schritt 2: Anwendbare Controls filtern {#step-2-filter-applicable-controls}
+Das System wird durch einen Kontext beschrieben: die Werte der Applicability-Dimensionen, zum Beispiel `location: stop` und `transport: rail` ([assessment-format.md §8.1](../reference/assessment-format.md)). Der Evaluator liest Rule-Set und Kontext und meldet, welche Regeln gelten:
 
 ```bash
-python3 tools/filter.py \
-  --catalog catalogs/bs-ki/de/bs-ki-de.yaml \
-  --channel haltestelle \
-  --transport bahn \
-  --obligation verbindlich
+python3 tools/evaluate.py applies \
+  --rules examples/profiles/projection/rules.yaml \
+  --context examples/profiles/projection/context-standard.yaml
 ```
 
-Ausgabe: Liste der Controls, die für Ihren Scope **verbindlich** sind.
+Jede Regel steht mit `applies`, der Regel oder dem Ausdruck, der entschieden hat, und, falls die Regel einen Lifecycle hat, mit ihrem Zustand. Die Baseline des Systems als Profil schreiben Sie mit `tools/evaluate.py profile` ([How-to: select and tailor with profiles](./select-and-tailor-with-profiles.md)).
 
-## Schritt 3: Self-Assessment-Checkliste {#step-3-self-assessment-checklist}
+## Schritt 2: Das Assessment-Ergebnis schreiben {#step-2-write-the-assessment-result}
 
-Für jedes anwendbare Control erzeugt das System eine Checkliste:
+Das Assessment ist ein NIST-`assessment-results`-Dokument mit einem Finding je bewertetem Control, dem vierstufigen Urteil, den Belegen als Observations und der menschlichen Freigabe des Ergebnisses ([Walkthrough](../examples/assessment-walkthrough.md)). Der Anforderungstext steht nicht im Ergebnis; er bleibt im Catalog (Framework ≠ Content, [ADR-007](../adr/ADR-007-tooling-foundation.md)).
 
-```markdown
-## Compliance Checklist – BS-KI haltestelle × bahn
-
-### bs-ki-2.1 – Aktuelle Uhrzeit
-**Rule (excerpt, verbatim):** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
-Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. …»
-
-- [ ] System displays current time at this station
-- [ ] Exception applied if <800 daily passengers (document the threshold)
-
-### bs-ki-2.2 – Name der Haltestelle
-**Rule (excerpt, verbatim):** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
-Grundelement der räumlichen Orientierung (siehe auch Abschnitt 2.4). …»
-
-- [ ] Station name is displayed at station entrance
-- [ ] Station name is visible from the vehicle
-```
-
-## Schritt 4: Den Compliance-Status verfolgen {#step-4-track-compliance-status}
-
-Verwenden Sie eine einfache YAML-Evidence-Datei:
-
-```yaml
-# compliance/zurich-hb-2026.yaml
-assessment:
-  system: "Zurich HB Departure Boards"
-  date: "2026-06-24"
-  catalog: "bs-ki-de v1.0"
-  assessor: "assessor@example.org"
-
-controls:
-  bs-ki-2.1:
-    status: compliant
-    evidence: "NTP-synchronized clock displayed on all main boards"
-    assessed: "2026-06-24"
-  bs-ki-2.2:
-    status: compliant
-    evidence: "Station name on all 12 platforms"
-    assessed: "2026-06-24"
-  bs-ki-2.3:
-    status: non-compliant
-    gap: "Platform numbering not consistent with regulation 3.10"
-    remediation: "Update platform signs Q3 2026"
-    assessed: "2026-06-24"
-```
-
-## Schritt 5: Nach einem Regulation-Update neu bewerten {#step-5-re-assess-after-regulation-update}
-
-Wenn eine neue Catalog-Version veröffentlicht wird:
+## Schritt 3: Das Ergebnis prüfen {#step-3-check-the-result}
 
 ```bash
-# 1. Get the diff
-python3 tools/diff.py \
-  catalogs/history/bs-ki-de_v1.0.yaml \
-  catalogs/bs-ki/de/bs-ki-de.yaml \
-  --output diff-v1.0-v2.0.yaml
-
-# 2. Filter: which changed controls affect my system?
-python3 tools/filter-diff.py \
-  --diff diff-v1.0-v2.0.yaml \
-  --scope system-scope.yaml
-
-# Output:
-# CHANGED: bs-ki-2.1 (threshold changed: 800 → 500 passengers)
-# NEW: bs-ki-2.10 (new rule added in v2.0)
+python3 tools/validate.py --strict examples/assessment/stop-information/assessment-result.yaml
 ```
 
-Bewerten Sie nur die Controls neu, die sich tatsächlich geändert haben, nicht den gesamten Catalog.
+Der Validator prüft das NIST-Schema und das OSCAL4Rail-Profil: Jedes Urteil stimmt mit seinem NIST-Zustand überein, das Control jedes Findings ist geprüft und existiert im Catalog, und jedes Ergebnis erklärt seine menschliche Freigabe.
 
-## Integration in CI/CD {#integration-with-cicd}
+## Schritt 4: Sehen, welche Regeln erfüllt und welche offen sind {#step-4-see-which-rules-are-satisfied-and-which-are-open}
 
-Fügen Sie Ihrer Deployment-Pipeline ein OSCAL4Rail-Compliance-Gate hinzu:
+Mit einem Rule-Set berechnet der Evaluator aus dem Ergebnis, welche geltenden Regeln erfüllt, nicht erfüllt oder noch offen sind:
 
-```yaml
-# .github/workflows/compliance-check.yml
-- name: Check OSCAL4Rail compliance
-  run: |
-    python3 tools/verify.py \
-      --catalog catalogs/bs-ki/de/bs-ki-de.yaml \
-      --evidence compliance/zurich-hb-2026.yaml \
-      --fail-on non-compliant
+```bash
+python3 tools/evaluate.py status \
+  --rules <rule-set.yaml> --context <context.yaml> --result <assessment-result.yaml>
 ```
 
-Das blockiert das Deployment, wenn eine verbindliche Rule ohne dokumentiertes Remediation-Datum als `non-compliant` markiert ist.
+## Schritt 5: Nach einer Catalog-Änderung neu bewerten {#step-5-re-assess-after-a-catalog-update}
+
+Wenn eine neue Version des Catalogs veröffentlicht ist, benennt das Change-Tool, was sich geändert hat. Bewerten Sie nur diese Controls neu:
+
+```bash
+python3 tools/change.py --summary \
+  --from examples/rules/example-catalog.yaml --to examples/change/v1.1/example-catalog.yaml \
+  --rules-from examples/rules/example-rules.yaml --rules-to examples/change/v1.1/example-rules.yaml
+```
+
+Die Ausgabe nennt jedes geänderte Control mit seiner Kategorie, zum Beispiel `added`, `tightened`, `content-changed` oder `withdrawn` ([change-format.md](../reference/change-format.md)). In einem Git-Repository vergleicht `tools/change.py <base-ref> <head-ref> <catalog-path>` zwei Refs.
+
+## In der CI prüfen {#check-in-ci}
+
+Lassen Sie den Validator in der Pipeline des Systems auf das Ergebnis laufen. Ein fehlschlagender Exit-Code blockiert den Merge eines fehlerhaften Ergebnisses:
+
+```bash
+python3 tools/validate.py --strict compliance/assessment-result.yaml
+```
+
+Ob die Urteile richtig sind, kann die Pipeline nicht entscheiden. Das bleibt beim Assessor und, für den Inhalt des Catalogs, bei dessen Owner.

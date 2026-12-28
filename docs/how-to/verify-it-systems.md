@@ -1,149 +1,92 @@
-# How-To: Verify Your IT Systems Against OSCAL4Rail Catalogs
+<!--
+SPDX-FileCopyrightText: 2026 DB Systel GmbH
+SPDX-License-Identifier: Apache-2.0
+-->
 
-> **Status: outdated.** Checked against `main` on 2026-12-02 (#86). Steps 2 and 5 and the
-> CI gate call tools that do not exist in the repository (`tools/filter.py`,
-> `tools/diff.py`, `tools/filter-diff.py`, `tools/verify.py`). The evidence file in step 4
-> is a free-form example, not the OSCAL Assessment Results format of Layer 4. The
-> "verification levels" L1 to L4 below are not the framework layers L1 to L4. Working
-> today: comparing two catalog versions with `tools/change.py` (see
-> [How-to: migrate existing governance](./migrate-existing-governance.md), step 7) and
-> filtering controls by applicability in Python (see
-> [How-to: integrate agents](./integrate-agents.md)). This guide will be rewritten on top
-> of the Assessment layer.
+# How-To: Verify Your IT Systems Against a Catalog
 
-This guide describes how to perform a structured compliance check of your IT systems against an OSCAL4Rail regulation catalog.
+This guide shows how to check a system against a catalog with the Assessment layer (Layer 4):
+which requirements apply to the system, how the assessment result is written and checked, and
+how to find what to re-assess when the catalog changes. Reference:
+[assessment-format.md](../reference/assessment-format.md); decision:
+[ADR-020](../adr/ADR-020-assessment-layer-nist-profile.md).
 
-## What "verification" means in OSCAL4Rail
+> **Who decides.** The framework gives the structure and the checks of the form. Whether a
+> system meets a requirement is the assessor's verdict, and whether the catalog says what its
+> owner meant is the owner's verification (Meaningful Human Control). A passing validator
+> means a well-formed result, not a correct one.
 
-Verification answers the question: **Does our system implement all applicable regulations correctly?**
+The commands below run on the synthetic examples of this repository. Replace the paths with
+your own catalog, rule-set and context.
 
-This is not a formal audit — it is a structured, repeatable self-assessment using machine-readable rules.
+## Step 1: Find what applies to the system
 
-## Verification Levels
-
-| Level | Method | Automation |
-|-------|--------|-----------|
-| L1 – Scope | Which rules apply to my system? | Automatic (filter by channel/transport-mode) |
-| L2 – Coverage | Does my system address all applicable rules? | Semi-automatic (LLM + human review) |
-| L3 – Correctness | Does my implementation match the rule text? | Human review with AI support |
-| L4 – Change | What changed in the last regulation update? | Automatic (diff tool) |
-
-## Step 1: Define your system scope
-
-Answer these questions:
-
-```yaml
-# system-scope.yaml
-system:
-  name: "Zurich HB Departure Boards"
-  operator: "SBB"
-  channels:
-    - haltestelle
-    - daten.einlieferung
-  transport_modes:
-    - bahn
-    - bus-tram-metro
-  regulation_catalogs:
-    - bs-ki-de.yaml
-```
-
-## Step 2: Filter applicable controls
+The system is described by a context: the values of the applicability dimensions, for example
+`location: stop` and `transport: rail`
+([assessment-format.md §8.1](../reference/assessment-format.md)). The evaluator reads the
+rule-set and the context and reports which rules apply:
 
 ```bash
-python3 tools/filter.py \
-  --catalog catalogs/bs-ki/de/bs-ki-de.yaml \
-  --channel haltestelle \
-  --transport bahn \
-  --obligation verbindlich
+python3 tools/evaluate.py applies \
+  --rules examples/profiles/projection/rules.yaml \
+  --context examples/profiles/projection/context-standard.yaml
 ```
 
-Output: list of controls that are **mandatory** for your scope.
+Each rule is listed with `applies`, the rule or expression that decided it and, where the rule
+has a lifecycle, its state. To write the system's baseline as a profile, use
+`tools/evaluate.py profile` ([How-to: select and tailor with profiles](./select-and-tailor-with-profiles.md)).
 
-## Step 3: Self-assessment checklist
+## Step 2: Write the assessment result
 
-For each applicable control, the system generates a checklist:
+The assessment is a NIST `assessment-results` document with one finding per assessed control,
+the four-level verdict, the evidence as observations, and the human release of the result
+([walkthrough](../examples/assessment-walkthrough.md)). The requirement text is not repeated in
+the result; it stays in the catalog (Framework ≠ Content,
+[ADR-007](../adr/ADR-007-tooling-foundation.md)).
 
-```markdown
-## Compliance Checklist – BS-KI haltestelle × bahn
-
-### bs-ki-2.1 – Aktuelle Uhrzeit
-**Rule (excerpt, verbatim):** «Bei Haltestellen mit weniger als 800 Ein- und Aussteigern pro Tag kann auf die Angabe der
-Uhrzeit verzichtet werden. Die aktuelle Uhrzeit ist für die Kundschaft ein zentrales Element zur Orientierung. …»
-
-- [ ] System displays current time at this station
-- [ ] Exception applied if <800 daily passengers (document the threshold)
-
-### bs-ki-2.2 – Name der Haltestelle
-**Rule (excerpt, verbatim):** «Die Beschriftung der Haltestelle mit ihrem Namen (gemäss Abschnitt 6.4) ist das
-Grundelement der räumlichen Orientierung (siehe auch Abschnitt 2.4). …»
-
-- [ ] Station name is displayed at station entrance
-- [ ] Station name is visible from the vehicle
-```
-
-## Step 4: Track compliance status
-
-Use a simple YAML evidence file:
-
-```yaml
-# compliance/zurich-hb-2026.yaml
-assessment:
-  system: "Zurich HB Departure Boards"
-  date: "2026-06-24"
-  catalog: "bs-ki-de v1.0"
-  assessor: "assessor@example.org"
-
-controls:
-  bs-ki-2.1:
-    status: compliant
-    evidence: "NTP-synchronized clock displayed on all main boards"
-    assessed: "2026-06-24"
-  bs-ki-2.2:
-    status: compliant
-    evidence: "Station name on all 12 platforms"
-    assessed: "2026-06-24"
-  bs-ki-2.3:
-    status: non-compliant
-    gap: "Platform numbering not consistent with regulation 3.10"
-    remediation: "Update platform signs Q3 2026"
-    assessed: "2026-06-24"
-```
-
-## Step 5: Re-assess after regulation update
-
-When a new catalog version is released:
+## Step 3: Check the result
 
 ```bash
-# 1. Get the diff
-python3 tools/diff.py \
-  catalogs/history/bs-ki-de_v1.0.yaml \
-  catalogs/bs-ki/de/bs-ki-de.yaml \
-  --output diff-v1.0-v2.0.yaml
-
-# 2. Filter: which changed controls affect my system?
-python3 tools/filter-diff.py \
-  --diff diff-v1.0-v2.0.yaml \
-  --scope system-scope.yaml
-
-# Output:
-# CHANGED: bs-ki-2.1 (threshold changed: 800 → 500 passengers)
-# NEW: bs-ki-2.10 (new rule added in v2.0)
+python3 tools/validate.py --strict examples/assessment/stop-information/assessment-result.yaml
 ```
 
-Only re-assess the controls that actually changed — not the full catalog.
+The validator checks the NIST schema and the OSCAL4Rail profile: every verdict agrees with its
+NIST state, every finding's control is reviewed and exists in the catalog, and each result
+declares its human release.
 
-## Integration with CI/CD
+## Step 4: See which rules are satisfied and which are open
 
-Add an OSCAL4Rail compliance gate to your deployment pipeline:
+With a rule-set, the evaluator computes from the result which applicable rules are satisfied,
+not satisfied or still open:
 
-```yaml
-# .github/workflows/compliance-check.yml
-- name: Check OSCAL4Rail compliance
-  run: |
-    python3 tools/verify.py \
-      --catalog catalogs/bs-ki/de/bs-ki-de.yaml \
-      --evidence compliance/zurich-hb-2026.yaml \
-      --fail-on non-compliant
+```bash
+python3 tools/evaluate.py status \
+  --rules <rule-set.yaml> --context <context.yaml> --result <assessment-result.yaml>
 ```
 
-This blocks deployment if any mandatory rule is marked `non-compliant` without a documented remediation date.
+## Step 5: Re-assess after a catalog update
+
+When a new version of the catalog is published, the change tool names what changed. Re-assess
+only those controls:
+
+```bash
+python3 tools/change.py --summary \
+  --from examples/rules/example-catalog.yaml --to examples/change/v1.1/example-catalog.yaml \
+  --rules-from examples/rules/example-rules.yaml --rules-to examples/change/v1.1/example-rules.yaml
+```
+
+The output lists each changed control with its category, for example `added`, `tightened`,
+`content-changed` or `withdrawn` ([change-format.md](../reference/change-format.md)). In a Git
+repository, `tools/change.py <base-ref> <head-ref> <catalog-path>` compares two refs.
+
+## Check in CI
+
+Run the validator on the result in the pipeline of the system. A failing exit code blocks the
+merge of a malformed result:
+
+```bash
+python3 tools/validate.py --strict compliance/assessment-result.yaml
+```
+
+The pipeline cannot decide whether the verdicts are right. That stays with the assessor and,
+for the content of the catalog, with its owner.
