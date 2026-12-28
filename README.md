@@ -46,7 +46,7 @@ The example catalogs under `examples/` are synthetic and show the framework at w
 as a historical proof of concept from the Hack4Rail challenge. It is not a reference
 catalog, is not maintained by this project and is not an official publication of the
 standards body; see [catalogs/bs-ki/README.md](catalogs/bs-ki/README.md). The commands
-below use it only as sample input.
+below use a synthetic example catalog.
 
 ## Try it
 
@@ -57,10 +57,10 @@ python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 
 # validate a catalog (NIST schema + OSCAL4Rail constraints)
-python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/validate.py --strict --report none examples/rules/example-catalog.yaml
 
 # generate the review document an owner reads, with round-trip check
-python3 tools/generate_doc.py --verify -o review.md catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/generate_doc.py --verify -o review.md examples/rules/example-catalog.yaml
 ```
 
 To write your own first catalog, follow the

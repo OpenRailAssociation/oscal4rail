@@ -61,22 +61,22 @@ der für eine andere OSCAL-Version geschrieben wurde.
 
 ```bash
 # NIST pass only
-python3 tools/validate.py catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/validate.py examples/rules/example-catalog.yaml
 
 # both passes (NIST + OSCAL4Rail constraints)
-python3 tools/validate.py --strict catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/validate.py --strict examples/rules/example-catalog.yaml
 
 # validate several files; suppress the per-file stdout summary
 python3 tools/validate.py --strict --quiet catalogs/**/*.yaml
 
 # do not write report files (stdout summary only)
-python3 tools/validate.py --strict --report none catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/validate.py --strict --report none examples/rules/example-catalog.yaml
 
 # a draft before the owner's approval: a missing approval is a note, not an error (ADR-026)
 python3 tools/validate.py --strict --draft catalogs/<regulation>/<lang>/<name>.yaml
 
 # publication check (ADR-022): no control id of the previous published version is missing
-python3 tools/validate.py --strict --previous old/bs-ki-de.yaml catalogs/bs-ki/de/bs-ki-de.yaml
+python3 tools/validate.py --strict --previous old/example-catalog.yaml examples/rules/example-catalog.yaml
 
 # the same check for a rule set: no rule-id of the previous published version is missing or
 # governs another control (ADR-018)
@@ -101,14 +101,15 @@ Datei, in zwei Formaten aus einem Lauf:
 
 ### Report-Struktur (Beispiel) {#report-structure-example}
 
-Markdown (`bs-ki-de.validation.md`, gekürzt):
+Markdown (`example-catalog.validation.md`):
 
 ```markdown
-# Validation report — `bs-ki-de.yaml`
+# Validation report — `example-catalog.yaml`
 
-- **Generated:** 2026-10-20T13:08:25Z
-- **Mode:** strict=True · require-o4r=False (deferred, #42)
+- **Generated:** 2026-12-28T09:58:25Z
+- **Mode:** strict=True · foreign=False · require-o4r=False (deferred, #42)
 - **Model:** `catalog`
+- **Subtype:** `catalog`
 - **Overall:** ✅ PASS
 
 ## NIST base schema (pass 1)
@@ -120,37 +121,48 @@ Markdown (`bs-ki-de.validation.md`, gekürzt):
 - Status: ✅ pass
 
 ## oscal-version (reported, not enforced — ADR-013)
-- Artifact: `1.1.3`
+- Artifact: `1.2.3`
 - Pinned: `1.2.3`
-- Match: False
-- Note: oscal-version mismatch: artifact 1.1.3 != pinned 1.2.3 (reported, not enforced — ADR-013)
+- Match: True
 ```
 
-YAML (`bs-ki-de.validation.yaml`, derselbe Lauf):
+YAML (`example-catalog.validation.yaml`, derselbe Lauf):
 
 ```yaml
-generated: '2026-10-20T13:08:25Z'
+generated: '2026-12-28T09:58:25Z'
 validator: tools/validate.py
 mode:
   strict: true
+  foreign: false
   require_o4r: false
 result:
-  file: catalogs/bs-ki/de/bs-ki-de.yaml
+  file: example-catalog.yaml
+  previous: null
+  draft: false
   model: catalog
+  subtype: catalog
   nist_pass:
     status: pass
     schema: oscal-catalog.json
     errors: []
+    skipped_constraints: {}
   o4r_pass:
     status: pass
     schema: oscal4rail-catalog-constraints.schema.json
     errors: []
     reason: null
+    skipped_constraints: {}
+    notes: []
   oscal_version:
-    artifact: '1.1.3'
-    pinned: '1.2.3'
-    match: false
-    note: '...'
+    artifact: 1.2.3
+    pinned: 1.2.3
+    match: true
+    note: null
+  nist_names:
+    status: not-run
+    errors: []
+    scope: null
+    reason: null
   ok: true
 ```
 
