@@ -119,7 +119,7 @@ NIST constructs. Introduce no foreign logic language and no bespoke logic contai
    | `control-id` | binding to the L1 control | MUST | OSCAL control reference |
    | `modality` | obligation **strength** | MUST | **declared**, semantics-bound (below) |
    | `rule-group` + `choice` | obligation **relation** between rules (alternative/choice) | MAY | fixed: `all \| one-of \| one-or-more` |
-   | `status` | lifecycle | MUST | **declared**, bound to `active: bool` + a fixed `lifecycle` axis: `draft \| active \| deprecated \| superseded \| withdrawn` (`deprecated` = legacy-only; `superseded` carries `superseded-by`) |
+   | `status` | lifecycle | MAY | **declared**, bound to a fixed `lifecycle` axis: `experimental \| deprecated \| superseded \| withdrawn` (`deprecated` = legacy-only; `superseded` carries `superseded-by`) |
    | `applies-when` | decision logic | MAY | Metapath Subset v1 |
    | `parameters` | calibratable, optionally dated thresholds | MAY | typed; order declared if ordinal |
    | `enforcement` | *how* the rule is meant to be enforced (deterministic / decision-model / agentic) — **a list**, a rule may be enforced several ways at once | SHOULD | **declared** (declaration only — see point 9) |
@@ -250,6 +250,16 @@ language or container. Three of the four building blocks are NIST-native and reu
 unchanged. The **only** genuine own-contribution is a *deterministic expression
 convention* over the existing `constraint/test` slot, plus the O4R applicability/
 obligation profile.
+
+> **Relationship to prior ADRs.** [ADR-016](./ADR-016-rules-format-decision-criteria.md)
+> (Accepted) fixed the evaluation grid, scored all nine candidate formats, and concluded
+> **build the own L2 format, do not adopt** an existing one. [ADR-014](./ADR-014-rules-layer-placement.md)
+> fixed the *placement* (separate linked logic artifact, version-coupled via
+> `metadata.version`). This ADR is the **own-format specification** ADR-016 announced: it
+> decides **how** the own L2 format is realized. It does **not** re-open the candidate
+> scoring (ADR-016) and does **not** specify the evaluator tool (that is an
+> [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md)-class tool story, see *Tooling
+> implications*).
 
 ## Purpose
 
@@ -390,8 +400,7 @@ enforcement with a semantic engine:
   `oscal4rail validate` enforces it; wire into CI as a hard failure (ADR-014 follow-up).
 
 Status on 2026-12-18: the reference evaluator exists (`tools/evaluate.py`, `applies`, `status`,
-`profile`); the golden set is open. The amendment of 2026-11-11 below keeps `active` on the axis;
-[ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) D3 later removed it.
+`profile`); the golden set is open.
 
 ### Follow-ups (as recorded)
 
@@ -426,26 +435,3 @@ Status on 2026-12-18: the reference evaluator exists (`tools/evaluate.py`, `appl
 - NIST OSCAL Control Mapping Model — https://pages.nist.gov/OSCAL/learn/concepts/layer/control/mapping/
 - NIST OSCAL issue #1069 (Metapath in `constraint/test`) — https://github.com/usnistgov/OSCAL/issues/1069
 - Pinned NIST schemas: `schemas/nist/oscal-catalog.json`, `schemas/nist/oscal-mapping.json`
-
-## Amendments
-
-> **Amendment (2026-11-11, [ADR-022](./ADR-022-lifecycle-nist-status.md); in effect since
-> ADR-022 was accepted on 2026-12-02).** The words of the fixed `lifecycle` axis of the rule
-> status (Decision point 8) are aligned with the NIST control status values: **`draft`
-> becomes `experimental`**; `deprecated`, `superseded` and `withdrawn` are already the NIST
-> words; `active` stays, because NIST has no word for it. The axis then reads
-> `experimental | active | deprecated | superseded | withdrawn`. Nothing else in this ADR
-> changes: the rule status stays an owner-declared label bound to that axis, validity is
-> stated in the rules layer, and the successor of a rule stays the field `superseded-by`.
-> The rule status is a lifecycle of its own, separate from the control status that ADR-022
-> introduces on the control layer; neither is derived from the other.
-
-> **Relationship to prior ADRs.** [ADR-016](./ADR-016-rules-format-decision-criteria.md)
-> (Accepted) fixed the evaluation grid, scored all nine candidate formats, and concluded
-> **build the own L2 format, do not adopt** an existing one. [ADR-014](./ADR-014-rules-layer-placement.md)
-> fixed the *placement* (separate linked logic artifact, version-coupled via
-> `metadata.version`). This ADR is the **own-format specification** ADR-016 announced: it
-> decides **how** the own L2 format is realized. It does **not** re-open the candidate
-> scoring (ADR-016) and does **not** specify the evaluator tool (that is an
-> [ADR-015](./ADR-015-oscal-agent-tooling-landscape.md)-class tool story, see *Tooling
-> implications*).

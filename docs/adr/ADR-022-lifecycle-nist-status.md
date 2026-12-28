@@ -294,8 +294,20 @@ release convention and is not fixed by the framework.
 - #73, #74: revise the change categories and the detection accordingly.
 - `tools/generate_doc.py`: show the status and the successor of a retired control.
 
-Status on 2026-12-18: #104, #72, #73 and #74 are closed; the amendments of ADR-018 and ADR-019 are
-recorded there.
+Status on 2026-12-18: #104, #72, #73 and #74 are closed.
+
+### Consequence for ADR-018
+
+The words of the fixed `lifecycle` axis of the rule status ([ADR-018](./ADR-018-rules-format-oscal-native.md),
+decision point 8) are aligned with the NIST control status values: **`draft` becomes
+`experimental`**; `deprecated`, `superseded` and `withdrawn` are already the NIST words;
+`active` stays, because NIST has no word for it
+([ADR-025](./ADR-025-one-lifecycle-pattern-and-core-props.md) D3 later removes it). The axis then
+reads `experimental | active | deprecated | superseded | withdrawn`. Nothing else in ADR-018
+changes: the rule status stays an owner-declared label bound to that axis, validity is stated in
+the rules layer, and the successor of a rule stays the field `superseded-by`. The rule status is
+a lifecycle of its own, separate from the control status that this ADR introduces on the control
+layer; neither is derived from the other.
 
 **Review trigger.** NIST changes its control status values, or an owner needs a lifecycle state that the four values cannot express.
 
