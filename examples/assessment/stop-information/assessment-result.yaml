@@ -1,10 +1,11 @@
-# OSCAL4Rail assessment example against BS-KI (issue #27).
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
 #
-# A FICTIONAL rail stop, assessed against five controls of the BS-KI example catalog
-# (catalogs/bs-ki/de/bs-ki-de.yaml, verbatim German statements). The system, the
-# observations, the verdicts, the roles and the parties are illustrative placeholders; the
-# requirement text is never repeated here, it lives in the catalog (Framework != Content,
-# ADR-007). The verdicts are the assessor's, not the framework's.
+# OSCAL4Rail assessment example: a FICTIONAL rail stop, assessed against five controls of the
+# synthetic catalog example-catalog.yaml in this directory. The system, the observations, the
+# verdicts, the roles and the parties are illustrative placeholders; the requirement text is
+# never repeated here, it lives in the catalog (Framework != Content, ADR-007). The verdicts
+# are the assessor's, not the framework's.
 #
 # Two results show two levels of the human release (ADR-020 Decision point 3):
 #   - result 1: assessed by a human, released by a per-step attestation (level attestation);
@@ -12,7 +13,7 @@
 assessment-results:
   uuid: f06587d4-ebdc-4b2f-b2aa-6a9fe981b78f
   metadata:
-    title: OSCAL4Rail assessment example — fictional rail stop against BS-KI (illustrative)
+    title: OSCAL4Rail assessment example — fictional rail stop against a synthetic catalog (illustrative)
     version: '1.0'
     oscal-version: 1.2.3
     last-modified: '2026-12-02T12:00:00Z'
@@ -38,14 +39,14 @@ assessment-results:
     remarks: Illustrative assessment of a fictional system. No real stop, operator or
       audit is described.
   import-ap:
-    href: ../../../catalogs/bs-ki/de/bs-ki-de.yaml
+    href: example-catalog.yaml
     remarks: The result imports the catalog directly for traceability; in a full pipeline
       this points at an assessment plan or at the system's resolved profile.
   results:
   - uuid: 6f4a9192-53e3-4670-8dae-11411e6dd460
     title: Static information at the stop (human assessment)
-    description: Inspection on site of the fictional rail stop for bs-ki-2.1, bs-ki-2.2 and
-      bs-ki-2.3 (context haltestelle.bahn, obligation verbindlich in the catalog).
+    description: Inspection on site of the fictional rail stop for ex-2.1, ex-2.2 and
+      ex-2.3 (context stop.rail, obligation binding in the catalog).
     start: '2026-12-01T09:00:00Z'
     end: '2026-12-01T11:00:00Z'
     props:
@@ -58,9 +59,9 @@ assessment-results:
     reviewed-controls:
       control-selections:
       - include-controls:
-        - control-id: bs-ki-2.1
-        - control-id: bs-ki-2.2
-        - control-id: bs-ki-2.3
+        - control-id: ex-2.1
+        - control-id: ex-2.2
+        - control-id: ex-2.3
     observations:
     - uuid: a42a8253-67b7-460a-924a-2d11c78146df
       description: A digital clock is mounted on each platform and shows the current time.
@@ -85,13 +86,13 @@ assessment-results:
       props:
       - name: control-id
         ns: https://oscal4rail.openrailassociation.org/ns
-        value: bs-ki-2.1
+        value: ex-2.1
       - name: compliance-level
         ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
-        target-id: bs-ki-2.1
+        target-id: ex-2.1
         status:
           state: satisfied
       related-observations:
@@ -102,13 +103,13 @@ assessment-results:
       props:
       - name: control-id
         ns: https://oscal4rail.openrailassociation.org/ns
-        value: bs-ki-2.2
+        value: ex-2.2
       - name: compliance-level
         ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
-        target-id: bs-ki-2.2
+        target-id: ex-2.2
         status:
           state: satisfied
       related-observations:
@@ -119,13 +120,13 @@ assessment-results:
       props:
       - name: control-id
         ns: https://oscal4rail.openrailassociation.org/ns
-        value: bs-ki-2.3
+        value: ex-2.3
       - name: compliance-level
         ns: https://oscal4rail.openrailassociation.org/ns
         value: satisfied
       target:
         type: statement-id
-        target-id: bs-ki-2.3
+        target-id: ex-2.3
         status:
           state: satisfied
       related-observations:
@@ -141,8 +142,8 @@ assessment-results:
         prose: Reviewed and confirmed by the named approver on 2026-12-01 (illustrative).
   - uuid: fcac3291-ca7e-4ed2-9baa-a53713fadb47
     title: Dynamic and ticketing information (agent assessment)
-    description: Automated check of the fictional stop's information systems for bs-ki-2.5
-      and bs-ki-2.7, run by an agent within an approved agent definition.
+    description: Automated check of the fictional stop's information systems for ex-2.5
+      and ex-2.7, run by an agent within an approved agent definition.
     start: '2026-12-02T08:00:00Z'
     end: '2026-12-02T08:05:00Z'
     props:
@@ -161,8 +162,8 @@ assessment-results:
     reviewed-controls:
       control-selections:
       - include-controls:
-        - control-id: bs-ki-2.5
-        - control-id: bs-ki-2.7
+        - control-id: ex-2.5
+        - control-id: ex-2.7
     observations:
     - uuid: c0dca861-2ec4-42cc-a5f4-5552cd45205f
       description: Disruption messages reach the platform displays; the loudspeaker
@@ -183,13 +184,13 @@ assessment-results:
       props:
       - name: control-id
         ns: https://oscal4rail.openrailassociation.org/ns
-        value: bs-ki-2.5
+        value: ex-2.5
       - name: compliance-level
         ns: https://oscal4rail.openrailassociation.org/ns
         value: partially-satisfied
       target:
         type: statement-id
-        target-id: bs-ki-2.5
+        target-id: ex-2.5
         status:
           state: not-satisfied
           reason: other
@@ -204,17 +205,17 @@ assessment-results:
       props:
       - name: control-id
         ns: https://oscal4rail.openrailassociation.org/ns
-        value: bs-ki-2.7
+        value: ex-2.7
       - name: compliance-level
         ns: https://oscal4rail.openrailassociation.org/ns
         value: not-satisfied
       target:
         type: statement-id
-        target-id: bs-ki-2.7
+        target-id: ex-2.7
         status:
           state: not-satisfied
           reason: fail
       related-observations:
       - observation-uuid: 53acd083-d5ef-4741-9a4b-95dc59d8dd07
       remarks: 'Recommended action (illustrative): provide ticketing information at the
-        stop and assess bs-ki-2.7 again.'
+        stop and assess ex-2.7 again.'

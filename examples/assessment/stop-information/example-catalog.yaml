@@ -1,0 +1,130 @@
+# SPDX-FileCopyrightText: 2026 DB Systel GmbH
+# SPDX-License-Identifier: Apache-2.0
+#
+# Synthetic catalog for the assessment walkthrough (docs/examples/assessment-walkthrough.md).
+# Framework != Content (ADR-007): the statements below are illustrative placeholders, not any
+# real regulation and not the text of any standard.
+
+catalog:
+  uuid: 0b3b0d1e-6a53-4f0a-a1c6-6b1d3f7a2c10
+  metadata:
+    title: OSCAL4Rail assessment walkthrough, synthetic catalog (illustrative)
+    version: '1.0'
+    oscal-version: 1.2.3
+    last-modified: '2026-12-28T12:00:00Z'
+    props:
+    - name: country
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: XX
+    - name: language
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: en
+    - name: source-document
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: illustrative, not a real regulation
+    - name: cascade-level
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: company
+    - name: applicability-dimension
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: location
+      remarks: First segment of every applicability class (catalog-format.md 6.3).
+    - name: applicability-dimension
+      ns: https://oscal4rail.openrailassociation.org/ns
+      value: transport
+      remarks: Second segment of every applicability class.
+    remarks: Illustrative, self-contained synthetic catalog for the assessment walkthrough.
+      Framework uses OSCAL 1.2.3 (ADR-008).
+    roles:
+    - id: governance-owner
+      title: Governance owner (illustrative)
+    parties:
+    - uuid: 5d2a4c8e-0e55-4e71-9d3b-3c1b6f0a7e21
+      type: organization
+      name: Example Organisation (illustrative)
+    responsible-parties:
+    - role-id: governance-owner
+      party-uuids:
+      - 5d2a4c8e-0e55-4e71-9d3b-3c1b6f0a7e21
+    actions:
+    - uuid: 8e1c7b2a-3f4d-4a59-b6c0-2d9e5f1a4b32
+      date: '2026-12-28T00:00:00Z'
+      type: approval
+      system: http://csrc.nist.gov/ns/oscal
+      props:
+      - name: catalog-version
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '1.0'
+      responsible-parties:
+      - role-id: governance-owner
+        party-uuids:
+        - 5d2a4c8e-0e55-4e71-9d3b-3c1b6f0a7e21
+  groups:
+  - id: ex-2
+    title: Information at the stop (illustrative)
+    controls:
+    - id: ex-2.1
+      title: Current time
+      parts:
+      - name: statement
+        prose: The current time must be shown on every platform.
+      props:
+      - name: source-chapter
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '2.1'
+      - name: applicability
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: binding
+        class: stop.rail
+    - id: ex-2.2
+      title: Name of the stop
+      parts:
+      - name: statement
+        prose: The name of the stop must be shown at both platform ends and at the entrance.
+      props:
+      - name: source-chapter
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '2.2'
+      - name: applicability
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: binding
+        class: stop.rail
+    - id: ex-2.3
+      title: Stopping edge label
+      parts:
+      - name: statement
+        prose: Every stopping edge must carry a label with its designation.
+      props:
+      - name: source-chapter
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '2.3'
+      - name: applicability
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: binding
+        class: stop.rail
+    - id: ex-2.5
+      title: Event information
+      parts:
+      - name: statement
+        prose: Disruption messages must be shown on the displays and announced at every platform.
+      props:
+      - name: source-chapter
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '2.5'
+      - name: applicability
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: binding
+        class: stop.rail
+    - id: ex-2.7
+      title: Ticketing information
+      parts:
+      - name: statement
+        prose: Information on how to obtain a ticket must be available at the stop.
+      props:
+      - name: source-chapter
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: '2.7'
+      - name: applicability
+        ns: https://oscal4rail.openrailassociation.org/ns
+        value: binding
+        class: stop.rail

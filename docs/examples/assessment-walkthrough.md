@@ -3,31 +3,31 @@ SPDX-FileCopyrightText: 2026 DB Systel GmbH
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Walkthrough: an assessment against BS-KI
+# Walkthrough: an assessment against a synthetic catalog
 
 How a Layer 4 assessment result is built and checked, using
-[`examples/assessment/bs-ki/assessment-result.yaml`](../../examples/assessment/bs-ki/assessment-result.yaml).
+[`examples/assessment/stop-information/assessment-result.yaml`](../../examples/assessment/stop-information/assessment-result.yaml).
 Reference: [assessment-format.md](../reference/assessment-format.md); decision:
 [ADR-020](../adr/ADR-020-assessment-layer-nist-profile.md).
 
 > **Illustrative.** The assessed system is a fictional rail stop. Observations, verdicts,
 > roles and parties are placeholders. The requirement text is not repeated in the result;
-> it is the verbatim BS-KI text in [`catalogs/bs-ki/de/bs-ki-de.yaml`](../../catalogs/bs-ki/de/bs-ki-de.yaml).
-> BS-KI serves here only as the assessed catalog; it is a historical proof of concept,
-> not a reference catalog ([README](../../catalogs/bs-ki/README.md)).
+> it is the text in the synthetic catalog
+> [`example-catalog.yaml`](../../examples/assessment/stop-information/example-catalog.yaml), which
+> is an illustration and not the text of any real standard.
 
 ## 1. What is assessed
 
 The result imports the catalog (`import-ap`) and assesses five controls that the catalog
-marks as `verbindlich` for the context `haltestelle.bahn`:
+marks as `binding` for the context `stop.rail`:
 
 | Control | Title (from the catalog) | Verdict (`compliance-level`) | NIST `state` |
 |---|---|---|---|
-| `bs-ki-2.1` | Aktuelle Uhrzeit | `satisfied` | `satisfied` |
-| `bs-ki-2.2` | Name der Haltestelle | `satisfied` | `satisfied` |
-| `bs-ki-2.3` | Beschriftung der Haltekante | `satisfied` | `satisfied` |
-| `bs-ki-2.5` | Ereignisinformationen | `partially-satisfied` | `not-satisfied` |
-| `bs-ki-2.7` | Infos zum Billettbezug | `not-satisfied` | `not-satisfied` |
+| `ex-2.1` | Current time | `satisfied` | `satisfied` |
+| `ex-2.2` | Name of the stop | `satisfied` | `satisfied` |
+| `ex-2.3` | Stopping edge label | `satisfied` | `satisfied` |
+| `ex-2.5` | Event information | `partially-satisfied` | `not-satisfied` |
+| `ex-2.7` | Ticketing information | `not-satisfied` | `not-satisfied` |
 
 ## 2. One finding per control
 
@@ -50,12 +50,12 @@ owner's responsibility (Meaningful Human Control).
 ## 4. Check it
 
 ```bash
-python3 tools/validate.py --strict examples/assessment/bs-ki/assessment-result.yaml
+python3 tools/validate.py --strict examples/assessment/stop-information/assessment-result.yaml
 ```
 
 The validator checks both passes: the NIST assessment-results schema and the OSCAL4Rail
 profile, including that every verdict agrees with its NIST state, that every finding's
-control is reviewed and exists in BS-KI, and that each result declares its release. It does
+control is reviewed and exists in the catalog, and that each result declares its release. It does
 not judge whether a verdict is right.
 
 ## 5. With a rule-set

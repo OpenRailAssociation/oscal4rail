@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 DB Systel GmbH
 # SPDX-License-Identifier: Apache-2.0
-"""The worked assessment example against BS-KI (#27)."""
+"""The worked assessment example against a synthetic catalog (#27)."""
 from collections import Counter
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import o4r_common
 import validate
 
 REPO = Path(__file__).resolve().parent.parent
-EXAMPLE = REPO / "examples" / "assessment" / "bs-ki" / "assessment-result.yaml"
+EXAMPLE = REPO / "examples" / "assessment" / "stop-information" / "assessment-result.yaml"
 O4R = "https://oscal4rail.openrailassociation.org/ns"
 
 
@@ -31,8 +31,8 @@ def test_three_satisfied_one_partial_one_not():
     assert levels == {"satisfied": 3, "partially-satisfied": 1, "not-satisfied": 1}
 
 
-def test_every_finding_references_a_bs_ki_control():
-    catalog = o4r_common.load_document(REPO / "catalogs" / "bs-ki" / "de" / "bs-ki-de.yaml")
+def test_every_finding_references_a_control_of_the_catalog():
+    catalog = o4r_common.load_document(REPO / "examples" / "assessment" / "stop-information" / "example-catalog.yaml")
     ids = {c["id"] for c in o4r_common.iter_controls(catalog)}
     assert all(_prop(f["props"], "control-id") in ids for _, f in _findings())
 
