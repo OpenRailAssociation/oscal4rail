@@ -90,6 +90,8 @@ example catalogs belongs to the respective governance owner.
 | `experiments/rulemapping-pilot.md` | explanation | maintainers | Rulemapping builder pilot (BS-KI 2.1) | historical |
 | `experiments/rulemapping/README.md` | reference | maintainers | analysis of the Rulemapping export format | historical |
 | `experiments/l4-assessment-exploration.md` | explanation | maintainers | exploration of the Assessment layer as a NIST profile | historical |
+| `experiments/oscal-alternatives-analysis.md` | explanation | maintainers | the analysis behind ADR-001: the situation of OSCAL, the candidates, the assessment per layer | historical (2026-11-16/17) |
+| `experiments/rules-format-candidate-analyses.md` | explanation | maintainers | the nine candidate analyses behind ADR-016, graded per criterion | historical (2026-10-29) |
 
 ## Deviations found in this check
 

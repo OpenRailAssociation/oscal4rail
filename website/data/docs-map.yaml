@@ -110,6 +110,8 @@ pages:
 
   # about: project history (exploration records)
   experiments/l4-assessment-exploration.md: { path: about/history/l4-assessment-exploration, weight: 50 }
+  experiments/oscal-alternatives-analysis.md: { path: about/history/oscal-alternatives-analysis, weight: 60 }
+  experiments/rules-format-candidate-analyses.md: { path: about/history/rules-format-candidate-analyses, weight: 70 }
 
 # Catalogs rendered data-driven (statement text verbatim from the YAML).
 # `lang` is the language of the catalog content (marked up for assistive technology).
